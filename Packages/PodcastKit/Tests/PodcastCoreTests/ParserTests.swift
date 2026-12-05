@@ -177,6 +177,29 @@ struct TranscriptTests {
         #expect(TranscriptParser.plainTextParagraphs("Line one\n\nLine  two") == "Line one\n\nLine two")
     }
 
+    @Test func showNotesDecodeEntities() {
+        let html = "<p>Part one&mdash;part two&hellip; it&rsquo;s &ldquo;fine&rdquo;&nbsp;now</p>"
+            + "<p>Numeric: it&#8217;s, it&#x2019;s, caf&#233; &copy; &euro;5</p>"
+            + "<p>Kept: &amp;lt; &bogus; &#xZZ; AT&T 5 &lt; 6</p>"
+        #expect(TranscriptParser.plainTextParagraphs(html) == """
+            Part one\u{2014}part two\u{2026} it\u{2019}s \u{201C}fine\u{201D} now
+
+            Numeric: it\u{2019}s, it\u{2019}s, caf\u{E9} \u{A9} \u{20AC}5
+
+            Kept: &lt; &bogus; &#xZZ; AT&T 5 < 6
+            """)
+    }
+
+    @Test func entityDecoderEdgeCases() {
+        #expect(HTMLEntities.decode("no entities") == "no entities")
+        #expect(HTMLEntities.decode("&amp;amp;") == "&amp;")
+        #expect(HTMLEntities.decode("&#0;") == "\u{FFFD}")
+        #expect(HTMLEntities.decode("&#x110000;") == "\u{FFFD}")
+        #expect(HTMLEntities.decode("trailing &") == "trailing &")
+        #expect(HTMLEntities.decode("&mdash") == "&mdash")
+        #expect(HTMLEntities.decode("&#128512;") == "\u{1F600}")
+    }
+
     @Test func mimeTypes() {
         #expect(TranscriptFormat(mimeType: "application/srt") == .srt)
         #expect(TranscriptFormat(mimeType: "text/vtt; charset=utf-8") == .vtt)

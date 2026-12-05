@@ -191,9 +191,7 @@ public enum TranscriptParser {
 
     public static func stripTags(_ s: String) -> String {
         var out = s.replacingOccurrences(of: #"<[^>]+>"#, with: "", options: .regularExpression)
-        // Ordered, with &amp; last, so "&amp;lt;" decodes to "&lt;" and not "<".
-        let entities = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&apos;", "'"), ("&nbsp;", " "), ("&amp;", "&")]
-        for (k, v) in entities { out = out.replacingOccurrences(of: k, with: v) }
+        out = HTMLEntities.decode(out).replacingOccurrences(of: "\u{00A0}", with: " ")
         return out.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
     }
 }

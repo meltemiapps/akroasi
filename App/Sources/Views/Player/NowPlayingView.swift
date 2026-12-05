@@ -19,6 +19,7 @@ struct NowPlayingView: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var panel: Panel = .chapters
     @State private var scrubbing: Double?
     @State private var showClipSheet = false
@@ -28,6 +29,9 @@ struct NowPlayingView: View {
             // A phone on its side has no height for the panels under the player, so they go beside it.
             let sideBySide = verticalSizeClass == .compact
             let layout = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: 24)) : AnyLayout(VStackLayout(spacing: 16))
+            // At accessibility text sizes the whole player scrolls, so titles can wrap and the panel keeps a usable height.
+            let scrolls = typeSize.isAccessibilitySize && !sideBySide
+            ScrollsWhen(scrolls) {
             layout {
                 VStack(spacing: 16) {
                     header(ep)
@@ -36,6 +40,8 @@ struct NowPlayingView: View {
                 }
                 VStack(spacing: 16) {
                     PillPicker(selection: $panel, options: Panel.allCases.map { ($0, $0.rawValue) })
+                        // Four segments share one row; past this size the names no longer fit.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     Group {
                         switch panel {
                         case .chapters: ChaptersPanel()
@@ -45,7 +51,9 @@ struct NowPlayingView: View {
                         }
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
+                    .frame(height: scrolls ? 560 : nil)
                 }
+            }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
@@ -66,9 +74,11 @@ struct NowPlayingView: View {
                     .buttonStyle(.glass)
                     .accessibilityLabel("Close")
                 Spacer()
-                Text([ep.show?.title, ep.number.map { "Ep. \($0)" }].compactMap { $0 }.joined(separator: " · "))
-                    .font(.footnote.weight(.medium)).foregroundStyle(theme.secondaryText).lineLimit(1)
-                Spacer()
+                if !typeSize.isAccessibilitySize { // the episode title below already says it at large sizes
+                    Text([ep.show?.title, ep.number.map { "Ep. \($0)" }].compactMap { $0 }.joined(separator: " · "))
+                        .font(.footnote.weight(.medium)).foregroundStyle(theme.secondaryText).lineLimit(1)
+                    Spacer()
+                }
                 GlassEffectContainer(spacing: 8) {
                     HStack(spacing: 8) {
                         BoostButton(value: ep.value, funding: ep.funding + (ep.show?.funding ?? []),
@@ -79,11 +89,17 @@ struct NowPlayingView: View {
                     }
                 }
             }
-            HStack(alignment: .center, spacing: 16) {
-                ArtworkView(url: player.chapters.imageURL(at: player.position) ?? ep.imageURL, title: ep.show?.title ?? ep.title, size: 116, cornerRadius: 18)
+            // Icon buttons are already 44 pt; growing them further pushes them off screen.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            // At accessibility text sizes the artwork goes above the text so titles can wrap.
+            let stacked = typeSize.isAccessibilitySize && verticalSizeClass != .compact
+            let headerLayout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+            headerLayout {
+                ArtworkView(url: player.chapters.imageURL(at: player.position) ?? ep.imageURL, title: ep.show?.title ?? ep.title, size: stacked ? 88 : 116, cornerRadius: 18)
                     .overlay(alignment: .bottomLeading) {
                         if let i = player.currentChapterIndex {
                             Text("CH \(i + 1)").font(.caption2.weight(.heavy)).foregroundStyle(.white)
+                                .dynamicTypeSize(...DynamicTypeSize.xLarge).fixedSize()
                                 .padding(.horizontal, 7).padding(.vertical, 3)
                                 .background(.black.opacity(0.55), in: Capsule())
                                 .padding(8)
@@ -93,9 +109,9 @@ struct NowPlayingView: View {
                     .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
                 VStack(alignment: .leading, spacing: 4) {
                     if let chapter = player.currentChapter {
-                        Text(chapter.title).font(.caption.weight(.semibold)).foregroundStyle(theme.accent).lineLimit(1)
+                        Text(chapter.title).font(.caption.weight(.semibold)).foregroundStyle(theme.accent).lineLimit(stacked ? 2 : 1)
                     }
-                    Text(ep.title).font(.title3.weight(.bold)).lineLimit(3)
+                    Text(ep.title).font(.title3.weight(.bold)).lineLimit(3).minimumScaleFactor(stacked ? 0.8 : 1)
                     if !ep.persons.isEmpty {
                         Text(ep.persons.map(\.name).joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                     }
@@ -166,6 +182,7 @@ struct NowPlayingView: View {
                 Button("End of episode") { player.setSleepTimer(.endOfEpisode) }
             } label: {
                 Label(player.sleepTimer == .off ? "Off" : player.sleepTimer.label, systemImage: "moon")
+                    .labelStyle(SleepLabelStyle(iconOnly: typeSize >= .xxLarge && player.sleepTimer == .off))
                     .font(.footnote.weight(.semibold)).lineLimit(1)
                     .padding(.horizontal, 10).frame(minHeight: 44)
                     .background(theme.rowBackground, in: Capsule())
@@ -175,6 +192,15 @@ struct NowPlayingView: View {
         .buttonStyle(.plain)
         .padding(8)
         .controlGlass(in: Capsule(), interactive: false)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+/// The sleep button shows "Off" beside its moon, or only the moon when space is short.
+private struct SleepLabelStyle: LabelStyle {
+    let iconOnly: Bool
+    func makeBody(configuration: Configuration) -> some View {
+        if iconOnly { configuration.icon.frame(minWidth: 24) } else { HStack(spacing: 4) { configuration.icon; configuration.title } }
     }
 }
 
@@ -402,5 +428,15 @@ struct ClipEditor: View {
                 }
             }
         }
+    }
+}
+
+/// Wraps its content in a vertical scroll view only when asked; otherwise lays it out as is.
+private struct ScrollsWhen<Content: View>: View {
+    let on: Bool
+    @ViewBuilder var content: Content
+    init(_ on: Bool, @ViewBuilder content: () -> Content) { self.on = on; self.content = content() }
+    var body: some View {
+        if on { ScrollView { content } } else { content }
     }
 }

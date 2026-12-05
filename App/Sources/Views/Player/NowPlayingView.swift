@@ -18,26 +18,34 @@ struct NowPlayingView: View {
     @Environment(PlaybackEngine.self) private var player
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var panel: Panel = .chapters
     @State private var scrubbing: Double?
     @State private var showClipSheet = false
 
     var body: some View {
         if let ep = player.episode {
-            VStack(spacing: 16) {
-                header(ep)
-                scrubber
-                transport
-                PillPicker(selection: $panel, options: Panel.allCases.map { ($0, $0.rawValue) })
-                Group {
-                    switch panel {
-                    case .chapters: ChaptersPanel()
-                    case .transcript: TranscriptPanel()
-                    case .people: PeoplePanel(episode: ep)
-                    case .value: ValuePanel(episode: ep)
-                    }
+            // A phone on its side has no height for the panels under the player, so they go beside it.
+            let sideBySide = verticalSizeClass == .compact
+            let layout = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: 24)) : AnyLayout(VStackLayout(spacing: 16))
+            layout {
+                VStack(spacing: 16) {
+                    header(ep)
+                    scrubber
+                    transport
                 }
-                .frame(maxHeight: .infinity, alignment: .top)
+                VStack(spacing: 16) {
+                    PillPicker(selection: $panel, options: Panel.allCases.map { ($0, $0.rawValue) })
+                    Group {
+                        switch panel {
+                        case .chapters: ChaptersPanel()
+                        case .transcript: TranscriptPanel()
+                        case .people: PeoplePanel(episode: ep)
+                        case .value: ValuePanel(episode: ep)
+                        }
+                    }
+                    .frame(maxHeight: .infinity, alignment: .top)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)

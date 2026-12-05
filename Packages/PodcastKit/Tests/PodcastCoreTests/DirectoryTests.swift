@@ -82,6 +82,10 @@ struct DirectoryTests {
         let exact = show("No Agenda", feed: "https://a.example/4")
         let merged = DirectorySearch.merge([[byAuthor, contains, prefix, exact]], query: "no agenda")
         #expect(merged.map(\.title) == ["No Agenda", "No Agenda Show", "Best of No Agenda clips", "Moe Factz"])
+        // Host search: among author matches, the bigger show first.
+        var small = show("Moe Factz", "Adam Curry", feed: "https://a.example/6"); small.episodeCount = 40
+        var big = show("No Agenda Show", "Adam Curry & John C. Dvorak", feed: "https://a.example/7"); big.episodeCount = 1900
+        #expect(DirectorySearch.merge([[small, big]], query: "adam curry").map(\.title) == ["No Agenda Show", "Moe Factz"])
         #expect(DirectorySearch.rank(show("Ιστορία", feed: "https://a.example/5"), query: "ιστορια") == 0) // accents folded
     }
 }

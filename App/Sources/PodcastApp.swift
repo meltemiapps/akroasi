@@ -32,6 +32,9 @@ struct PodcastApp: App {
                     await model.refreshAll()
                 }
         }
+        #if os(macOS)
+        .defaultSize(width: 1200, height: 800) // room for the sidebar, the list and the window-wide player bar
+        #endif
         .commands { PlayerCommands(model: model) }
 
         #if os(macOS)

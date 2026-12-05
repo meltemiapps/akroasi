@@ -12,6 +12,7 @@ class AkroasiUITestCase: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = true
+        if !isPad { XCUIDevice.shared.orientation = .portrait } // an earlier run may have left the device rotated
     }
 
     func launch(skin: String = "aegean", arguments: [String] = []) {
@@ -56,7 +57,9 @@ class AkroasiUITestCase: XCTestCase {
 
     /// Opens Search (tab on iPhone, sidebar on iPad) and types a query into its field.
     func search(_ query: String) {
-        if isPad {
+        if app.searchFields.firstMatch.exists && app.searchFields.firstMatch.isHittable {
+            // Already on Search (for example from the first-launch button).
+        } else if isPad {
             app.cells.staticTexts["Search"].firstMatch.tap()
         } else {
             app.tabBars.buttons["Search"].firstMatch.tap()

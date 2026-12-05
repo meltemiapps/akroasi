@@ -5,7 +5,7 @@ import XCTest
 final class A7_iPadTests: AkroasiUITestCase {
     override func setUp() {
         super.setUp()
-        XCUIDevice.shared.orientation = .landscapeLeft
+        if isPad { XCUIDevice.shared.orientation = .landscapeLeft }
     }
 
     func sidebar(_ label: String) -> XCUIElement { app.cells.staticTexts[label].firstMatch } // sidebar rows are list cells

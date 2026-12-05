@@ -43,7 +43,12 @@ final class A8_SearchTests: AkroasiUITestCase {
     func test03_adamCurryFindsNoAgenda() {
         launch()
         search("Adam Curry")
-        check(waitFor(followButton("No Agenda Show"), 30), "Host search “Adam Curry” lists No Agenda Show")
+        let na = followButton("No Agenda Show")
+        _ = waitFor(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Follow'")).firstMatch, 30)
+        dismissKeyboard()
+        var tries = 0
+        while !na.exists && tries < 5 { app.swipeUp(); tries += 1 }
+        check(na.exists, "Host search “Adam Curry” lists No Agenda Show")
         dismissKeyboard()
         sleep(2)
         shot("search-05-adam-curry")

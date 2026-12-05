@@ -44,5 +44,8 @@ INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=macosx*] = YES
 PODCASTINDEX_API_KEY =
 PODCASTINDEX_API_SECRET =
 
+// System controls the app does not draw itself (sidebar selection, focus rings) use the Aegean teal.
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+
 // Per-machine overrides, such as DEVELOPMENT_TEAM. Optional and git-ignored.
 #include? "Local.xcconfig"

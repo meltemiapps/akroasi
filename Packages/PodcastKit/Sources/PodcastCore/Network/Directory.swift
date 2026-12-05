@@ -257,9 +257,13 @@ public enum DirectorySearch {
                 byFeed[r.id] = i
             }
         }
-        return out.enumerated()
-            .sorted { (rank($0.element, query: query), $0.offset) < (rank($1.element, query: query), $1.offset) }
-            .map(\.element)
+        // Within title matches, the directories' own order is kept. Among author and other matches
+        // (for example a host's name), the larger shows come first.
+        func key(_ e: (offset: Int, element: DirectoryResult)) -> (Int, Int, Int) {
+            let r = rank(e.element, query: query)
+            return (r, r >= 3 ? -(e.element.episodeCount ?? 0) : 0, e.offset)
+        }
+        return out.enumerated().sorted { key($0) < key($1) }.map(\.element)
     }
 }
 

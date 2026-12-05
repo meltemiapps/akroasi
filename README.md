@@ -8,11 +8,11 @@ An open-source, privacy-first podcast player for iPhone, iPad and Mac. No accoun
 
 ## What it does
 
-- Follow any podcast by its RSS link, import and export OPML, optional Podcast Index search with your own key
+- Search by show, host or guest name across the Podcast Index and Apple's public directory (Greek shows included), preview and play before following; RSS links and OPML import/export also work
 - Library by category, with Episodes, Clips and Downloads
 - Background playback with lock screen and Control Center controls, per-show speed, intro and outro skipping, sleep timer, Up Next
-- Podcasting 2.0: chapters (with artwork and links), synced transcripts (SRT, VTT, JSON; HTML unsynced) with tap-to-seek and search, soundbites, people, location, value splits (non-custodial hand-off to your wallet), alternate enclosures, funding, `podcast:locked`, `podcast:guid`
-- Two skins: Standard, and Simple (a calm slate-teal look modelled on Tessera)
+- Podcasting 2.0: chapters (with artwork and links), synced transcripts (SRT, VTT, JSON; HTML unsynced) with tap-to-seek and search, soundbites, people, location, value splits with a Boost sheet (non-custodial hand-off to your own Lightning wallet, local boost history), alternate enclosures, funding, `podcast:locked`, `podcast:guid`
+- Two looks: Aegean (default: deep slate blue, teal glow, Liquid Glass controls, the same family as Tessera) and Light
 - Optional sync: iCloud (your private CloudKit database) or your own gPodder-compatible server
 
 ## Project layout
@@ -41,7 +41,7 @@ brew install xcodegen          # once
 open Akroasi.xcodeproj
 ```
 
-`APP_DISPLAY_NAME` and `PRODUCT_BUNDLE_IDENTIFIER` are in `Config/Base.xcconfig`. To sign, create `Config/Local.xcconfig` (git-ignored) containing `DEVELOPMENT_TEAM = <your team ID>`.
+`APP_DISPLAY_NAME` and `PRODUCT_BUNDLE_IDENTIFIER` are in `Config/Base.xcconfig`. To sign, create `Config/Local.xcconfig` (git-ignored) containing `DEVELOPMENT_TEAM = <your team ID>`. To build in a Podcast Index key (so listeners never need their own), add `PODCASTINDEX_API_KEY = …` and `PODCASTINDEX_API_SECRET = …` to the same file; without them, search uses Apple's directory alone.
 
 ## TestFlight
 

@@ -77,9 +77,14 @@ final class A5_SettingsTests: AkroasiUITestCase {
         sleep(3)
         origin.withOffset(CGVector(dx: 349, dy: 110)).tap() // Save
         sleep(2)
-        origin.withOffset(CGVector(dx: 300, dy: 110)).tap() // "Replace" if a previous export exists (harmless otherwise)
-        sleep(2)
+        // iOS 27 asks "Replace Existing Item" mid-screen when an earlier export exists. The picker runs out of
+        // process, so the dialog is only visible to the system: tap Replace if the app's own screen is still hidden.
+        if !app.navigationBars["Advanced"].firstMatch.isHittable {
+            origin.withOffset(CGVector(dx: 201, dy: 461)).tap()
+            sleep(2)
+        }
         check(app.navigationBars["Advanced"].firstMatch.waitForExistence(timeout: 5), "Export OPML saves and returns to Settings")
+        shot("22b-opml-after-export")
 
         let importButton = buttonContaining("Import OPML")
         scrollTo(importButton)

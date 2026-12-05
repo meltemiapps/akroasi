@@ -8,6 +8,7 @@ struct ShowDetailView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var showSettings = false
     @State private var confirmUnsubscribe = false
 
@@ -16,7 +17,11 @@ struct ShowDetailView: View {
         let episodes = (show.episodes ?? []).sorted { ($0.publishedAt ?? .distantPast) > ($1.publishedAt ?? .distantPast) }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: theme.usesCards ? 10 : 0) {
-                HStack(alignment: .top, spacing: 16) {
+                // At accessibility text sizes the title gets the full width under the artwork.
+                let header = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+                header {
                     ArtworkView(url: show.imageURL, title: show.title, size: 120, cornerRadius: 20)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(show.title).font(.title2.weight(.bold))

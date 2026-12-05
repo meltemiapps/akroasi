@@ -4,7 +4,7 @@ PRODUCT_BUNDLE_IDENTIFIER = com.meltemiapps.akroasi
 // Signing team: set DEVELOPMENT_TEAM in Config/Local.xcconfig (git-ignored, included at the end).
 DEVELOPMENT_TEAM =
 
-MARKETING_VERSION = 0.1.0
+MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 SWIFT_VERSION = 5.0
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
@@ -38,6 +38,11 @@ COPY_PHASE_STRIP = NO
 // where it is (and macOS rejects NO).
 INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=iphone*] = NO
 INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace[sdk=macosx*] = YES
+
+// Podcast Index app key, injected into Info.plist so listeners never need their own. Set the real values only in
+// Config/Local.xcconfig (git-ignored). Empty here: search then uses Apple's directory alone.
+PODCASTINDEX_API_KEY =
+PODCASTINDEX_API_SECRET =
 
 // Per-machine overrides, such as DEVELOPMENT_TEAM. Optional and git-ignored.
 #include? "Local.xcconfig"

@@ -16,6 +16,8 @@ public struct ParsedFeed: Sendable, Equatable {
     public var persons: [PodcastPerson] = []
     public var location: PodcastLocation?
     public var value: ValueBlock?
+    /// The feed announces a live stream (`podcast:liveItem`).
+    public var hasLiveItem = false
     public var episodes: [ParsedEpisode] = []
 
     public init() {}

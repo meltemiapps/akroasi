@@ -27,6 +27,19 @@ enum SettingsKey {
     static let v4vStreamEnabled = "v4v.streamEnabled"
     static let v4vStreamSatsPerMinute = "v4v.streamSatsPerMinute"
     static let v4vWalletURI = "v4v.walletURI"
+    static let v4vBoostHistory = "v4v.boostHistory"
+    static let appleDirectory = "directory.apple"
+}
+
+/// One boost the listener handed to their wallet. Kept only on this device.
+struct BoostRecord: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var date: Date
+    var showTitle: String
+    var episodeTitle: String
+    var sats: Int
+    var message: String
+    var recipient: String
 }
 
 @MainActor
@@ -44,6 +57,12 @@ final class AppModel {
     var showNowPlaying = false
     var showSettings = false
     var transcriptSearchRequested = false
+    /// Set to switch to Search (the tab on iPhone, the sidebar item on iPad and Mac).
+    var searchRequested = false
+    /// Feeds being followed from search right now, by `DirectorySearch.feedKey`.
+    var followInFlight = Set<String>()
+    /// Unfollowed shows opened from search live here, in memory, so their episodes can be played before following.
+    @ObservationIgnored private(set) lazy var previewStore = LibraryStore(context: ModelContext(PodcastSchema.makeContainer(iCloud: false, inMemory: true)))
     /// Bumped after library changes so views that call `store` directly re-read.
     var libraryVersion = 0
 
@@ -53,7 +72,7 @@ final class AppModel {
             SettingsKey.defaultSpeed: 1.0, SettingsKey.skipBack: 15.0, SettingsKey.skipForward: 30.0,
             SettingsKey.autoPlayNext: true, SettingsKey.removeAfterPlayed: true,
             SettingsKey.v4vBoostSats: 1000, SettingsKey.v4vStreamSatsPerMinute: 10,
-            SettingsKey.skin: Skin.standard.rawValue
+            SettingsKey.skin: Skin.aegean.rawValue, SettingsKey.appleDirectory: true
         ])
         container = PodcastSchema.makeContainer(iCloud: defaults.bool(forKey: SettingsKey.iCloudSync))
         store = LibraryStore(context: container.mainContext)
@@ -145,6 +164,92 @@ final class AppModel {
         }
     }
 
+    // MARK: Directory search
+
+    /// Podcast Index credentials: the listener's own key from Settings if set, otherwise the app key injected at
+    /// build time from the git-ignored Config/Local.xcconfig (empty in builds without one).
+    var podcastIndexCredentials: PodcastIndexClient.Credentials? {
+        let d = UserDefaults.standard
+        let base = d.string(forKey: SettingsKey.podcastIndexBase).flatMap { $0.isEmpty ? nil : URL(string: $0) }
+            ?? URL(string: "https://api.podcastindex.org/api/1.0")!
+        if let key = d.string(forKey: SettingsKey.podcastIndexKey), !key.isEmpty, let secret = Keychain.read("podcastindex.secret") {
+            return .init(apiKey: key, apiSecret: secret, baseURL: base)
+        }
+        let info = Bundle.main.infoDictionary
+        if let key = info?["AkroasiPodcastIndexKey"] as? String, let secret = info?["AkroasiPodcastIndexSecret"] as? String,
+           !key.isEmpty, !secret.isEmpty, !key.hasPrefix("$(") {
+            return .init(apiKey: key, apiSecret: secret, baseURL: base)
+        }
+        return nil
+    }
+
+    /// The App Store region of this device, then Greece and the US, so Greek and mainstream shows always appear.
+    static var searchCountries: [String] {
+        [Locale.current.region?.identifier ?? "us", "gr", "us"]
+    }
+
+    var directory: DirectoryService {
+        let apple = UserDefaults.standard.bool(forKey: SettingsKey.appleDirectory) ? AppleDirectoryClient(http: http) : nil
+        return DirectoryService(apple: apple, index: podcastIndexCredentials.map { PodcastIndexClient(credentials: $0, http: http) },
+                                countries: Self.searchCountries)
+    }
+
+    func isFollowing(_ feedURL: URL) -> Bool {
+        let key = DirectorySearch.feedKey(feedURL)
+        let _ = libraryVersion
+        return store.allShows().contains { $0.feedURL.map(DirectorySearch.feedKey) == key }
+    }
+
+    /// Follows a directory result in the background; the listener never sees the feed address.
+    func follow(_ feedURL: URL) {
+        let key = DirectorySearch.feedKey(feedURL)
+        guard !followInFlight.contains(key), !isFollowing(feedURL) else { return }
+        followInFlight.insert(key)
+        Task {
+            defer { followInFlight.remove(key) }
+            if (try? await subscribe(to: feedURL.absoluteString)) == nil {
+                lastMessage = "Couldn't reach this podcast right now. Try again in a moment."
+            }
+        }
+    }
+
+    /// The followed show for a feed, if any.
+    func followedShow(_ feedURL: URL) -> Show? {
+        let key = DirectorySearch.feedKey(feedURL)
+        return store.allShows().first { $0.feedURL.map(DirectorySearch.feedKey) == key }
+    }
+
+    /// Plays an episode of a show the listener hasn't followed (or has: then the library copy is used).
+    func playPreview(feed: ParsedFeed, feedURL: URL, guid: String) {
+        if let show = followedShow(feedURL), let ep = (show.episodes ?? []).first(where: { $0.guid == guid }) {
+            play(ep); return
+        }
+        let show = previewStore.subscribe(feedURL: feedURL, feed: feed)
+        if let ep = (show.episodes ?? []).first(where: { $0.guid == guid }) { play(ep) }
+    }
+
+    /// Plays an episode found by a person search: fetches its show's feed first.
+    func playPersonEpisode(_ e: PersonEpisode) async {
+        guard let feed = try? await preview(e.feedURL.absoluteString) else {
+            lastMessage = "Couldn't reach this podcast right now."; return
+        }
+        let guid = feed.episodes.first { $0.guid == e.guid || $0.enclosure?.url == e.enclosureURL }?.guid ?? e.guid
+        playPreview(feed: feed, feedURL: e.feedURL, guid: guid)
+    }
+
+    // MARK: Value 4 Value
+
+    var boostHistory: [BoostRecord] {
+        get {
+            let _ = libraryVersion
+            return (UserDefaults.standard.data(forKey: SettingsKey.v4vBoostHistory)).flatMap { try? JSONDecoder().decode([BoostRecord].self, from: $0) } ?? []
+        }
+        set {
+            UserDefaults.standard.set(try? JSONEncoder().encode(Array(newValue.prefix(200))), forKey: SettingsKey.v4vBoostHistory)
+            libraryVersion += 1
+        }
+    }
+
     // MARK: Episodes
 
     func play(_ episode: Episode, from start: TimeInterval? = nil, until end: TimeInterval? = nil) {
@@ -163,7 +268,7 @@ final class AppModel {
         var added = 0, failed = 0, alreadyFollowed = 0, unreadable = false
 
         var message: String {
-            if unreadable { return "That file isn't a readable OPML subscription list." }
+            if unreadable { return "That file isn't a subscription list. Export it again from your other app and choose the new file." }
             var parts = ["Imported \(added) \(added == 1 ? "show" : "shows")"]
             if alreadyFollowed > 0 { parts.append("\(alreadyFollowed) already in your library") }
             if failed > 0 { parts.append("\(failed) couldn't be reached") }

@@ -7,13 +7,11 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(DownloadManager.self) private var downloads
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(SettingsKey.skin) private var skinRaw = Skin.standard.rawValue
+    @AppStorage(SettingsKey.skin) private var skinRaw = Skin.aegean.rawValue
     @AppStorage(SettingsKey.iCloudSync) private var iCloud = false
     @AppStorage(SettingsKey.gpodderEnabled) private var gpodder = false
-    @AppStorage(SettingsKey.podcastIndexKey) private var indexKey = ""
-    @AppStorage(SettingsKey.v4vStreamEnabled) private var streaming = false
-    @State private var exporting = false
-    @State private var importing = false
+    @AppStorage(SettingsKey.appleDirectory) private var appleDirectory = true
+    @AppStorage(SettingsKey.v4vBoostSats) private var boost = 1000
 
     var body: some View {
         Form {
@@ -30,25 +28,22 @@ struct SettingsView: View {
                 NavigationLink { SyncSettingsView() } label: { Text(syncOn ? "Manage sync" : "Turn on sync (optional)") }
             }
 
-            Section("Library") {
-                NavigationLink { AddPodcastView() } label: { Label("Add RSS feed", systemImage: "dot.radiowaves.up.forward") }
-                Button { importing = true } label: { Label("Import OPML", systemImage: "square.and.arrow.down") }
-                Button { exporting = true } label: { Label("Export OPML", systemImage: "square.and.arrow.up") }
-                NavigationLink { DirectorySettingsView() } label: {
-                    LabeledContent { Text(indexKey.isEmpty ? "Not set" : "Set") } label: { Label("Directory search key", systemImage: "key") }
-                }
+            Section {
+                Toggle(isOn: $appleDirectory) { Label("Search Apple's podcast directory", systemImage: "magnifyingglass") }
+            } header: { Text("Search") } footer: {
+                Text("Only the words you type are sent, with no account, identifier or history.")
             }
 
             Section("Support creators") {
                 NavigationLink { ValueSettingsView() } label: {
-                    LabeledContent { Text(streaming ? "Streaming" : "Off") } label: { Label("Value 4 Value", systemImage: "bolt") }
+                    LabeledContent { Text("\(boost) sats") } label: { Label("Value 4 Value", systemImage: "bolt") }
                 }
             }
 
             Section("Appearance") {
                 Picker(selection: $skinRaw) {
                     ForEach(Skin.allCases) { Text($0.label).tag($0.rawValue) }
-                } label: { Label("Skin", systemImage: "paintpalette") }
+                } label: { Label("Look", systemImage: "paintpalette") }
             }
 
             Section("Listening") {
@@ -59,6 +54,12 @@ struct SettingsView: View {
                 NavigationLink { SyncSettingsView() } label: {
                     LabeledContent { Text(syncOn ? "On" : "Off") } label: { Label("Cloud sync", systemImage: "icloud") }
                 }
+            }
+
+            Section {
+                NavigationLink { AdvancedSettingsView() } label: { Label("Advanced", systemImage: "wrench.and.screwdriver") }
+            } footer: {
+                Text("Optional tools for moving between apps and adding shows by hand.")
             }
 
             Section("About") {
@@ -73,12 +74,41 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle("Settings")
         #if os(iOS)
         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         #endif
+    }
+
+    private var syncOn: Bool { iCloud || gpodder }
+}
+
+/// Technical options: links, OPML files and a personal Podcast Index key. Everything here is optional.
+struct AdvancedSettingsView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage(SettingsKey.podcastIndexKey) private var indexKey = ""
+    @State private var exporting = false
+    @State private var importing = false
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink { AddPodcastView() } label: { Label("Add by RSS link", systemImage: "dot.radiowaves.up.forward") }
+                Button { importing = true } label: { Label("Import OPML", systemImage: "square.and.arrow.down") }
+                Button { exporting = true } label: { Label("Export OPML", systemImage: "square.and.arrow.up") }
+            } header: { Text("Library") } footer: {
+                Text("OPML is the subscription list format podcast apps use to move between each other.")
+            }
+            Section {
+                NavigationLink { DirectorySettingsView() } label: {
+                    LabeledContent { Text(!indexKey.isEmpty ? "Your key" : model.podcastIndexCredentials != nil ? "Built in" : "Not set") } label: { Label("Podcast Index key", systemImage: "key") }
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .skinBackdrop()
+        .navigationTitle("Advanced")
         .fileExporter(isPresented: $exporting, document: OPMLDocument(data: model.store.exportOPML()),
                       contentType: OPMLDocument.type, defaultFilename: "Akroasi Subscriptions.opml") { _ in }
         .fileImporter(isPresented: $importing, allowedContentTypes: [OPMLDocument.type, .xml]) { result in
@@ -92,8 +122,6 @@ struct SettingsView: View {
             }
         }
     }
-
-    private var syncOn: Bool { iCloud || gpodder }
 }
 
 enum AppInfo {
@@ -103,7 +131,7 @@ enum AppInfo {
         return "\(v) (\(b))"
     }
     static let supportEmail = "support@example.org"
-    static let repositoryURL = URL(string: "https://github.com/OWNER/REPO")!
+    static let repositoryURL = URL(string: "https://github.com/meltemiapps/akroasi")!
 }
 
 struct OPMLDocument: FileDocument {
@@ -163,8 +191,7 @@ struct SyncSettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle("Sync (optional)")
     }
 
@@ -203,48 +230,62 @@ struct DirectorySettingsView: View {
                     Button("Remove key", role: .destructive) { key = ""; Keychain.delete("podcastindex.secret") }
                 }
             } footer: {
-                Text("Search is off until you add your own free Podcast Index key or a proxy you run. The app ships no key, and search terms go only to the endpoint you choose.")
+                Text("Optional. Search already works without this. A free key of your own from podcastindex.org, or a proxy you run, replaces the app's built-in access. The secret is kept in the Keychain on this device.")
             }
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
-        .navigationTitle("Directory search")
+        .skinBackdrop()
+        .navigationTitle("Podcast Index key")
     }
 }
 
 // MARK: Value 4 Value
 
 struct ValueSettingsView: View {
+    @Environment(AppModel.self) private var model
     @AppStorage(SettingsKey.v4vBoostSats) private var boost = 1000
-    @AppStorage(SettingsKey.v4vStreamEnabled) private var streaming = false
-    @AppStorage(SettingsKey.v4vStreamSatsPerMinute) private var perMinute = 10
     @AppStorage(SettingsKey.v4vWalletURI) private var walletURI = ""
 
     var body: some View {
         Form {
             Section {
-                Text("Send support straight to creators using the splits in their feed. Your wallet holds the money; this app never does.")
+                Text("Send support straight to creators, split the way their feed asks. Your own wallet app holds the money and makes the payment; this app never does.")
                     .font(.callout).foregroundStyle(.secondary)
             }
-            Section("Wallet") {
+            Section {
+                Stepper("Default boost: \(boost) sats", value: $boost, in: 100...100_000, step: 100)
+            } header: { Text("Amount") }
+            Section {
                 TextField("Wallet link (optional)", text: $walletURI, prompt: Text("lightning:"))
                     .autocorrectionDisabled()
-                Text("Boosts open in the wallet app that handles lightning: links on this device.").font(.caption).foregroundStyle(.secondary)
+            } header: { Text("Wallet") } footer: {
+                Text("Boosts open in the wallet app that handles lightning: links on this device. Streaming sats per minute needs a direct wallet connection and isn't available yet.")
             }
-            Section("Amounts") {
-                Stepper("Default boost: \(boost) sats", value: $boost, in: 100...100_000, step: 100)
-                Toggle("Stream while listening", isOn: $streaming)
-                if streaming {
-                    Stepper("\(perMinute) sats per minute", value: $perMinute, in: 1...1000)
-                    Text("Streaming needs a wallet that supports automatic keysend payments. Until one is connected, nothing is sent.")
-                        .font(.caption).foregroundStyle(.secondary)
+            Section("Boost history (this device only)") {
+                let history = model.boostHistory
+                if history.isEmpty {
+                    Text("No boosts yet.").foregroundStyle(.secondary)
+                }
+                ForEach(history) { b in
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack {
+                            Text(b.showTitle).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Spacer()
+                            Text("\(b.sats) sats").font(.subheadline.monospacedDigit())
+                        }
+                        Text([b.episodeTitle, b.message.isEmpty ? nil : "“\(b.message)”"].compactMap { $0 }.joined(separator: " · "))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        Text(b.date.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                if !history.isEmpty {
+                    Button("Clear history", role: .destructive) { model.boostHistory = [] }
                 }
             }
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle("Value 4 Value")
     }
 }
@@ -269,8 +310,7 @@ struct PlaybackSettingsView: View {
             Text("Per-show speed and intro/outro skipping are in each show's settings.").font(.caption).foregroundStyle(.secondary)
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle("Playback")
         .onChange(of: speed) { model.applyPlaybackSettings() }
         .onChange(of: back) { model.applyPlaybackSettings() }
@@ -292,8 +332,7 @@ struct StorageSettingsView: View {
             Button("Remove all downloads", role: .destructive) { confirm = true }
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle("Downloads & storage")
         .confirmationDialog("Remove all downloaded episodes?", isPresented: $confirm) {
             Button("Remove all", role: .destructive) {

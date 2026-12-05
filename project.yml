@@ -35,6 +35,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.entertainment
         ITSAppUsesNonExemptEncryption: false
+        AkroasiPodcastIndexKey: $(PODCASTINDEX_API_KEY)
+        AkroasiPodcastIndexSecret: $(PODCASTINDEX_API_SECRET)
         UIBackgroundModes: [audio, remote-notification]
         UILaunchScreen: {}
         UIApplicationSceneManifest:

@@ -9,7 +9,7 @@ struct PodcastApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     #endif
     @State private var model = AppModel()
-    @AppStorage(SettingsKey.skin) private var skinRaw = Skin.standard.rawValue
+    @AppStorage(SettingsKey.skin) private var skinRaw = Skin.aegean.rawValue
 
     init() {
         #if os(macOS)
@@ -23,7 +23,7 @@ struct PodcastApp: App {
                 .environment(model)
                 .environment(model.player)
                 .environment(model.downloads)
-                .skinned(Skin(rawValue: skinRaw) ?? .standard)
+                .skinned(Skin(stored: skinRaw))
                 .modelContainer(model.container)
                 .task {
                     #if os(iOS)
@@ -40,7 +40,7 @@ struct PodcastApp: App {
                 .environment(model)
                 .environment(model.player)
                 .environment(model.downloads)
-                .skinned(Skin(rawValue: skinRaw) ?? .standard)
+                .skinned(Skin(stored: skinRaw))
                 .modelContainer(model.container)
                 .frame(minWidth: 520, minHeight: 600)
         }

@@ -5,6 +5,13 @@ final class A1_LibraryTests: AkroasiUITestCase {
     func test01_addFeedAndBrowse() {
         launch()
         shot("01-listen-now-empty-or-start")
+        // First launch: one big button straight into Search.
+        let searchButton = app.buttons["Search for a podcast"].firstMatch
+        if searchButton.exists {
+            searchButton.tap()
+            check(waitFor(app.searchFields.firstMatch, 5), "First-launch button opens Search")
+            shot("01b-search-before-typing")
+        }
         ensureFeed()
         goLibrary()
         let showTile = buttonContaining(Self.showTitle)

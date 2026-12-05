@@ -6,7 +6,7 @@ import XCTest
 final class A6_AppearanceTests: AkroasiUITestCase {
     func test01_mainScreens() {
         let env = ProcessInfo.processInfo.environment
-        let skin = env["AKROASI_SKIN"] ?? "standard"
+        let skin = env["AKROASI_SKIN"] ?? "aegean"
         let variant = env["AKROASI_VARIANT"] ?? "default"
         launch(skin: skin)
         let tag = "\(skin)-\(variant)"

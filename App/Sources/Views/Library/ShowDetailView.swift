@@ -28,6 +28,8 @@ struct ShowDetailView: View {
                         if !show.author.isEmpty { Text(show.author).foregroundStyle(.secondary) }
                         Text(show.categories.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                         if show.isLocked { Label("Locked feed", systemImage: "lock.fill").font(.caption).foregroundStyle(.secondary) }
+                        FeatureBadges(show: show)
+                        BoostButton(value: show.value, funding: show.funding, showTitle: show.title, episodeTitle: "")
                     }
                 }
                 Text(TranscriptParser.stripTags(show.summary)).font(.footnote).foregroundStyle(.secondary).lineLimit(4).padding(.vertical, 10)
@@ -47,7 +49,7 @@ struct ShowDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
+        .skinBackdrop()
         .navigationTitle(show.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -94,6 +96,8 @@ struct ShowSettingsView: View {
                     Toggle("Download new episodes", isOn: $show.autoDownload)
                 }
             }
+            .formStyle(.grouped)
+            .skinBackdrop()
             .navigationTitle("Show settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
@@ -147,7 +151,7 @@ struct EpisodeDetailView: View {
             }
             .padding(20)
         }
-        .scrollContentBackground(.hidden)
+        .skinBackdrop()
         .navigationTitle(episode.show?.title ?? "")
     }
 }

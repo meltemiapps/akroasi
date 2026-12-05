@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Podcast App – iPhone prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#FF9F43}a:hover{color:#FFB870}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+input{font:inherit}
+.glass{background:rgba(40,44,56,0.55);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,0.14);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 10px 30px rgba(0,0,0,0.45)}
+@media (prefers-reduced-transparency: reduce){.glass{background:#272B35;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-contrast: more){.glass{border-color:rgba(255,255,255,0.6)}}
+.tessera{background:radial-gradient(120% 70% at 20% 0%,#2E5A6A 0%,#1A2D3C 48%,#0F1A24 100%) !important}
+.tessera .glass{background:rgba(70,105,122,0.32);border-color:rgba(255,255,255,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.16),0 8px 24px rgba(0,0,0,0.35)}
+@media (prefers-reduced-transparency: reduce){.tessera{background:#16263A !important}.tessera .glass{background:#24384A}}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div class="{{ t.rootCls }}" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{ t.bg }}; color: {{ t.fg }}">
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 60px 20px 190px; box-sizing: border-box">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px">Listen Now</h1>
+    <sc-if value="{{ rich }}" hint-placeholder-val="{{ true }}">
+    <button class="glass" onClick="{{ goMenu }}" aria-label="Settings and account" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+    </button>
+    </sc-if>
+    <sc-if value="{{ plain }}" hint-placeholder-val="{{ false }}">
+    <div class="glass" style="height: 44px; border-radius: 22px; display: flex; align-items: center; padding: 0 4px; color: {{ accent }}">
+      <button onClick="{{ goMenu }}" aria-label="Settings" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+      <button onClick="{{ goAdd }}" aria-label="Add a podcast" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    </sc-if>
+  </div>
+  <p style="margin: 6px 0 0; font-size: 13px; color: {{ t.sub }}">On this device only · no trackers</p>
+  <h2 style="margin: 28px 0 10px; font-size: 20px; font-weight: 700">Up Next</h2>
+  <sc-for list="{{ upNext }}" as="ep" hint-placeholder-count="3">
+    <button onClick="{{ ep.go }}" style="display: flex; gap: 14px; align-items: center; width: 100%; padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}">
+      <div style="width: 60px; height: 60px; border-radius: 12px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; color: #FFFFFF; background: {{ ep.color }}">{{ ep.initials }}</div>
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 12px; color: {{ t.sub }}; font-weight: 500">{{ ep.show }}</span>
+        <span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ ep.title }}</span>
+        <span style="font-size: 12px; color: {{ t.sub }}">{{ ep.meta }}</span>
+        <div style="height: 3px; border-radius: 2px; background: {{ t.line }}; margin-top: 4px"><div style="height: 3px; border-radius: 2px; width: {{ ep.progress }}; background: {{ accent }}"></div></div>
+      </div>
+    </button>
+  </sc-for>
+  <sc-if value="{{ rich }}" hint-placeholder-val="{{ true }}">
+  <h2 style="margin: 28px 0 10px; font-size: 20px; font-weight: 700">New from your shows</h2>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+    <sc-for list="{{ fresh }}" as="ep" hint-placeholder-count="2">
+      <button onClick="{{ ep.go }}" style="display: flex; flex-direction: column; gap: 8px">
+        <div style="aspect-ratio: 1; width: 100%; border-radius: 16px; display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; font-weight: 800; font-size: 22px; color: #FFFFFF; background: {{ ep.color }}">{{ ep.initials }}</div>
+        <span style="font-size: 14px; font-weight: 600; line-height: 1.3">{{ ep.title }}</span>
+        <span style="font-size: 12px; color: {{ t.sub }}">{{ ep.meta }}</span>
+      </button>
+    </sc-for>
+  </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLibrary }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 60px 20px 190px; box-sizing: border-box">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.5px">Library</h1>
+    <button class="glass" onClick="{{ goMenu }}" aria-label="Settings and account" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+    </button>
+  </div>
+  <div class="glass" role="tablist" style="margin-top: 16px; height: 44px; border-radius: 22px; display: flex; padding: 4px; box-sizing: border-box">
+    <sc-for list="{{ libTabs }}" as="tb" hint-placeholder-count="4">
+      <button role="tab" onClick="{{ tb.pick }}" style="flex: 1; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: {{ tb.bg }}; color: {{ tb.fg }}">{{ tb.label }}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{ libShows }}" hint-placeholder-val="{{ true }}">
+    <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="3">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 24px 0 10px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{ cat.name }}</h2>
+        <span style="font-size: 12px; color: {{ t.sub }}">{{ cat.count }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ cat.shows }}" as="sh" hint-placeholder-count="2">
+          <button style="display: flex; flex-direction: column; gap: 6px">
+            <div style="aspect-ratio: 1; width: 100%; border-radius: 14px; display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box; font-weight: 800; font-size: 16px; color: #FFFFFF; background: {{ sh.color }}">{{ sh.initials }}</div>
+            <span style="font-size: 13px; font-weight: 600; line-height: 1.25">{{ sh.name }}</span>
+            <span style="font-size: 11px; color: {{ t.sub }}">{{ sh.unplayed }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ libEpisodes }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; gap: 8px; margin: 18px 0 6px">
+      <span style="font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 14px; background: {{ t.fg }}; color: {{ t.bg }}">Unplayed</span>
+      <span style="font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 14px; background: {{ t.line }}">In progress</span>
+      <span style="font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 14px; background: {{ t.line }}">Played</span>
+    </div>
+    <sc-for list="{{ episodes }}" as="ep" hint-placeholder-count="5">
+      <button onClick="{{ ep.go }}" style="display: flex; gap: 12px; align-items: center; width: 100%; padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}">
+        <div style="width: 48px; height: 48px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #FFFFFF; background: {{ ep.color }}">{{ ep.initials }}</div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ ep.title }}</span>
+          <span style="font-size: 12px; color: {{ t.sub }}">{{ ep.meta }}</span>
+        </div>
+      </button>
+    </sc-for>
+  </sc-if>
+
+  <sc-if value="{{ libClips }}" hint-placeholder-val="{{ false }}">
+    <p style="margin: 16px 0 4px; font-size: 13px; color: {{ t.sub }}; line-height: 1.4">Publisher soundbites from the feed, plus clips you cut yourself. Saved on this device.</p>
+    <sc-for list="{{ clips }}" as="c" hint-placeholder-count="3">
+      <div style="display: flex; gap: 12px; align-items: center; padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}">
+        <button onClick="{{ c.go }}" aria-label="Play clip" style="width: 44px; height: 44px; border-radius: 22px; flex: none; display: flex; align-items: center; justify-content: center; background: {{ c.color }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="#FFFFFF"/></svg>
+        </button>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 600; line-height: 1.3">{{ c.title }}</span>
+          <span style="font-size: 12px; color: {{ t.sub }}">{{ c.meta }}</span>
+        </div>
+        <button aria-label="Share clip" style="width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: {{ t.sub }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v6h14v-6"/></svg>
+        </button>
+      </div>
+    </sc-for>
+    <button style="margin-top: 16px; width: 100%; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; background: {{ t.line }}">Cut a clip from Now Playing</button>
+  </sc-if>
+
+  <sc-if value="{{ libDownloads }}" hint-placeholder-val="{{ false }}">
+    <div style="margin: 18px 0 8px; padding: 14px; border-radius: 14px; background: {{ t.card }}; display: flex; flex-direction: column; gap: 8px">
+      <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">1.8 GB used</span><span style="color: {{ t.sub }}">Remove after played: On</span></span>
+      <div style="height: 6px; border-radius: 3px; background: {{ t.line }}"><div style="height: 6px; width: 18%; border-radius: 3px; background: {{ accent }}"></div></div>
+    </div>
+    <sc-for list="{{ downloads }}" as="d" hint-placeholder-count="4">
+      <button onClick="{{ d.go }}" style="display: flex; gap: 12px; align-items: center; width: 100%; padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}">
+        <div style="width: 48px; height: 48px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: #FFFFFF; background: {{ d.color }}">{{ d.initials }}</div>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.title }}</span>
+          <span style="font-size: 12px; color: {{ t.sub }}">{{ d.meta }}</span>
+        </div>
+        <span style="font-size: 12px; color: {{ t.sub }}; font-variant-numeric: tabular-nums">{{ d.size }}</span>
+      </button>
+    </sc-for>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showChrome }}" hint-placeholder-val="{{ true }}">
+<div class="glass" style="position: absolute; left: 12px; right: 12px; bottom: 100px; height: 62px; border-radius: 31px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 10px; box-sizing: border-box">
+  <button onClick="{{ goPlayer }}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 100%">
+    <div style="width: 42px; height: 42px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: #FFFFFF; background: {{ chColor }}">S&amp;N</div>
+    <div style="min-width: 0; display: flex; flex-direction: column">
+      <span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Owning your feed</span>
+      <span style="font-size: 12px; color: {{ t.sub }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ chTitle }}</span>
+    </div>
+  </button>
+  <button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+    <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></sc-if>
+    <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></sc-if>
+  </button>
+  <button onClick="{{ fwd }}" aria-label="Skip forward 30 seconds" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/><text x="12" y="15.5" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">30</text></svg>
+  </button>
+</div>
+<div style="position: absolute; left: 12px; right: 12px; bottom: 28px; display: flex; gap: 10px">
+  <nav class="glass" aria-label="Main" style="flex: 1; height: 62px; border-radius: 31px; display: flex; align-items: center; justify-content: space-around; padding: 0 6px">
+    <sc-for list="{{ navTabs }}" as="n" hint-placeholder-count="3">
+      <button onClick="{{ n.go }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 14px; border-radius: 22px; background: {{ n.bg }}; color: {{ n.fg }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ n.icon }}"/></svg>
+        <span style="font-size: 10px; font-weight: 600">{{ n.label }}</span>
+      </button>
+    </sc-for>
+  </nav>
+  <button class="glass" onClick="{{ goAdd }}" aria-label="Search or add by RSS" style="width: 62px; height: 62px; border-radius: 31px; display: flex; align-items: center; justify-content: center">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  </button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMenu }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 54px 20px 40px; box-sizing: border-box">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <button class="glass" onClick="{{ goHome }}" aria-label="Close" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700">Settings</h1>
+    <span style="width: 44px"></span>
+  </div>
+  <div style="margin-top: 18px; padding: 16px; border-radius: 16px; background: {{ t.card }}; display: flex; gap: 14px; align-items: center">
+    <span style="width: 52px; height: 52px; border-radius: 26px; flex: none; background: {{ t.line }}; display: flex; align-items: center; justify-content: center; color: {{ t.sub }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+    </span>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+      <span style="font-size: 16px; font-weight: 700">{{ syncTitle }}</span>
+      <span style="font-size: 12px; color: {{ t.sub }}; line-height: 1.35">{{ syncSub }}</span>
+    </div>
+  </div>
+  <button onClick="{{ goSync }}" style="margin-top: 10px; width: 100%; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{ t.onAccent }}; background: {{ accent }}">{{ syncCta }}</button>
+
+  <sc-for list="{{ menu }}" as="sec" hint-placeholder-count="4">
+    <h2 style="margin: 24px 0 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: {{ t.sub }}">{{ sec.title }}</h2>
+    <div style="border-radius: 14px; background: {{ t.card }}; overflow: hidden">
+      <sc-for list="{{ sec.rows }}" as="r" hint-placeholder-count="3">
+        <button onClick="{{ r.go }}" style="display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; box-sizing: border-box; border-bottom: 1px solid {{ t.line }}">
+          <span style="width: 30px; height: 30px; border-radius: 8px; flex: none; display: flex; align-items: center; justify-content: center; color: #FFFFFF; background: {{ r.color }}">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"/></svg>
+          </span>
+          <span style="flex: 1; font-size: 15px; font-weight: 500">{{ r.label }}</span>
+          <span style="font-size: 13px; color: {{ t.sub }}">{{ r.detail }}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+      </sc-for>
+    </div>
+  </sc-for>
+  <p style="margin: 22px 0 0; text-align: center; font-size: 12px; color: {{ t.sub }}">Version 0.1 · [LICENCE] · No account needed</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSync }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 54px 20px 40px; box-sizing: border-box">
+  <button class="glass" onClick="{{ goBack }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <h1 style="margin: 18px 0 6px; font-size: 30px; font-weight: 800">Sync (optional)</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.45; color: {{ t.sub }}">Off by default. Turn one on to keep subscriptions, queue and progress in step across your devices. We never see the data.</p>
+  <div style="margin-top: 22px; border-radius: 14px; background: {{ t.card }}; padding: 14px; display: flex; gap: 12px; align-items: center">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">iCloud</span><span style="font-size: 12px; color: {{ t.sub }}; line-height: 1.35">Uses the Apple Account already on this device. No separate login.</span></div>
+    <button role="switch" aria-checked="{{ icloudOn }}" aria-label="iCloud sync" onClick="{{ toggleIcloud }}" style="width: 51px; height: 31px; border-radius: 16px; flex: none; position: relative; background: {{ icloudBg }}"><span style="position: absolute; top: 2px; width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; left: {{ icloudKnob }}"></span></button>
+  </div>
+  <div style="margin-top: 12px; border-radius: 14px; background: {{ t.card }}; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; gap: 12px; align-items: center">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">Self-hosted server</span><span style="font-size: 12px; color: {{ t.sub }}; line-height: 1.35">gPodder-compatible, such as Nextcloud. Sign in with your own server.</span></div>
+      <button role="switch" aria-checked="{{ selfOn }}" aria-label="Self-hosted sync" onClick="{{ toggleSelf }}" style="width: 51px; height: 31px; border-radius: 16px; flex: none; position: relative; background: {{ selfBg }}"><span style="position: absolute; top: 2px; width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; left: {{ selfKnob }}"></span></button>
+    </div>
+    <sc-if value="{{ selfOn }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{ t.sub }}">Server address<input type="url" placeholder="https://cloud.example.org" style="height: 44px; border-radius: 10px; border: 1px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.fg }}; padding: 0 12px"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{ t.sub }}">Username<input type="text" style="height: 44px; border-radius: 10px; border: 1px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.fg }}; padding: 0 12px"></label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{ t.sub }}">App password<input type="password" style="height: 44px; border-radius: 10px; border: 1px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.fg }}; padding: 0 12px"></label>
+        <button style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{ t.onAccent }}; background: {{ accent }}">Sign in</button>
+        <span style="font-size: 12px; color: {{ t.sub }}">Stored in the Keychain on this device only.</span>
+      </div>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 54px 20px 40px; box-sizing: border-box">
+  <button class="glass" onClick="{{ goBack }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <h1 style="margin: 18px 0 16px; font-size: 30px; font-weight: 800">Add a podcast</h1>
+  <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: {{ t.sub }}">RSS feed URL<input type="url" value="https://feeds.example.org/signal-and-noise.xml" style="height: 48px; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.card }}; color: {{ t.fg }}; padding: 0 12px; font-size: 14px"></label>
+  <div style="display: flex; gap: 10px; margin-top: 10px">
+    <button style="flex: 1; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; background: {{ t.line }}">Paste</button>
+    <button onClick="{{ addFeed }}" style="flex: 1; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{ t.onAccent }}; background: {{ accent }}">Fetch feed</button>
+  </div>
+  <sc-if value="{{ added }}" hint-placeholder-val="{{ false }}">
+    <div style="margin-top: 16px; padding: 14px; border-radius: 14px; background: {{ t.card }}; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; gap: 12px; align-items: center">
+        <div style="width: 56px; height: 56px; border-radius: 12px; background: #3B5BDB; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #FFFFFF">S&amp;N</div>
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 700">Signal &amp; Noise</span><span style="font-size: 12px; color: {{ t.sub }}">Technology · 112 episodes · weekly</span></div>
+      </div>
+      <span style="font-size: 12px; color: {{ t.sub }}">Supports: chapters, transcripts, soundbites, people, value, funding</span>
+      <button style="height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{ t.onAccent }}; background: {{ accent }}">Subscribe</button>
+    </div>
+  </sc-if>
+  <h2 style="margin: 26px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: {{ t.sub }}">Other ways in</h2>
+  <div style="border-radius: 14px; background: {{ t.card }}; overflow: hidden">
+    <button style="display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 14px; border-bottom: 1px solid {{ t.line }}"><span style="font-size: 15px; font-weight: 500">Import OPML file</span><span style="font-size: 12px; color: {{ t.sub }}">Bring subscriptions from another app</span></button>
+    <button style="display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 14px"><span style="font-size: 15px; font-weight: 500">Search the Podcast Index</span><span style="font-size: 12px; color: {{ t.sub }}">Needs your own API key or proxy. Off until set.</span></button>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isValue }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 54px 20px 40px; box-sizing: border-box">
+  <button class="glass" onClick="{{ goBack }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <h1 style="margin: 18px 0 6px; font-size: 30px; font-weight: 800">Value 4 Value</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.45; color: {{ t.sub }}">Send support straight to creators using the splits in their feed. Your wallet holds the money; this app never does.</p>
+  <div style="margin-top: 20px; border-radius: 14px; background: {{ t.card }}; overflow: hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px; border-bottom: 1px solid {{ t.line }}"><span style="font-size: 15px">Wallet</span><span style="font-size: 13px; color: {{ t.sub }}">Not connected</span></div>
+    <button style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 14px; border-bottom: 1px solid {{ t.line }}"><span style="font-size: 15px">Default boost</span><span style="font-size: 13px; color: {{ t.sub }}">1,000 sats</span></button>
+    <div style="display: flex; gap: 12px; align-items: center; padding: 14px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px">Stream while listening</span><span style="font-size: 12px; color: {{ t.sub }}">{{ streamSub }}</span></div>
+      <button role="switch" aria-checked="{{ streamOn }}" aria-label="Stream while listening" onClick="{{ toggleStream }}" style="width: 51px; height: 31px; border-radius: 16px; flex: none; position: relative; background: {{ streamBg }}"><span style="position: absolute; top: 2px; width: 27px; height: 27px; border-radius: 14px; background: #FFFFFF; left: {{ streamKnob }}"></span></button>
+    </div>
+  </div>
+  <button style="margin-top: 14px; width: 100%; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{ t.onAccent }}; background: {{ accent }}">Connect a wallet</button>
+  <p style="margin: 12px 0 0; font-size: 12px; color: {{ t.sub }}; line-height: 1.4">Boost history is kept on this device. Shows without value tags still get a Support link when they publish one.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPlayer }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: {{ t.player }}; display: flex; flex-direction: column; padding: 54px 20px 0; box-sizing: border-box">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <button class="glass" onClick="{{ goBack }}" aria-label="Close Now Playing" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <span style="font-size: 12px; color: {{ t.sub }}; font-weight: 500">Signal &amp; Noise · Ep. 112</span>
+    <button class="glass" aria-label="Cut a clip" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 18M8.5 15.5L20 6"/></svg>
+    </button>
+  </div>
+  <div style="display: flex; gap: 16px; align-items: center; margin-top: 16px">
+    <div style="width: 116px; height: 116px; border-radius: 18px; flex: none; position: relative; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; color: #FFFFFF; background: {{ chColor }}; box-shadow: 0 16px 40px rgba(0,0,0,0.5)">
+      S&amp;N
+      <span style="position: absolute; left: 8px; bottom: 8px; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 10px; background: rgba(0,0,0,0.45)">CH {{ chNum }}</span>
+    </div>
+    <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; color: {{ accent }}">{{ chTitle }}</span>
+      <span style="font-size: 20px; font-weight: 700; line-height: 1.2">Owning your feed: RSS in 2026</span>
+      <span style="font-size: 13px; color: {{ t.sub }}">Maya Okafor, Tom Reyes, with Dr Lena Brandt</span>
+    </div>
+  </div>
+  <div style="margin-top: 22px; position: relative; height: 6px; border-radius: 3px; background: {{ t.track }}">
+    <div style="position: absolute; left: 0; top: 0; height: 6px; border-radius: 3px; width: {{ pct }}; background: {{ t.strong }}"></div>
+    <sc-for list="{{ ticks }}" as="t" hint-placeholder-count="4">
+      <span style="position: absolute; top: -3px; width: 2px; height: 12px; border-radius: 1px; background: {{ t.player }}; left: {{ t.left }}"></span>
+    </sc-for>
+  </div>
+  <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: {{ t.sub }}; font-variant-numeric: tabular-nums">
+    <span>{{ elapsed }}</span><span>{{ remaining }}</span>
+  </div>
+  <div class="glass" style="margin-top: 14px; height: 72px; border-radius: 36px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px">
+    <button onClick="{{ cycleSpeed }}" aria-label="Playback speed" style="min-width: 52px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: {{ t.chip }}">{{ speedLabel }}</button>
+    <button onClick="{{ back }}" aria-label="Skip back 15 seconds" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><text x="12" y="15.5" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg>
+    </button>
+    <button onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="width: 58px; height: 58px; border-radius: 29px; display: flex; align-items: center; justify-content: center; color: {{ t.onAccent }}; background: {{ t.strong }}">
+      <sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></sc-if>
+      <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></sc-if>
+    </button>
+    <button onClick="{{ fwd }}" aria-label="Skip forward 30 seconds" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/><text x="12" y="15.5" font-size="8" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">30</text></svg>
+    </button>
+    <button onClick="{{ toggleSleep }}" aria-label="Sleep timer" style="min-width: 52px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; background: {{ sleepBg }}; color: {{ sleepFg }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg>{{ sleepLabel }}
+    </button>
+  </div>
+  <div class="glass" role="tablist" style="margin-top: 14px; height: 44px; border-radius: 22px; display: flex; padding: 4px; box-sizing: border-box">
+    <sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="4">
+      <button role="tab" onClick="{{ tb.pick }}" style="flex: 1; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: {{ tb.bg }}; color: {{ tb.fg }}">{{ tb.label }}</button>
+    </sc-for>
+  </div>
+  <div class="scroll" style="flex: 1; overflow-y: auto; margin: 10px -20px 0; padding: 0 20px 28px">
+    <sc-if value="{{ tabChapters }}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{ chapters }}" as="c" hint-placeholder-count="5">
+        <button onClick="{{ c.pick }}" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 0; border-bottom: 1px solid {{ t.pline }}">
+          <sc-if value="{{ rich }}" hint-placeholder-val="{{ true }}"><span style="width: 28px; height: 28px; border-radius: 7px; flex: none; display: block; background: {{ c.color }}"></span></sc-if>
+          <span style="flex: 1; font-size: 15px; font-weight: {{ c.weight }}; color: {{ c.fg }}">{{ c.title }}</span>
+          <span style="font-size: 13px; color: {{ t.sub }}; font-variant-numeric: tabular-nums">{{ c.time }}</span>
+        </button>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{ tabTranscript }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 6px 0 4px; font-size: 11px; color: {{ t.sub }}">podcast:transcript · VTT · tap a line to seek</p>
+      <sc-for list="{{ lines }}" as="l" hint-placeholder-count="5">
+        <button onClick="{{ l.pick }}" style="display: block; width: 100%; padding: 8px 0">
+          <span style="display: block; font-size: 11px; font-weight: 600; color: {{ t.sub }}">{{ l.who }} · {{ l.time }}</span>
+          <span style="display: block; font-size: 17px; line-height: 1.4; font-weight: 600; color: {{ l.fg }}">{{ l.text }}</span>
+        </button>
+      </sc-for>
+    </sc-if>
+    <sc-if value="{{ tabPeople }}" hint-placeholder-val="{{ false }}">
+      <sc-for list="{{ people }}" as="p" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid {{ t.pline }}">
+          <span style="width: 40px; height: 40px; border-radius: 20px; flex: none; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{ t.pcard }}">{{ p.initials }}</span>
+          <span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">{{ p.name }}</span><span style="font-size: 12px; color: {{ t.sub }}">{{ p.role }}</span></span>
+        </div>
+      </sc-for>
+      <p style="margin: 12px 0 0; font-size: 12px; color: {{ t.sub }}">Recorded in Bristol, UK · podcast:location</p>
+    </sc-if>
+    <sc-if value="{{ tabValue }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 6px 0 10px; font-size: 12px; color: {{ t.sub }}">podcast:value · Lightning · splits set by the publisher</p>
+      <sc-for list="{{ splits }}" as="s" hint-placeholder-count="4">
+        <div style="display: flex; align-items: center; gap: 10px; padding: 7px 0">
+          <span style="width: 120px; font-size: 14px; font-weight: 500">{{ s.name }}</span>
+          <span style="flex: 1; height: 6px; border-radius: 3px; background: {{ t.pcard }}"><span style="display: block; height: 6px; border-radius: 3px; width: {{ s.pct }}; background: {{ accent }}"></span></span>
+          <span style="width: 36px; text-align: right; font-size: 13px; color: {{ t.sub }}">{{ s.pct }}</span>
+        </div>
+      </sc-for>
+      <div style="display: flex; gap: 10px; margin-top: 14px">
+        <button style="flex: 1; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: {{ t.onAccent }}; background: {{ accent }}">Boost via your wallet</button>
+        <button style="flex: 1; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; background: {{ t.pcard }}">Support the show</button>
+      </div>
+      <p style="margin: 10px 0 0; font-size: 12px; color: {{ t.sub }}; line-height: 1.4">Hands off to your own wallet app. No payment data touches this app.</p>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPrivacy }}" hint-placeholder-val="{{ false }}">
+<div class="scroll" style="position: absolute; inset: 0; overflow-y: auto; padding: 54px 20px 40px; box-sizing: border-box">
+  <button class="glass" onClick="{{ goBack }}" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+  </button>
+  <h1 style="margin: 18px 0 6px; font-size: 30px; font-weight: 800; letter-spacing: -0.4px">Open Source &amp; Privacy</h1>
+  <p style="margin: 0; font-size: 15px; line-height: 1.45; color: {{ t.sub }}">No analytics, no accounts, no crash reporters, no servers of ours. Everything you do stays on this device unless you turn on sync.</p>
+  <h2 style="margin: 26px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: {{ t.sub }}">Every network request this app makes</h2>
+  <sc-for list="{{ requests }}" as="r" hint-placeholder-count="6">
+    <div style="padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}; display: flex; flex-direction: column; gap: 3px">
+      <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{ r.name }}</span><span style="font-size: 12px; font-weight: 600; color: {{ r.stateFg }}">{{ r.state }}</span></span>
+      <span style="font-size: 13px; color: {{ t.sub }}; line-height: 1.4">{{ r.detail }}</span>
+    </div>
+  </sc-for>
+  <h2 style="margin: 26px 0 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: {{ t.sub }}">Identity</h2>
+  <div style="padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}; display: flex; justify-content: space-between"><span style="font-size: 15px">User-Agent</span><span style="font-size: 14px; color: {{ t.sub }}">Generic · no device ID</span></div>
+  <div style="padding: {{ t.rowPad }}; border-radius: 18px; margin-bottom: {{ t.rowGap }}; box-sizing: border-box; background: {{ t.rowBg }}; border-bottom: 1px solid {{ t.rowLine }}; display: flex; justify-content: space-between"><span style="font-size: 15px">Licence</span><span style="font-size: 14px; color: {{ t.sub }}">[MIT or GPL-3.0]</span></div>
+  <div style="padding: 12px 0; display: flex; justify-content: space-between"><span style="font-size: 15px">Source code</span><span style="font-size: 14px; color: {{ accent }}">[REPO URL]</span></div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"skin":{"editor":"enum","options":["standard","simple"],"default":"standard"},"accent":{"editor":"color","default":"#FF9F43","options":["#FF9F43","#5AC8FA","#7EE081","#FF6B9A"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', prev: 'home', tab: 'chapters', lib: 'shows', playing: true, pos: 812, speed: 1.2, sleep: false, icloud: false, self: false, stream: false, added: false, skin: null };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state.playing) this.setState({ pos: Math.min(2832, this.state.pos + this.state.speed) });
+    }, 1000);
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  renderVals() {
+    const s = this.state;
+    const skin = s.skin ?? (this.props.skin ?? 'standard');
+    const simple = skin === 'simple';
+    const accent = simple ? '#5CC8C8' : (this.props.accent ?? '#FF9F43');
+    const total = 2832;
+    const t = simple
+      ? { rootCls: 'tessera', bg: '#16263A', fg: '#F4F7F9', sub: '#A6B7C3', card: 'rgba(255,255,255,0.07)', line: 'rgba(255,255,255,0.09)', player: 'transparent', pline: 'rgba(255,255,255,0.09)', pcard: 'rgba(255,255,255,0.09)', strong: '#F4F7F9', onAccent: '#0F1C26', track: 'rgba(255,255,255,0.18)', chip: 'rgba(255,255,255,0.1)', on: '#6FD6CF', off: '#3A4B57', rowPad: '12px', rowGap: '10px', rowBg: 'rgba(255,255,255,0.07)', rowLine: 'transparent' }
+      : { rootCls: 'dark', bg: '#0E1014', fg: '#F2F3F5', sub: '#A3A9B3', card: '#171A21', line: '#1F232B', player: '#12172B', pline: '#1F2640', pcard: '#232A45', strong: '#FFFFFF', onAccent: '#12172B', track: 'rgba(255,255,255,0.18)', chip: 'rgba(255,255,255,0.1)', on: '#7EE081', off: '#3A3F4A', rowPad: '12px 0', rowGap: '0', rowBg: 'transparent', rowLine: '#1F232B' };
+    const fmt = (x) => { x = Math.max(0, Math.floor(x)); const m = Math.floor(x / 60), sec = x % 60; return m + ':' + String(sec).padStart(2, '0'); };
+    const seek = (p) => () => this.setState({ pos: p });
+    const go = (screen) => () => this.setState({ screen, prev: s.screen });
+    const noop = () => {};
+    const sw = (on) => ({ bg: on ? '#34C759' : t.off, knob: on ? '22px' : '2px' });
+    const CH = [
+      { s: 0, t: 'Cold open', c: '#3B5BDB' },
+      { s: 134, t: 'Why RSS still wins', c: '#5F3DC4' },
+      { s: 700, t: 'The podcast: namespace', c: '#C2410C' },
+      { s: 1445, t: 'Value for value, explained', c: '#2B8A3E' },
+      { s: 2310, t: 'Listener mail', c: '#A61E4D' }
+    ];
+    let ci = 0; CH.forEach((c, i) => { if (s.pos >= c.s) ci = i; });
+    const TR = [
+      { s: 700, w: 'Maya Okafor', t: 'So a chapters file is just JSON sitting next to the audio.' },
+      { s: 722, w: 'Tom Reyes', t: 'Which means any app can read it. No platform deal needed.' },
+      { s: 748, w: 'Dr Lena Brandt', t: 'That is the whole point of the namespace: open tags, open clients.' },
+      { s: 775, w: 'Maya Okafor', t: 'Same for transcripts. SRT, VTT, JSON. Publisher hosts them.' },
+      { s: 801, w: 'Dr Lena Brandt', t: 'And the listener never has to tell anyone what they are playing.' },
+      { s: 826, w: 'Tom Reyes', t: 'Your feed, your files, your device. Nothing phones home.' },
+      { s: 850, w: 'Maya Okafor', t: 'Let us get into how value splits actually work.' },
+      { s: 876, w: 'Dr Lena Brandt', t: 'Each recipient is a share of the boost, set in the feed itself.' }
+    ];
+    let li = -1; TR.forEach((l, i) => { if (s.pos >= l.s) li = i; });
+    const speeds = [1, 1.2, 1.5, 2];
+    const seg = (list, key, cur) => list.map(([id, label]) => ({ label, pick: () => this.setState({ [key]: id }), bg: cur === id ? 'rgba(255,255,255,0.9)' : 'transparent', fg: cur === id ? '#12172B' : t.fg }));
+    const ep = (show, initials, color, title, meta, progress) => ({ show, initials, color, title, meta, progress, go: go('player') });
+    const I = {
+      cloud: 'M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.5 4.5 0 0 0 7 18z',
+      rss: 'M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14',
+      imp: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+      exp: 'M12 15V4M7 9l5-5 5 5M5 20h14',
+      bolt: 'M13 3L5 14h6l-1 7 8-11h-6z',
+      play: 'M8 5l11 7-11 7z',
+      down: 'M12 4v11M7 10l5 5 5-5M5 20h14',
+      bell: 'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',
+      key: 'M14 10a4 4 0 1 0-1 2.6L20 20M17 17l2-2',
+      shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+      doc: 'M7 3h7l5 5v13H7zM14 3v5h5',
+      lock: 'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',
+      code: 'M9 8l-4 4 4 4M15 8l4 4-4 4',
+      mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+      info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',
+      listen: 'M4 16v-4a8 8 0 0 1 16 0v4M3 14h4v7H3zM17 14h4v7h-4z',
+      lib: 'M5 4v16M10 4v16M15 4l4 16',
+      stations: 'M4 7h16M4 12h10M4 17h7'
+    };
+    const row = (label, icon, color, detail, goFn) => ({ label, icon: I[icon], color, detail: detail || '', go: goFn || noop });
+    const nav = [['home', 'Listen Now', 'listen'], ['library', 'Library', 'lib'], ['stations', 'Stations', 'stations']];
+    const syncOn = s.icloud || s.self;
+    const show = (name, initials, color, unplayed) => ({ name, initials, color, unplayed });
+    return {
+      accent, t, rich: !simple, plain: simple,
+      isHome: s.screen === 'home', isLibrary: s.screen === 'library', isPlayer: s.screen === 'player', isPrivacy: s.screen === 'privacy',
+      isMenu: s.screen === 'menu', isSync: s.screen === 'sync', isAdd: s.screen === 'add', isValue: s.screen === 'value',
+      showChrome: s.screen === 'home' || s.screen === 'library',
+      goHome: () => this.setState({ screen: 'home' }), goPlayer: go('player'), goMenu: go('menu'), goSync: go('sync'), goAdd: go('add'),
+      goBack: () => this.setState({ screen: s.prev && s.prev !== s.screen ? s.prev : 'home', prev: 'home' }),
+      navTabs: nav.map(([id, label, icon]) => ({ label, icon: I[icon], go: id === 'stations' ? noop : () => this.setState({ screen: id }), bg: s.screen === id ? 'rgba(255,255,255,0.12)' : 'transparent', fg: s.screen === id ? accent : t.fg })),
+      playing: s.playing, paused: !s.playing, playLabel: s.playing ? 'Pause' : 'Play',
+      togglePlay: () => this.setState({ playing: !s.playing }),
+      back: seek(Math.max(0, s.pos - 15)), fwd: seek(Math.min(total, s.pos + 30)),
+      cycleSpeed: () => this.setState({ speed: speeds[(speeds.indexOf(s.speed) + 1) % speeds.length] }),
+      speedLabel: s.speed + '×',
+      toggleSleep: () => this.setState({ sleep: !s.sleep }),
+      sleepLabel: s.sleep ? '30m' : 'Off', sleepBg: s.sleep ? accent : 'rgba(255,255,255,0.1)', sleepFg: s.sleep ? '#12172B' : t.fg,
+      pct: (s.pos / total * 100).toFixed(2) + '%',
+      elapsed: fmt(s.pos), remaining: '-' + fmt(total - s.pos),
+      chTitle: CH[ci].t, chNum: ci + 1, chColor: CH[ci].c,
+      ticks: CH.slice(1).map((c) => ({ left: (c.s / total * 100).toFixed(2) + '%' })),
+      tabs: seg([['chapters', 'Chapters'], ['transcript', 'Transcript'], ['people', 'People'], ['value', 'Value']], 'tab', s.tab),
+      tabChapters: s.tab === 'chapters', tabTranscript: s.tab === 'transcript', tabPeople: s.tab === 'people', tabValue: s.tab === 'value',
+      libTabs: seg([['shows', 'Podcasts'], ['episodes', 'Episodes'], ['clips', 'Clips'], ['downloads', 'Downloads']], 'lib', s.lib),
+      libShows: s.lib === 'shows', libEpisodes: s.lib === 'episodes', libClips: s.lib === 'clips', libDownloads: s.lib === 'downloads',
+      categories: [
+        { name: 'Technology', count: '3 shows', shows: [show('Signal & Noise', 'S&N', '#3B5BDB', '4 new'), show('Open Spectrum', 'OS', '#C2410C', '1 new'), show('Packet Loss', 'PL', '#0B7285', 'Up to date')] },
+        { name: 'Travel', count: '1 show', shows: [show('The Long Haul', 'LH', '#2B8A3E', '2 new')] },
+        { name: 'Arts', count: '2 shows', shows: [show('Quiet Hours', 'QH', '#5F3DC4', '1 new'), show('Field Notes', 'FN', '#A61E4D', '3 new')] }
+      ],
+      episodes: [
+        ep('Signal & Noise', 'S&N', '#3B5BDB', 'Owning your feed: RSS in 2026', 'Signal & Noise · 34 min left', '29%'),
+        ep('Quiet Hours', 'QH', '#5F3DC4', 'Notes from a lighthouse', 'Quiet Hours · Today · 24 min', '0%'),
+        ep('Field Notes', 'FN', '#A61E4D', 'Recording rain properly', 'Field Notes · Yesterday · 31 min', '0%'),
+        ep('Open Spectrum', 'OS', '#C2410C', 'Spectrum auctions, plainly', 'Open Spectrum · 2 Dec · 38 min', '0%'),
+        ep('The Long Haul', 'LH', '#2B8A3E', 'Night trains are back', 'The Long Haul · 19 min left', '64%')
+      ],
+      clips: [
+        { title: 'Nothing phones home', meta: 'Signal & Noise · 0:22 · Publisher soundbite', color: '#3B5BDB', go: go('player') },
+        { title: 'Why night trains vanished, and came back', meta: 'The Long Haul · 0:45 · Your clip', color: '#2B8A3E', go: go('player') },
+        { title: 'Rain on a tin roof', meta: 'Field Notes · 0:30 · Publisher soundbite', color: '#A61E4D', go: go('player') }
+      ],
+      downloads: [
+        { initials: 'S&N', color: '#3B5BDB', title: 'Owning your feed: RSS in 2026', meta: 'Signal & Noise · in progress', size: '44 MB', go: go('player') },
+        { initials: 'LH', color: '#2B8A3E', title: 'Night trains are back', meta: 'The Long Haul · in progress', size: '61 MB', go: go('player') },
+        { initials: 'QH', color: '#5F3DC4', title: 'Notes from a lighthouse', meta: 'Quiet Hours · unplayed', size: '23 MB', go: go('player') },
+        { initials: 'FN', color: '#A61E4D', title: 'Recording rain properly', meta: 'Field Notes · unplayed', size: '29 MB', go: go('player') }
+      ],
+      syncTitle: syncOn ? 'Sync is on' : 'Not signed in',
+      syncSub: syncOn ? (s.icloud ? 'Syncing through your iCloud account.' : 'Syncing with your own server.') : 'Everything stays on this device. Sign in only if you want sync.',
+      syncCta: syncOn ? 'Manage sync' : 'Turn on sync (optional)',
+      menu: [
+        { title: 'Library', rows: [row('Add RSS feed', 'rss', '#C2410C', '', go('add')), row('Import OPML', 'imp', '#0B7285'), row('Export OPML', 'exp', '#0B7285'), row('Directory search key', 'key', '#495057', 'Not set')] },
+        { title: 'Support creators', rows: [row('Value 4 Value', 'bolt', '#E67700', 'Off', go('value'))] },
+        { title: 'Appearance', rows: [row('Skin', 'info', '#6741D9', simple ? 'Simple' : 'Standard', () => this.setState({ skin: simple ? 'standard' : 'simple' }))] },
+        { title: 'Listening', rows: [row('Playback', 'play', '#3B5BDB', '1.2×'), row('Downloads & storage', 'down', '#2B8A3E', '1.8 GB'), row('Notifications', 'bell', '#A61E4D', 'New episodes'), row('Cloud sync', 'cloud', '#1971C2', syncOn ? 'On' : 'Off', go('sync'))] },
+        { title: 'About', rows: [row('Open Source & Privacy', 'shield', '#2F9E44', '', go('privacy')), row('Terms of Service', 'doc', '#495057'), row('Privacy Policy', 'lock', '#495057'), row('Licences & credits', 'code', '#495057'), row('Send feedback', 'mail', '#495057', 'Email'), row('About this app', 'info', '#495057', 'v0.1')] }
+      ],
+      icloudOn: s.icloud, icloudBg: sw(s.icloud).bg, icloudKnob: sw(s.icloud).knob, toggleIcloud: () => this.setState({ icloud: !s.icloud }),
+      selfOn: s.self, selfBg: sw(s.self).bg, selfKnob: sw(s.self).knob, toggleSelf: () => this.setState({ self: !s.self }),
+      streamOn: s.stream, streamBg: sw(s.stream).bg, streamKnob: sw(s.stream).knob, toggleStream: () => this.setState({ stream: !s.stream }),
+      streamSub: s.stream ? '10 sats per minute, split per the feed' : 'Off',
+      added: s.added, addFeed: () => this.setState({ added: true }),
+      chapters: CH.map((c, i) => ({ title: c.t, time: fmt(c.s), color: c.c, pick: seek(c.s), fg: i === ci ? accent : t.fg, weight: i === ci ? 700 : 500 })),
+      lines: TR.map((l, i) => ({ who: l.w, text: l.t, time: fmt(l.s), pick: seek(l.s), fg: i === li ? t.fg : t.sub })),
+      people: [
+        { initials: 'MO', name: 'Maya Okafor', role: 'Host' },
+        { initials: 'TR', name: 'Tom Reyes', role: 'Co-host' },
+        { initials: 'LB', name: 'Dr Lena Brandt', role: 'Guest · open-standards researcher' }
+      ],
+      splits: [{ name: 'Maya Okafor', pct: '40%' }, { name: 'Tom Reyes', pct: '40%' }, { name: 'Dr Lena Brandt', pct: '15%' }, { name: 'Hosting', pct: '5%' }],
+      upNext: [
+        ep('Signal & Noise', 'S&N', '#3B5BDB', 'Owning your feed: RSS in 2026', '47 min · Chapters · Transcript', '29%'),
+        ep('Open Spectrum', 'OS', '#C2410C', 'Spectrum auctions, plainly', '38 min · Transcript', '0%'),
+        ep('The Long Haul', 'LH', '#2B8A3E', 'Night trains are back', '52 min · Chapters', '64%')
+      ],
+      fresh: [
+        ep('Quiet Hours', 'QH', '#5F3DC4', 'Notes from a lighthouse', 'Today · 24 min', '0%'),
+        ep('Field Notes', 'FN', '#A61E4D', 'Recording rain properly', 'Yesterday · 31 min', '0%')
+      ],
+      requests: [
+        { name: 'RSS feeds', detail: 'Direct to each publisher. Conditional GET, no cookies.', state: 'On', stateFg: t.on },
+        { name: 'Episode audio', detail: 'From the publisher or their host. Streamed or downloaded.', state: 'On', stateFg: t.on },
+        { name: 'Chapters & transcripts', detail: 'Fetched from the publisher only when you open an episode.', state: 'On', stateFg: t.on },
+        { name: 'Artwork', detail: 'Fetched once, cached on device.', state: 'On', stateFg: t.on },
+        { name: 'Directory search', detail: 'Podcast Index via your own key or proxy. Add by RSS URL needs nothing.', state: 'Off', stateFg: t.sub },
+        { name: 'Sync', detail: 'iCloud (your private database) or your own gPodder-compatible server.', state: syncOn ? 'On' : 'Off', stateFg: syncOn ? t.on : t.sub },
+        { name: 'Value 4 Value', detail: 'Only to your own wallet, only when you boost or stream.', state: s.stream ? 'On' : 'Off', stateFg: s.stream ? t.on : t.sub }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

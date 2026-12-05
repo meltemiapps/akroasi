@@ -63,6 +63,7 @@ public final class LibraryStore {
         show.personsData = JSONBox.encode(feed.persons)
         show.valueData = JSONBox.encode(feed.value)
         show.locationName = feed.location?.name
+        show.hasLiveItem = feed.hasLiveItem
         show.lastRefreshedAt = Date()
         if let validators { show.etag = validators.etag; show.lastModified = validators.lastModified }
 

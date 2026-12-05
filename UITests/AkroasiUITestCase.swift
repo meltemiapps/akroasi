@@ -14,7 +14,7 @@ class AkroasiUITestCase: XCTestCase {
         continueAfterFailure = true
     }
 
-    func launch(skin: String = "standard", arguments: [String] = []) {
+    func launch(skin: String = "aegean", arguments: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-skin", skin] + arguments
         app.launch()
@@ -54,24 +54,40 @@ class AkroasiUITestCase: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
 
-    /// Adds the test feed unless it is already in the library.
-    func ensureFeed() {
+    /// Opens Search (tab on iPhone, sidebar on iPad) and types a query into its field.
+    func search(_ query: String) {
         if isPad {
-            app.staticTexts["Search & Add"].firstMatch.tap()
+            app.cells.staticTexts["Search"].firstMatch.tap()
         } else {
             app.tabBars.buttons["Search"].firstMatch.tap()
         }
-        let field = app.textFields["RSS feed URL"].firstMatch
-        guard waitFor(field) else { check(false, "Add podcast field exists"); return }
+        let field = app.searchFields.firstMatch
+        guard waitFor(field, 10) else { check(false, "Search field exists"); return }
         field.tap()
-        field.typeText(Self.feedURL)
-        button("Fetch feed").tap()
-        let follow = button("Follow")
-        if waitFor(follow, 30) {
-            follow.tap()
-            // Following resets the form; give the store a moment.
-            _ = waitFor(app.textFields["RSS feed URL"].firstMatch, 30)
+        app.buttons["Continue"].firstMatch.tapIfExists() // first-run keyboard tip
+        if let current = field.value as? String, !current.isEmpty, current != field.placeholderValue {
+            field.buttons["Clear text"].firstMatch.tapIfExists()
         }
+        field.typeText(query)
+    }
+
+    /// The Follow (or Following) button of a search result, by show title.
+    func followButton(_ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "Follow \(title)", "Following \(title)")).firstMatch
+    }
+
+    /// A search result's row (opens the preview), by show title.
+    func resultRow(_ title: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ",")).firstMatch
+    }
+
+    /// Follows the test show by searching for it by name, unless it is already in the library.
+    func ensureFeed() {
+        search(Self.showTitle)
+        let follow = followButton(Self.showTitle)
+        guard waitFor(follow, 30) else { check(false, "Test show found by name"); return }
+        if follow.label.hasPrefix("Follow ") { follow.tap() }
+        _ = waitFor(app.buttons["Following \(Self.showTitle)"].firstMatch, 30)
         dismissKeyboard()
     }
 
@@ -79,7 +95,7 @@ class AkroasiUITestCase: XCTestCase {
         guard app.keyboards.firstMatch.exists else { return }
         app.keyboards.buttons["Return"].firstMatch.tapIfExists()
         if app.keyboards.firstMatch.exists { app.keyboards.buttons["return"].firstMatch.tapIfExists() }
-        if app.keyboards.firstMatch.exists { app.staticTexts["Add a podcast"].firstMatch.tap() }
+        for key in ["search", "Search"] where app.keyboards.firstMatch.exists { app.keyboards.buttons[key].firstMatch.tapIfExists() }
         _ = app.tabBars.firstMatch.waitForExistence(timeout: 3)
     }
 

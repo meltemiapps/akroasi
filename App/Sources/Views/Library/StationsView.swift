@@ -36,7 +36,7 @@ struct StationsView: View {
             }
             .padding(.horizontal, 20)
         }
-        .scrollContentBackground(.hidden)
+        .skinBackdrop()
         .navigationTitle("Stations")
         .toolbar { ToolbarItem { Button { creating = true } label: { Image(systemName: "plus") }.accessibilityLabel("New station") } }
         .sheet(isPresented: $creating) { StationEditor() }
@@ -59,7 +59,7 @@ struct StationDetailView: View {
             }
             .padding(.horizontal, 20)
         }
-        .scrollContentBackground(.hidden)
+        .skinBackdrop()
         .navigationTitle(station.name)
         .toolbar {
             ToolbarItem {
@@ -100,6 +100,8 @@ struct StationEditor: View {
                     }
                 }
             }
+            .formStyle(.grouped)
+            .skinBackdrop()
             .navigationTitle("New station")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

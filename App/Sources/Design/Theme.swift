@@ -1,33 +1,70 @@
 import SwiftUI
 
-/// Two looks. Standard: system materials and the show's artwork colours.
-/// Simple: a calm slate-teal look modelled on Tessera, with card rows and fewer decorations.
+/// Two looks. Aegean (default): the approved dark slate-blue design with a teal glow, card rows and teal accent,
+/// the same family as Tessera. Light: the same layout on a pale sea-glass backdrop.
+///
+/// The app used to default to a "Standard" look that drew the system background. On a light-mode device that is
+/// plain white, so the Liquid Glass controls had nothing to refract and the app looked unstyled. Every screen now
+/// draws the skin's backdrop and Aegean forces the dark colour scheme, whatever the system setting.
 enum Skin: String, CaseIterable, Identifiable {
-    case standard, simple
+    case aegean, light
     var id: String { rawValue }
-    var label: String { self == .standard ? "Standard" : "Simple" }
+    var label: String { self == .aegean ? "Aegean" : "Light" }
+
+    /// Unknown or retired values (the old "standard" and "simple") fall back to Aegean.
+    init(stored: String) { self = Skin(rawValue: stored) ?? .aegean }
 }
 
 struct Theme {
     var skin: Skin
     var accent: Color
+    /// Text and icons drawn on the accent colour.
+    var onAccent: Color
     var secondaryText: Color
     var rowBackground: Color
-    var showsDecorations: Bool
+    var hairline: Color
+    var showsDecorations = true
+    var usesCards = true
 
-    static let standard = Theme(skin: .standard, accent: .orange, secondaryText: .secondary,
-                                rowBackground: .clear, showsDecorations: true)
-    static let simple = Theme(skin: .simple, accent: Color(red: 0.36, green: 0.78, blue: 0.78),
-                              secondaryText: Color(red: 0.65, green: 0.72, blue: 0.77),
-                              rowBackground: Color.white.opacity(0.07), showsDecorations: false)
+    var colorScheme: ColorScheme { skin == .aegean ? .dark : .light }
 
-    static func of(_ skin: Skin) -> Theme { skin == .simple ? .simple : .standard }
+    // Aegean palette, taken from the approved mock-up (docs/design/iphone-mockup-tessera-skin.html).
+    static let aegeanGlowTop = Color(hex: 0x2E5A6A)
+    static let aegeanMid = Color(hex: 0x1A2D3C)
+    static let aegeanDeep = Color(hex: 0x0F1A24)
+    static let aegeanSolid = Color(hex: 0x16263A)
 
-    var usesCards: Bool { skin == .simple }
-    var colorScheme: ColorScheme? { skin == .simple ? .dark : nil }
+    /// - Parameters:
+    ///   - highContrast: Increase Contrast is on; secondary text moves closer to primary.
+    ///   - solid: Reduce Transparency is on; card fills become opaque.
+    static func of(_ skin: Skin, highContrast: Bool = false, solid: Bool = false) -> Theme {
+        switch skin {
+        case .aegean:
+            // #A6B7C3 on the darkest card colour is about 7:1; the accent #5CC8C8 about 8:1.
+            Theme(skin: .aegean, accent: Color(hex: 0x5CC8C8), onAccent: Color(hex: 0x0F1C26),
+                  secondaryText: highContrast ? Color(hex: 0xD6E0E6) : Color(hex: 0xA6B7C3),
+                  rowBackground: solid ? Color(hex: 0x223649) : Color.white.opacity(highContrast ? 0.12 : 0.07),
+                  hairline: Color.white.opacity(highContrast ? 0.3 : 0.09))
+        case .light:
+            // #0E6E78 on white is about 5.9:1; #4A5C68 about 6.9:1.
+            Theme(skin: .light, accent: Color(hex: 0x0E6E78), onAccent: .white,
+                  secondaryText: highContrast ? Color(hex: 0x26343D) : Color(hex: 0x4A5C68),
+                  rowBackground: solid ? .white : Color.white.opacity(highContrast ? 0.95 : 0.72),
+                  hairline: Color.black.opacity(highContrast ? 0.3 : 0.1))
+        }
+    }
+
+    static let aegean = Theme.of(.aegean)
 }
 
-private struct ThemeKey: EnvironmentKey { static let defaultValue = Theme.standard }
+extension Color {
+    init(hex: UInt32, opacity: Double = 1) {
+        self.init(.sRGB, red: Double((hex >> 16) & 0xFF) / 255, green: Double((hex >> 8) & 0xFF) / 255,
+                  blue: Double(hex & 0xFF) / 255, opacity: opacity)
+    }
+}
+
+private struct ThemeKey: EnvironmentKey { static let defaultValue = Theme.aegean }
 extension EnvironmentValues {
     var theme: Theme {
         get { self[ThemeKey.self] }
@@ -35,35 +72,46 @@ extension EnvironmentValues {
     }
 }
 
-/// Full-screen background for the current skin. Content scrolls over it; glass stays on controls only.
+/// Full-screen backdrop for the current skin: a soft teal glow from the top over deep slate blue.
+/// Content scrolls over it; glass stays on controls only. Solid under Reduce Transparency.
 struct SkinBackground: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         switch theme.skin {
-        case .standard:
-            Color.clear.background(.background)
-        case .simple:
+        case .aegean:
             if reduceTransparency {
-                Color(red: 0.09, green: 0.15, blue: 0.23)
+                Theme.aegeanSolid
             } else {
-                RadialGradient(colors: [Color(red: 0.18, green: 0.35, blue: 0.42),
-                                        Color(red: 0.10, green: 0.18, blue: 0.24),
-                                        Color(red: 0.06, green: 0.10, blue: 0.14)],
-                               center: UnitPoint(x: 0.2, y: 0), startRadius: 20, endRadius: 900)
+                ZStack {
+                    LinearGradient(colors: [Theme.aegeanMid, Theme.aegeanDeep], startPoint: .top, endPoint: .bottom)
+                    RadialGradient(colors: [Theme.aegeanGlowTop, Theme.aegeanGlowTop.opacity(0)],
+                                   center: UnitPoint(x: 0.2, y: 0), startRadius: 0, endRadius: 520)
+                }
+            }
+        case .light:
+            if reduceTransparency {
+                Color(hex: 0xEEF3F5)
+            } else {
+                ZStack {
+                    LinearGradient(colors: [Color(hex: 0xF4F8F9), Color(hex: 0xE3ECEF)], startPoint: .top, endPoint: .bottom)
+                    RadialGradient(colors: [Color(hex: 0x9ED8DC).opacity(0.55), .clear],
+                                   center: UnitPoint(x: 0.2, y: 0), startRadius: 0, endRadius: 520)
+                }
             }
         }
     }
 }
 
-/// Row container: a hairline-separated row in Standard, a rounded card in Simple. Never glass.
+/// Row container: a translucent rounded card (never glass), or a hairline row for dense lists such as chapters.
 struct RowContainer<Content: View>: View {
+    var cards = true
     @Environment(\.theme) private var theme
     @ViewBuilder var content: Content
 
     var body: some View {
-        if theme.usesCards {
+        if cards {
             content
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,8 +119,8 @@ struct RowContainer<Content: View>: View {
                 .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else {
             VStack(spacing: 0) {
-                content.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
-                Divider()
+                content.padding(.vertical, 11).frame(maxWidth: .infinity, alignment: .leading)
+                Rectangle().fill(theme.hairline).frame(height: 1)
             }
             // The whole row is the hit target, not just its text (plain-style links ignore empty space).
             .contentShape(Rectangle())
@@ -80,26 +128,40 @@ struct RowContainer<Content: View>: View {
     }
 }
 
-extension View {
-    /// Applies the skin's environment, accent and colour scheme.
-    func skinned(_ skin: Skin) -> some View {
-        let theme = Theme.of(skin)
-        return self
+/// Applies the skin's theme, accent and colour scheme, adjusted for Increase Contrast and Reduce Transparency.
+private struct Skinned: ViewModifier {
+    let skin: Skin
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    func body(content: Content) -> some View {
+        let theme = Theme.of(skin, highContrast: contrast == .increased, solid: reduceTransparency)
+        content
             .environment(\.theme, theme)
             .tint(theme.accent)
             .preferredColorScheme(theme.colorScheme)
     }
+}
 
-    /// Glass for floating controls only (mini-player, transport, pills). Falls back to a solid fill
-    /// automatically when Reduce Transparency is on, because the system glass handles that setting.
+extension View {
+    func skinned(_ skin: Skin) -> some View { modifier(Skinned(skin: skin)) }
+
+    /// Glass for floating controls only (mini-player, transport, pills). The system glass turns solid by itself
+    /// when Reduce Transparency is on.
     func controlGlass<S: Shape>(in shape: S, interactive: Bool = true) -> some View {
         glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
+    }
+
+    /// The skin's backdrop behind a scrolling screen, form or sheet.
+    func skinBackdrop() -> some View {
+        scrollContentBackground(.hidden).background(SkinBackground().ignoresSafeArea())
     }
 }
 
 /// Deterministic colour for shows without artwork, so placeholders stay stable.
 func placeholderColor(for text: String) -> Color {
-    let palette: [Color] = [.blue, .indigo, .orange, .green, .pink, .teal, .purple, .brown]
+    let palette: [Color] = [Color(hex: 0x3B5BDB), Color(hex: 0x5F3DC4), Color(hex: 0xC2410C), Color(hex: 0x2B8A3E),
+                            Color(hex: 0xA61E4D), Color(hex: 0x0B7285), Color(hex: 0x862E9C), Color(hex: 0x8A5A00)]
     let h = text.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7fffffff }
     return palette[h % palette.count]
 }

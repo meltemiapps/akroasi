@@ -104,8 +104,11 @@ struct PhoneRootView: View {
                 NavigationStack { StationsView().routeDestinations() }
             }
             Tab(value: AppTab.search, role: .search) {
-                NavigationStack { AddPodcastView().routeDestinations() }
+                NavigationStack { SearchView().routeDestinations() }
             }
+        }
+        .onChange(of: model.searchRequested) { _, requested in
+            if requested { tab = .search; model.searchRequested = false }
         }
         #if os(iOS)
         .tabBarMinimizeBehavior(.onScrollDown)
@@ -144,7 +147,7 @@ struct SplitRootView: View {
         NavigationSplitView {
             List(selection: $selection) {
                 Label("Listen Now", systemImage: "headphones").tag(SidebarItem.listenNow)
-                Label("Search & Add", systemImage: "magnifyingglass").tag(SidebarItem.add)
+                Label("Search", systemImage: "magnifyingglass").tag(SidebarItem.add)
                 Section("Library") {
                     ForEach(LibrarySection.allCases) { s in
                         Label(s.title, systemImage: s.icon).tag(SidebarItem.library(s))
@@ -195,12 +198,15 @@ struct SplitRootView: View {
             }
         }
         .onChange(of: selection) { detailPath = [] }
+        .onChange(of: model.searchRequested) { _, requested in
+            if requested { selection = .add; model.searchRequested = false }
+        }
     }
 
     @ViewBuilder private var detail: some View {
         switch selection ?? .listenNow {
         case .listenNow: ListenNowView()
-        case .add: AddPodcastView()
+        case .add: SearchView()
         case let .library(section): LibraryView(fixedSection: section)
         case .stations: StationsView()
         case let .show(feed):

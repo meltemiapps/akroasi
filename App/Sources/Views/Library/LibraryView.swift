@@ -29,7 +29,7 @@ struct LibraryView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
+        .skinBackdrop()
         .navigationTitle(fixedSection?.title ?? "Library")
         .toolbar { SettingsToolbar() }
     }
@@ -37,14 +37,12 @@ struct LibraryView: View {
 
 private struct PodcastsByCategory: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var theme
 
     var body: some View {
         let _ = model.libraryVersion
         let groups = model.store.showsByCategory()
-        if groups.isEmpty {
-            ContentUnavailableView("No podcasts", systemImage: "square.grid.2x2", description: Text("Shows you follow appear here, grouped by category."))
-                .padding(.top, 40)
-        }
+        if groups.isEmpty { SearchPrompt().padding(.top, 40) }
         ForEach(groups) { group in
             SectionHeader(title: group.category, trailing: group.shows.count == 1 ? "1 show" : "\(group.shows.count) shows")
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 14) {
@@ -54,7 +52,7 @@ private struct PodcastsByCategory: View {
                             GeometryReader { geo in ArtworkView(url: show.imageURL, title: show.title, size: geo.size.width, cornerRadius: 14) }
                                 .aspectRatio(1, contentMode: .fit)
                             Text(show.title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
-                            Text(show.unplayedCount > 0 ? "\(show.unplayedCount) new" : "Up to date").font(.caption2).foregroundStyle(.secondary)
+                            Text(show.unplayedCount > 0 ? "\(show.unplayedCount) new" : "Up to date").font(.caption2).foregroundStyle(theme.secondaryText)
                         }
                     }
                     .buttonStyle(.plain)
@@ -172,7 +170,7 @@ private struct DownloadsList: View {
             }
         }
         .padding(14)
-        .background(theme.usesCards ? theme.rowBackground : Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
+        .background(theme.rowBackground, in: RoundedRectangle(cornerRadius: 14))
         .padding(.vertical, 10)
         if eps.isEmpty { ContentUnavailableView("No downloads", systemImage: "arrow.down.circle", description: Text("Downloaded episodes play without a connection.")) }
         LazyVStack(spacing: theme.usesCards ? 10 : 0) {

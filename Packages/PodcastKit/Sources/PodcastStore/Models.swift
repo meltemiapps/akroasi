@@ -36,6 +36,8 @@ public final class Show {
     public var personsData: Data?
     public var valueData: Data?
     public var locationName: String?
+    /// The feed announces a live stream (`podcast:liveItem`).
+    public var hasLiveItem: Bool = false
 
     @Relationship(deleteRule: .cascade, inverse: \Episode.show)
     public var episodes: [Episode]? = []

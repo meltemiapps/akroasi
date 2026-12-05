@@ -5,7 +5,7 @@ struct PrivacyView: View {
     @Environment(AppModel.self) private var model
     @AppStorage(SettingsKey.iCloudSync) private var iCloud = false
     @AppStorage(SettingsKey.gpodderEnabled) private var gpodder = false
-    @AppStorage(SettingsKey.podcastIndexKey) private var indexKey = ""
+    @AppStorage(SettingsKey.appleDirectory) private var appleDirectory = true
     @AppStorage(SettingsKey.userAgentMode) private var uaMode = PrivacyHTTPClient.UserAgent.generic.rawValue
     @AppStorage(SettingsKey.customUserAgent) private var customUA = ""
 
@@ -19,7 +19,7 @@ struct PrivacyView: View {
     var body: some View {
         Form {
             Section {
-                Text("No analytics, no accounts, no crash reporters, no ad networks and no servers of ours. Listening history, positions, subscriptions, Up Next, clips and stations stay on this device unless you turn on sync.")
+                Text("No analytics, no tracking and no data collection of any kind: no accounts, no crash reporters, no ad networks and no servers of ours. Listening history, positions, subscriptions, Up Next, clips, stations and boosts stay on this device unless you turn on sync. App Store privacy label: Data Not Collected.")
                     .font(.callout)
             }
             Section("Every network request this app makes") {
@@ -54,8 +54,7 @@ struct PrivacyView: View {
             }
         }
         .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle("Open Source & Privacy")
         .onChange(of: uaMode) { model.applyPrivacySettings() }
         .onChange(of: customUA) { model.applyPrivacySettings() }
@@ -67,10 +66,11 @@ struct PrivacyView: View {
             Request(name: "Episode audio", detail: "From the publisher or their host, when you stream or download.", on: true),
             Request(name: "Chapters & transcripts", detail: "From the publisher, only when you open an episode.", on: true),
             Request(name: "Artwork", detail: "From the publisher, fetched once and cached on this device.", on: true),
-            Request(name: "Directory search", detail: "Podcast Index through your own key or proxy. Adding by RSS link needs nothing.", on: !indexKey.isEmpty),
+            Request(name: "Podcast search — Apple's podcast directory", detail: "Sent only what you type (and your region, for popular shows). No account, identifier or history.", on: appleDirectory),
+            Request(name: "Podcast search — Podcast Index", detail: "The open Podcasting 2.0 directory. Sent only what you type. No account, identifier or history.", on: model.podcastIndexCredentials != nil),
             Request(name: "iCloud sync", detail: "Your private CloudKit database, under your Apple Account.", on: iCloud),
             Request(name: "Self-hosted sync", detail: "Only to the gPodder-compatible server you enter.", on: gpodder),
-            Request(name: "Value 4 Value", detail: "None from this app. Boosts open your own wallet app.", on: false)
+            Request(name: "Value 4 Value", detail: "None from this app. Boosts open your own wallet app; the boost history stays on this device.", on: false)
         ]
     }
 }
@@ -86,8 +86,7 @@ struct LegalDocumentView: View {
                 .padding(20)
                 .textSelection(.enabled)
         }
-        .scrollContentBackground(.hidden)
-        .background(SkinBackground().ignoresSafeArea())
+        .skinBackdrop()
         .navigationTitle(title)
     }
 

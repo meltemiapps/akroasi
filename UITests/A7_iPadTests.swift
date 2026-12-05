@@ -13,7 +13,7 @@ final class A7_iPadTests: AkroasiUITestCase {
     func test01_splitViewMiniPlayerAndShortcuts() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad only")
         launch()
-        for item in ["Listen Now", "Search & Add", "Podcasts", "Episodes", "Clips", "Downloads", "Stations"] {
+        for item in ["Listen Now", "Search", "Podcasts", "Episodes", "Clips", "Downloads", "Stations"] {
             check(waitFor(sidebar(item), 5), "Sidebar shows \(item)")
         }
         shot("01-split-view")

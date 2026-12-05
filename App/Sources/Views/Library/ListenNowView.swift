@@ -14,16 +14,7 @@ struct ListenNowView: View {
             LazyVStack(alignment: .leading, spacing: theme.usesCards ? 10 : 0) {
                 Text("On this device only · no trackers").font(.footnote).foregroundStyle(theme.secondaryText)
 
-                if model.store.allShows().isEmpty {
-                    ContentUnavailableView {
-                        Label("No podcasts yet", systemImage: "antenna.radiowaves.left.and.right")
-                    } description: {
-                        Text("Add a show by its RSS link, or import an OPML file from another app.")
-                    } actions: {
-                        NavigationLink("Add a podcast", value: Route.addPodcast).buttonStyle(.glassProminent)
-                    }
-                    .padding(.top, 60)
-                }
+                if model.store.allShows().isEmpty { SearchPrompt().padding(.top, 60) }
 
                 if !queue.isEmpty {
                     SectionHeader(title: "Up Next", trailing: "\(queue.count)")
@@ -35,19 +26,13 @@ struct ListenNowView: View {
                 }
                 if !latest.isEmpty {
                     SectionHeader(title: "New from your shows")
-                    if theme.showsDecorations {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
-                            ForEach(latest.prefix(6)) { NewEpisodeTile(episode: $0) }
-                        }
-                    } else {
-                        ForEach(latest.prefix(8)) { EpisodeRow(episode: $0) }
-                    }
+                    ForEach(latest.prefix(8)) { EpisodeRow(episode: $0) }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .scrollContentBackground(.hidden)
+        .skinBackdrop()
         .refreshable { await model.refreshAll() }
         .navigationTitle("Listen Now")
         .toolbar { SettingsToolbar() }
@@ -74,20 +59,42 @@ struct NewEpisodeTile: View {
     }
 }
 
-/// Settings and Add, grouped in one glass pill as on Tessera's main screen.
+/// First-launch empty state: one big way in.
+struct SearchPrompt: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "headphones").font(.system(size: 44)).foregroundStyle(theme.accent)
+            Text("Find your first podcast").font(.title2.weight(.bold))
+            Text("Search by show name, host or guest. No account needed.")
+                .font(.callout).foregroundStyle(theme.secondaryText).multilineTextAlignment(.center)
+            Button { model.searchRequested = true } label: {
+                Label("Search for a podcast", systemImage: "magnifyingglass")
+                    .font(.headline).frame(maxWidth: 320).padding(.vertical, 6)
+            }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Settings and Search, grouped in one glass pill as on Tessera's main screen.
 struct SettingsToolbar: ToolbarContent {
     @Environment(AppModel.self) private var model
 
     var body: some ToolbarContent {
         #if os(iOS)
         ToolbarItemGroup(placement: .topBarTrailing) {
-            NavigationLink(value: Route.addPodcast) { Image(systemName: "plus") }
-                .accessibilityLabel("Add a podcast")
             // On iPad the sidebar carries Settings; a second gear in the detail column would duplicate it.
             if UIDevice.current.userInterfaceIdiom != .pad {
                 Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings")
             }
+            Button { model.searchRequested = true } label: { Image(systemName: "plus") }
+                .accessibilityLabel("Add a podcast")
         }
         #else
         ToolbarItem {

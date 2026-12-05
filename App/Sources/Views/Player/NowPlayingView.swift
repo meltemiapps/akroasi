@@ -63,9 +63,15 @@ struct NowPlayingView: View {
                 Spacer()
                 Text(ep.show?.title ?? "").font(.footnote.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
-                Button { showClipSheet = true } label: { Image(systemName: "scissors").frame(width: 44, height: 44) }
-                    .buttonStyle(.glass)
-                    .accessibilityLabel("Cut a clip")
+                GlassEffectContainer(spacing: 8) {
+                    HStack(spacing: 8) {
+                        BoostButton(value: ep.value, funding: ep.funding + (ep.show?.funding ?? []),
+                                    showTitle: ep.show?.title ?? "", episodeTitle: ep.title, compact: true)
+                        Button { showClipSheet = true } label: { Image(systemName: "scissors").frame(width: 44, height: 44) }
+                            .buttonStyle(.glass)
+                            .accessibilityLabel("Cut a clip")
+                    }
+                }
             }
             HStack(alignment: .center, spacing: 16) {
                 ArtworkView(url: player.chapters.imageURL(at: player.position) ?? ep.imageURL, title: ep.show?.title ?? ep.title, size: 116, cornerRadius: 18)
@@ -170,11 +176,11 @@ struct ChaptersPanel: View {
         } else {
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: theme.usesCards ? 8 : 0) {
+                    LazyVStack(spacing: 0) {
                         ForEach(toc) { c in
                             let isCurrent = player.currentChapter?.start == c.start
                             Button { player.seek(to: c.start) } label: {
-                                RowContainer {
+                                RowContainer(cards: false) {
                                     HStack(spacing: 12) {
                                         if theme.showsDecorations {
                                             ArtworkView(url: c.imageURL, title: c.title, size: 32, cornerRadius: 7)
@@ -185,7 +191,7 @@ struct ChaptersPanel: View {
                                         if let link = c.url {
                                             Link(destination: link) { Image(systemName: "link") }.accessibilityLabel("Open chapter link")
                                         }
-                                        Text(TimeParsing.format(c.start)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                                        Text(TimeParsing.format(c.start)).font(.footnote.monospacedDigit()).foregroundStyle(theme.secondaryText)
                                     }
                                 }
                             }
@@ -301,33 +307,27 @@ struct PeoplePanel: View {
 struct ValuePanel: View {
     let episode: Episode
     @Environment(\.theme) private var theme
-    @Environment(\.openURL) private var openURL
-    @AppStorage(SettingsKey.v4vBoostSats) private var boostSats = 1000
-    @AppStorage(SettingsKey.v4vWalletURI) private var walletURI = ""
-    @State private var copiedNotice: String?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
+                let funding = episode.funding + (episode.show?.funding ?? [])
                 if let value = episode.value {
                     Text("Value 4 Value · \(value.type.capitalized) · splits set by the publisher")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(theme.secondaryText)
                     ForEach(Array(value.shares().enumerated()), id: \.offset) { _, share in
                         HStack(spacing: 10) {
                             Text(share.recipient.name + (share.recipient.isFee ? " (fee)" : "")).frame(width: 140, alignment: .leading).lineLimit(1)
-                            ProgressView(value: share.fraction)
+                            ProgressView(value: share.fraction).tint(theme.accent)
                             Text("\(Int((share.fraction * 100).rounded()))%").font(.footnote.monospacedDigit()).frame(width: 40, alignment: .trailing)
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    Button { boost(value) } label: {
-                        Label("Boost \(boostSats) sats with your wallet", systemImage: "bolt.fill").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glassProminent)
-                    Text(copiedNotice ?? "Opens your own wallet app. This app never holds money or sees payments.")
-                        .font(.caption).foregroundStyle(.secondary)
+                    BoostButton(value: value, funding: funding, showTitle: episode.show?.title ?? "", episodeTitle: episode.title)
+                        .buttonStyle(.glassProminent)
+                    Text("Opens your own wallet app. This app never holds money or sees payments.")
+                        .font(.caption).foregroundStyle(theme.secondaryText)
                 }
-                let funding = episode.funding + (episode.show?.funding ?? [])
                 if !funding.isEmpty {
                     Text("Support the show").font(.headline).padding(.top, 8)
                     ForEach(funding, id: \.self) { f in
@@ -339,20 +339,6 @@ struct ValuePanel: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// Non-custodial hand-off. A Lightning address opens in the user's wallet as a `lightning:` URI.
-    /// A keysend node has no URI form, so its key is copied for the wallet to pay. No money passes through the app.
-    private func boost(_ value: ValueBlock) {
-        let main = value.recipients.filter { !$0.isFee }.max(by: { $0.split < $1.split }) ?? value.recipients.first
-        guard let r = main else { return }
-        if r.address.contains("@") {
-            let scheme = walletURI.isEmpty ? "lightning:" : walletURI
-            if let url = URL(string: scheme + r.address) { openURL(url) }
-        } else {
-            Clipboard.copy(r.address)
-            copiedNotice = "Node key for \(r.name) copied. Paste it into your wallet's keysend option."
         }
     }
 }
@@ -385,6 +371,8 @@ struct ClipEditor: View {
                 Stepper("Length \(Int(length)) seconds", value: $length, in: 5...300, step: 5)
                 Button("Preview") { model.play(episode, from: start, until: start + length) }
             }
+            .formStyle(.grouped)
+            .skinBackdrop()
             .navigationTitle("New clip")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

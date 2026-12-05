@@ -94,6 +94,8 @@ public final class FeedParser: NSObject, XMLParserDelegate {
             if episode == nil, categoryDepth == 1, let t = a["text"]?.trimmingCharacters(in: .whitespaces), !t.isEmpty, !feed.categories.contains(t) {
                 feed.categories.append(t)
             }
+        case (.podcast, "liveItem"):
+            feed.hasLiveItem = true
         case (.podcast, "chapters"):
             episode?.chaptersURL = url(a["url"])
             episode?.chaptersType = a["type"]

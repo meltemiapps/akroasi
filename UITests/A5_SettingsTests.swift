@@ -24,10 +24,9 @@ final class A5_SettingsTests: AkroasiUITestCase {
         openSettings()
         shot("20-settings")
         let screens: [(String, String)] = [
-            ("Turn on sync (optional)", "Sync (optional)"), ("Add RSS feed", "Add a podcast"),
-            ("Directory search key", "Directory search"), ("Value 4 Value", "Value 4 Value"),
+            ("Turn on sync (optional)", "Sync (optional)"), ("Value 4 Value", "Value 4 Value"),
             ("Playback", "Playback"), ("Downloads & storage", "Downloads & storage"), ("Cloud sync", "Sync (optional)"),
-            ("Open Source & Privacy", "Open Source & Privacy"), ("Terms of Service", "Terms of Service"),
+            ("Advanced", "Advanced"), ("Open Source & Privacy", "Open Source & Privacy"), ("Terms of Service", "Terms of Service"),
             ("Privacy Policy", "Privacy Policy"), ("Licence & credits", "Licence"),
         ]
         for (i, (link, title)) in screens.enumerated() {
@@ -41,6 +40,21 @@ final class A5_SettingsTests: AkroasiUITestCase {
             app.navigationBars.buttons.element(boundBy: 0).tap()
             _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
         }
+        // Second level: Settings › Advanced.
+        let advanced = buttonContaining("Advanced")
+        scrollTo(advanced)
+        advanced.tap()
+        _ = waitFor(app.navigationBars["Advanced"].firstMatch, 5)
+        for (i, (link, title)) in [("Add by RSS link", "Add with a link"), ("Podcast Index key", "Podcast Index key")].enumerated() {
+            let cell = buttonContaining(link)
+            guard waitFor(cell, 3) else { check(false, "Advanced link \(link)"); continue }
+            cell.tap()
+            check(waitFor(app.navigationBars[title].firstMatch, 5), "Settings › Advanced › \(link) opens")
+            sleep(1)
+            shot(String(format: "21-settings-advanced-%02d-", i) + title.lowercased().replacingOccurrences(of: " ", with: "-"))
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            _ = waitFor(app.navigationBars["Advanced"].firstMatch, 5)
+        }
     }
 
     /// The system file picker runs out of process and exposes no elements to XCUITest on iOS 27,
@@ -49,6 +63,10 @@ final class A5_SettingsTests: AkroasiUITestCase {
         guard !isPad else { return }
         launch()
         openSettings()
+        let advanced = buttonContaining("Advanced")
+        scrollTo(advanced)
+        advanced.tap()
+        _ = waitFor(app.navigationBars["Advanced"].firstMatch, 5)
         let export = buttonContaining("Export OPML")
         scrollTo(export)
         export.tap()
@@ -61,7 +79,7 @@ final class A5_SettingsTests: AkroasiUITestCase {
         sleep(2)
         origin.withOffset(CGVector(dx: 300, dy: 110)).tap() // "Replace" if a previous export exists (harmless otherwise)
         sleep(2)
-        check(app.navigationBars["Settings"].firstMatch.waitForExistence(timeout: 5), "Export OPML saves and returns to Settings")
+        check(app.navigationBars["Advanced"].firstMatch.waitForExistence(timeout: 5), "Export OPML saves and returns to Settings")
 
         let importButton = buttonContaining("Import OPML")
         scrollTo(importButton)

@@ -156,11 +156,11 @@ extension View {
     /// is dark ink (about 8.7:1); the system's white label would be about 2:1.
     func prominentButton() -> some View { modifier(ProminentButton()) }
 
-    /// A secondary glass button. On macOS the glass style fills itself with the app tint and puts a white label on
-    /// it (about 2:1 on the Aegean teal), so there the tint is cleared and the label uses the normal text colour.
+    /// A secondary glass button. On macOS the system glass style fills itself with the app tint and forces a white
+    /// label (about 2:1 on the Aegean teal, invisible in Light), so there the app draws the glass itself.
     func glassButton() -> some View {
         #if os(macOS)
-        buttonStyle(.glass).tint(.clear)
+        buttonStyle(MacGlassButtonStyle())
         #else
         buttonStyle(.glass)
         #endif
@@ -240,3 +240,17 @@ struct AccentButtonStyle: ButtonStyle {
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }
+
+#if os(macOS)
+/// Glass capsule with the normal text colour, for macOS (see `glassButton()`).
+struct MacGlassButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .contentShape(Capsule())
+            .glassEffect(.regular.interactive(), in: Capsule())
+            .opacity(configuration.isPressed ? 0.75 : 1)
+    }
+}
+#endif

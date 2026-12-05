@@ -107,8 +107,8 @@ class AkroasiUITestCase: XCTestCase {
         }
         let tab = app.tabBars.buttons["Library"].firstMatch
         tab.tap()
-        if !app.segmentedControls.firstMatch.waitForExistence(timeout: 2) { tab.tap() }
-        if let segment { app.segmentedControls.buttons[segment].firstMatch.tap() }
+        if !app.buttons["Downloads"].firstMatch.waitForExistence(timeout: 2) { tab.tap() } // the section pills mark the root
+        if let segment { app.buttons[segment].firstMatch.tap() }
     }
 
     /// Position in seconds read from the Now Playing slider's value, e.g. "1:02 of 1:35:00".

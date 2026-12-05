@@ -68,6 +68,9 @@ struct SearchView: View {
         }
         .skinBackdrop()
         .navigationTitle("Search")
+        #if os(iOS)
+        .toolbarTitleDisplayMode(.inlineLarge) // large title beside the toolbar pill, as in the mock-up
+        #endif
         .searchable(text: $query, prompt: Text("Shows, hosts or guests"))
         .searchFocused($focused)
         .autocorrectionDisabled()

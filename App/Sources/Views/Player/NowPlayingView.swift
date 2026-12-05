@@ -28,10 +28,7 @@ struct NowPlayingView: View {
                 header(ep)
                 scrubber
                 transport
-                Picker("Panel", selection: $panel) {
-                    ForEach(Panel.allCases) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                PillPicker(selection: $panel, options: Panel.allCases.map { ($0, $0.rawValue) })
                 Group {
                     switch panel {
                     case .chapters: ChaptersPanel()
@@ -61,7 +58,8 @@ struct NowPlayingView: View {
                     .buttonStyle(.glass)
                     .accessibilityLabel("Close")
                 Spacer()
-                Text(ep.show?.title ?? "").font(.footnote.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
+                Text([ep.show?.title, ep.number.map { "Ep. \($0)" }].compactMap { $0 }.joined(separator: " · "))
+                    .font(.footnote.weight(.medium)).foregroundStyle(theme.secondaryText).lineLimit(1)
                 Spacer()
                 GlassEffectContainer(spacing: 8) {
                     HStack(spacing: 8) {
@@ -75,6 +73,15 @@ struct NowPlayingView: View {
             }
             HStack(alignment: .center, spacing: 16) {
                 ArtworkView(url: player.chapters.imageURL(at: player.position) ?? ep.imageURL, title: ep.show?.title ?? ep.title, size: 116, cornerRadius: 18)
+                    .overlay(alignment: .bottomLeading) {
+                        if let i = player.currentChapterIndex {
+                            Text("CH \(i + 1)").font(.caption2.weight(.heavy)).foregroundStyle(.white)
+                                .padding(.horizontal, 7).padding(.vertical, 3)
+                                .background(.black.opacity(0.55), in: Capsule())
+                                .padding(8)
+                                .accessibilityLabel("Chapter \(i + 1)")
+                        }
+                    }
                     .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
                 VStack(alignment: .leading, spacing: 4) {
                     if let chapter = player.currentChapter {
@@ -100,66 +107,66 @@ struct NowPlayingView: View {
                    in: 0...max(1, player.duration), onEditingChanged: { editing in
                 if !editing, let s = scrubbing { player.seek(to: s); scrubbing = nil }
             })
+            .tint(theme.skin == .aegean ? .white : theme.accent)
             .accessibilityLabel("Playback position")
             .accessibilityValue(TimeParsing.format(player.position))
             HStack {
                 Text(TimeParsing.format(scrubbing ?? player.position))
                 Spacer()
-                if let c = player.currentChapter, theme.showsDecorations {
-                    Text(c.title).lineLimit(1)
-                }
-                Spacer()
                 Text("-" + TimeParsing.format(max(0, player.duration - (scrubbing ?? player.position))))
             }
             .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
+            .foregroundStyle(theme.secondaryText)
         }
     }
 
+    /// One glass bar, as in the mock-up: speed, back, a solid play button, forward, sleep.
     private var transport: some View {
-        GlassEffectContainer(spacing: 10) {
-            HStack(spacing: 10) {
-                Menu {
-                    ForEach([0.8, 1, 1.2, 1.5, 1.75, 2] as [Float], id: \.self) { r in
-                        Button(rateLabel(r)) { player.rate = r }
-                    }
-                    Divider()
-                    Button("Use \(rateLabel(player.rate)) for this show") { player.rememberRateForShow() }
-                } label: {
-                    Text(rateLabel(player.rate)).font(.subheadline.weight(.bold)).frame(minWidth: 52, minHeight: 44)
+        HStack(spacing: 4) {
+            Menu {
+                ForEach([0.8, 1, 1.2, 1.5, 1.75, 2] as [Float], id: \.self) { r in
+                    Button(rateLabel(r)) { player.rate = r }
                 }
-                .controlGlass(in: Capsule())
-                .accessibilityLabel("Playback speed")
-
-                Spacer(minLength: 0)
-                Button { player.skipBack() } label: { Image(systemName: "gobackward.15").font(.title2).frame(width: 48, height: 48) }
-                    .controlGlass(in: Circle())
-                    .accessibilityLabel("Skip back \(Int(player.skipBackSeconds)) seconds")
-                Button { player.togglePlayPause() } label: {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title).frame(width: 64, height: 64)
-                }
-                .buttonStyle(.glassProminent)
-                .clipShape(Circle())
-                .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
-                Button { player.skipForward() } label: { Image(systemName: "goforward.30").font(.title2).frame(width: 48, height: 48) }
-                    .controlGlass(in: Circle())
-                    .accessibilityLabel("Skip forward \(Int(player.skipForwardSeconds)) seconds")
-                Spacer(minLength: 0)
-
-                Menu {
-                    Button("Off") { player.setSleepTimer(.off) }
-                    ForEach([5, 15, 30, 45, 60], id: \.self) { m in Button("\(m) minutes") { player.sleep(minutes: m) } }
-                    Button("End of chapter") { player.setSleepTimer(.endOfChapter) }
-                    Button("End of episode") { player.setSleepTimer(.endOfEpisode) }
-                } label: {
-                    Label(player.sleepTimer == .off ? "Sleep" : player.sleepTimer.label, systemImage: "moon.zzz")
-                        .labelStyle(.iconOnly).font(.title3).frame(minWidth: 52, minHeight: 44)
-                }
-                .controlGlass(in: Capsule())
-                .accessibilityLabel("Sleep timer, \(player.sleepTimer.label)")
+                Divider()
+                Button("Use \(rateLabel(player.rate)) for this show") { player.rememberRateForShow() }
+            } label: {
+                Text(rateLabel(player.rate)).font(.subheadline.weight(.bold))
+                    .frame(minWidth: 52, minHeight: 44)
+                    .background(theme.rowBackground, in: Capsule())
             }
-            .buttonStyle(.plain)
+            .accessibilityLabel("Playback speed")
+
+            Spacer(minLength: 0)
+            Button { player.skipBack() } label: { Image(systemName: "gobackward.15").font(.title2).frame(width: 48, height: 48) }
+                .accessibilityLabel("Skip back \(Int(player.skipBackSeconds)) seconds")
+            Button { player.togglePlayPause() } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title)
+                    .foregroundStyle(theme.skin == .aegean ? Color(hex: 0x12172B) : .white)
+                    .frame(width: 64, height: 64)
+                    .background(theme.skin == .aegean ? Color.white : theme.accent, in: Circle())
+                    .contentShape(Circle())
+            }
+            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+            Button { player.skipForward() } label: { Image(systemName: "goforward.30").font(.title2).frame(width: 48, height: 48) }
+                .accessibilityLabel("Skip forward \(Int(player.skipForwardSeconds)) seconds")
+            Spacer(minLength: 0)
+
+            Menu {
+                Button("Off") { player.setSleepTimer(.off) }
+                ForEach([5, 15, 30, 45, 60], id: \.self) { m in Button("\(m) minutes") { player.sleep(minutes: m) } }
+                Button("End of chapter") { player.setSleepTimer(.endOfChapter) }
+                Button("End of episode") { player.setSleepTimer(.endOfEpisode) }
+            } label: {
+                Label(player.sleepTimer == .off ? "Off" : player.sleepTimer.label, systemImage: "moon")
+                    .font(.footnote.weight(.semibold)).lineLimit(1)
+                    .padding(.horizontal, 10).frame(minHeight: 44)
+                    .background(theme.rowBackground, in: Capsule())
+            }
+            .accessibilityLabel("Sleep timer, \(player.sleepTimer.label)")
         }
+        .buttonStyle(.plain)
+        .padding(8)
+        .controlGlass(in: Capsule(), interactive: false)
     }
 }
 
@@ -182,9 +189,6 @@ struct ChaptersPanel: View {
                             Button { player.seek(to: c.start) } label: {
                                 RowContainer(cards: false) {
                                     HStack(spacing: 12) {
-                                        if theme.showsDecorations {
-                                            ArtworkView(url: c.imageURL, title: c.title, size: 32, cornerRadius: 7)
-                                        }
                                         Text(c.title).font(.body.weight(isCurrent ? .bold : .regular))
                                             .foregroundStyle(isCurrent ? theme.accent : .primary)
                                         Spacer()
@@ -323,8 +327,13 @@ struct ValuePanel: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    BoostButton(value: value, funding: funding, showTitle: episode.show?.title ?? "", episodeTitle: episode.title)
-                        .buttonStyle(.glassProminent)
+                    HStack {
+                        BoostButton(value: value, funding: funding, showTitle: episode.show?.title ?? "", episodeTitle: episode.title, prominent: true)
+                        if let first = funding.first {
+                            Link(destination: first.url) { Text("Support the show").font(.subheadline.weight(.semibold)) }
+                                .buttonStyle(.glass)
+                        }
+                    }
                     Text("Opens your own wallet app. This app never holds money or sees payments.")
                         .font(.caption).foregroundStyle(theme.secondaryText)
                 }

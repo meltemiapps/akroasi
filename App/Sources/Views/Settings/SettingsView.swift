@@ -29,46 +29,46 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle(isOn: $appleDirectory) { Label("Search Apple's podcast directory", systemImage: "magnifyingglass") }
+                Toggle(isOn: $appleDirectory) { SettingsLabel("Search Apple's podcast directory", icon: "magnifyingglass", color: Color(hex: 0x0B7285)) }
             } header: { Text("Search") } footer: {
                 Text("Only the words you type are sent, with no account, identifier or history.")
             }
 
             Section("Support creators") {
                 NavigationLink { ValueSettingsView() } label: {
-                    LabeledContent { Text("\(boost) sats") } label: { Label("Value 4 Value", systemImage: "bolt") }
+                    LabeledContent { Text("\(boost) sats") } label: { SettingsLabel("Value 4 Value", icon: "bolt", color: Color(hex: 0xF08C00)) }
                 }
             }
 
             Section("Appearance") {
                 Picker(selection: $skinRaw) {
                     ForEach(Skin.allCases) { Text($0.label).tag($0.rawValue) }
-                } label: { Label("Look", systemImage: "paintpalette") }
+                } label: { SettingsLabel("Look", icon: "paintpalette", color: Color(hex: 0x7048E8)) }
             }
 
             Section("Listening") {
-                NavigationLink { PlaybackSettingsView() } label: { Label("Playback", systemImage: "play.circle") }
+                NavigationLink { PlaybackSettingsView() } label: { SettingsLabel("Playback", icon: "play.circle", color: Color(hex: 0x3B5BDB)) }
                 NavigationLink { StorageSettingsView() } label: {
-                    LabeledContent { Text(ByteCountFormatter.string(fromByteCount: downloads.usedBytes(), countStyle: .file)) } label: { Label("Downloads & storage", systemImage: "arrow.down.circle") }
+                    LabeledContent { Text(ByteCountFormatter.string(fromByteCount: downloads.usedBytes(), countStyle: .file)) } label: { SettingsLabel("Downloads & storage", icon: "arrow.down.circle", color: Color(hex: 0x2B8A3E)) }
                 }
                 NavigationLink { SyncSettingsView() } label: {
-                    LabeledContent { Text(syncOn ? "On" : "Off") } label: { Label("Cloud sync", systemImage: "icloud") }
+                    LabeledContent { Text(syncOn ? "On" : "Off") } label: { SettingsLabel("Cloud sync", icon: "icloud", color: Color(hex: 0x1C7ED6)) }
                 }
             }
 
             Section {
-                NavigationLink { AdvancedSettingsView() } label: { Label("Advanced", systemImage: "wrench.and.screwdriver") }
+                NavigationLink { AdvancedSettingsView() } label: { SettingsLabel("Advanced", icon: "wrench.and.screwdriver", color: Color(hex: 0x495057)) }
             } footer: {
                 Text("Optional tools for moving between apps and adding shows by hand.")
             }
 
             Section("About") {
-                NavigationLink { PrivacyView() } label: { Label("Open Source & Privacy", systemImage: "hand.raised") }
-                NavigationLink { LegalDocumentView(title: "Terms of Service", resource: "TERMS") } label: { Label("Terms of Service", systemImage: "doc.text") }
-                NavigationLink { LegalDocumentView(title: "Privacy Policy", resource: "PRIVACY") } label: { Label("Privacy Policy", systemImage: "lock") }
-                NavigationLink { LegalDocumentView(title: "Licence", resource: "LICENSE") } label: { Label("Licence & credits", systemImage: "chevron.left.forwardslash.chevron.right") }
+                NavigationLink { PrivacyView() } label: { SettingsLabel("Open Source & Privacy", icon: "hand.raised", color: Color(hex: 0x0CA678)) }
+                NavigationLink { LegalDocumentView(title: "Terms of Service", resource: "TERMS") } label: { SettingsLabel("Terms of Service", icon: "doc.text", color: Color(hex: 0x5C7CFA)) }
+                NavigationLink { LegalDocumentView(title: "Privacy Policy", resource: "PRIVACY") } label: { SettingsLabel("Privacy Policy", icon: "lock", color: Color(hex: 0x495057)) }
+                NavigationLink { LegalDocumentView(title: "Licence", resource: "LICENSE") } label: { SettingsLabel("Licence & credits", icon: "chevron.left.forwardslash.chevron.right", color: Color(hex: 0x862E9C)) }
                 Link(destination: URL(string: "mailto:\(AppInfo.supportEmail)?subject=Akroasi%20feedback")!) {
-                    Label("Send feedback", systemImage: "envelope")
+                    SettingsLabel("Send feedback", icon: "envelope", color: Color(hex: 0xE8590C))
                 }
                 LabeledContent("Version", value: AppInfo.version)
             }
@@ -77,7 +77,12 @@ struct SettingsView: View {
         .skinBackdrop()
         .navigationTitle("Settings")
         #if os(iOS)
-        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Done")
+            }
+        }
         #endif
     }
 
@@ -94,15 +99,15 @@ struct AdvancedSettingsView: View {
     var body: some View {
         Form {
             Section {
-                NavigationLink { AddPodcastView() } label: { Label("Add by RSS link", systemImage: "dot.radiowaves.up.forward") }
-                Button { importing = true } label: { Label("Import OPML", systemImage: "square.and.arrow.down") }
-                Button { exporting = true } label: { Label("Export OPML", systemImage: "square.and.arrow.up") }
+                NavigationLink { AddPodcastView() } label: { SettingsLabel("Add by RSS link", icon: "dot.radiowaves.up.forward", color: Color(hex: 0xE8590C)) }
+                Button { importing = true } label: { SettingsLabel("Import OPML", icon: "square.and.arrow.down", color: Color(hex: 0x1098AD)) }
+                Button { exporting = true } label: { SettingsLabel("Export OPML", icon: "square.and.arrow.up", color: Color(hex: 0x1098AD)) }
             } header: { Text("Library") } footer: {
                 Text("OPML is the subscription list format podcast apps use to move between each other.")
             }
             Section {
                 NavigationLink { DirectorySettingsView() } label: {
-                    LabeledContent { Text(!indexKey.isEmpty ? "Your key" : model.podcastIndexCredentials != nil ? "Built in" : "Not set") } label: { Label("Podcast Index key", systemImage: "key") }
+                    LabeledContent { Text(!indexKey.isEmpty ? "Your key" : model.podcastIndexCredentials != nil ? "Built in" : "Not set") } label: { SettingsLabel("Podcast Index key", icon: "key", color: Color(hex: 0x868E96)) }
                 }
             }
         }
@@ -120,6 +125,24 @@ struct AdvancedSettingsView: View {
                 let r = await model.importOPML(data)
                 model.lastMessage = r.message
             }
+        }
+    }
+}
+
+/// A settings row label with a coloured rounded-square icon, as in the mock-up and iOS Settings.
+struct SettingsLabel: View {
+    let title: String
+    let icon: String
+    let color: Color
+    init(_ title: String, icon: String, color: Color) { self.title = title; self.icon = icon; self.color = color }
+
+    var body: some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(color, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
     }
 }

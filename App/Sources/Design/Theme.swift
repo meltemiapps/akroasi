@@ -165,3 +165,39 @@ func placeholderColor(for text: String) -> Color {
     let h = text.unicodeScalars.reduce(0) { ($0 &* 31 &+ Int($1.value)) & 0x7fffffff }
     return palette[h % palette.count]
 }
+
+/// Segmented choice as a glass pill with a solid selected segment, as in the mock-ups (Now Playing panels,
+/// Library sections). Each segment is a button with the selected trait, for VoiceOver and UI tests.
+struct PillPicker<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(Value, String)]
+    var compact = false
+    @Environment(\.theme) private var theme
+    @Namespace private var ns
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.0) { value, title in
+                let on = value == selection
+                Button { selection = value } label: {
+                    Text(title).font((compact ? Font.footnote : .subheadline).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
+                        .foregroundStyle(on ? (theme.skin == .aegean ? Color(hex: 0x12172B) : .white) : .primary)
+                        .padding(.horizontal, compact ? 12 : 4)
+                        .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 30 : 36)
+                        .background {
+                            if on {
+                                Capsule().fill(theme.skin == .aegean ? Color.white.opacity(0.92) : theme.accent)
+                                    .matchedGeometryEffect(id: "selected", in: ns)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .controlGlass(in: Capsule(), interactive: false)
+        .animation(.snappy, value: selection)
+    }
+}

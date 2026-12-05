@@ -35,6 +35,9 @@ struct ListenNowView: View {
         .skinBackdrop()
         .refreshable { await model.refreshAll() }
         .navigationTitle("Listen Now")
+        #if os(iOS)
+        .toolbarTitleDisplayMode(.inlineLarge) // large title beside the toolbar pill, as in the mock-up
+        #endif
         .toolbar { SettingsToolbar() }
     }
 }

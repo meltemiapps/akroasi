@@ -133,20 +133,28 @@ struct BoostButton: View {
     let showTitle: String
     let episodeTitle: String
     var compact = false
+    var prominent = false
     @State private var open = false
 
     var body: some View {
         if let value {
             Button { open = true } label: {
                 if compact { Image(systemName: "bolt.fill").frame(width: 44, height: 44) }
-                else { Label("Boost", systemImage: "bolt.fill") }
+                else { Label(prominent ? "Boost via your wallet" : "Boost", systemImage: "bolt.fill").font(.subheadline.weight(.semibold)) }
             }
-            .buttonStyle(.glass)
+            .modifier(BoostStyle(prominent: prominent))
             .accessibilityLabel("Boost")
             .sheet(isPresented: $open) {
                 BoostSheet(value: value, funding: funding, showTitle: showTitle, episodeTitle: episodeTitle)
                     .presentationDetents([.medium, .large])
             }
         }
+    }
+}
+
+private struct BoostStyle: ViewModifier {
+    let prominent: Bool
+    func body(content: Content) -> some View {
+        if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
     }
 }

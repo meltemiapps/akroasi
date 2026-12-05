@@ -38,6 +38,9 @@ struct StationsView: View {
         }
         .skinBackdrop()
         .navigationTitle("Stations")
+        #if os(iOS)
+        .toolbarTitleDisplayMode(.inlineLarge) // large title beside the toolbar pill, as in the mock-up
+        #endif
         .toolbar { ToolbarItem { Button { creating = true } label: { Image(systemName: "plus") }.accessibilityLabel("New station") } }
         .sheet(isPresented: $creating) { StationEditor() }
     }

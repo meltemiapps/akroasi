@@ -13,11 +13,8 @@ struct LibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if fixedSection == nil {
-                    Picker("Section", selection: $section) {
-                        ForEach(LibrarySection.allCases) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.bottom, 8)
+                    PillPicker(selection: $section, options: LibrarySection.allCases.map { ($0, $0.title) })
+                        .padding(.bottom, 8)
                 }
                 switch current {
                 case .podcasts: PodcastsByCategory()
@@ -31,6 +28,9 @@ struct LibraryView: View {
         }
         .skinBackdrop()
         .navigationTitle(fixedSection?.title ?? "Library")
+        #if os(iOS)
+        .toolbarTitleDisplayMode(.inlineLarge) // large title beside the toolbar pill, as in the mock-up
+        #endif
         .toolbar { SettingsToolbar() }
     }
 }
@@ -69,13 +69,9 @@ private struct EpisodesList: View {
 
     var body: some View {
         let _ = model.libraryVersion
-        Picker("Filter", selection: $filter) {
-            Text("Unplayed").tag(LibraryStore.EpisodeFilter.unplayed)
-            Text("In progress").tag(LibraryStore.EpisodeFilter.inProgress)
-            Text("Played").tag(LibraryStore.EpisodeFilter.played)
-        }
-        .pickerStyle(.segmented)
-        .padding(.vertical, 8)
+        PillPicker(selection: $filter, options: [(.unplayed, "Unplayed"), (.inProgress, "In progress"), (.played, "Played")], compact: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 8)
         let eps = model.store.episodes(filter)
         if eps.isEmpty { ContentUnavailableView("Nothing here", systemImage: "list.bullet").padding(.top, 40) }
         LazyVStack(spacing: theme.usesCards ? 10 : 0) {

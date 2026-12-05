@@ -93,6 +93,13 @@ public final class PlaybackEngine {
         resume()
     }
 
+    /// Loads an episode paused at its saved position, so the player bar is back after a relaunch.
+    public func restore(_ episode: Episode) {
+        guard self.episode == nil else { return }
+        load(episode)
+        seek(to: episode.position)
+    }
+
     private func load(_ episode: Episode) {
         self.episode = episode
         chapters = episode.chapters

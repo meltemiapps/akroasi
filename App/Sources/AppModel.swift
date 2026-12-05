@@ -83,6 +83,11 @@ final class AppModel {
         player = PlaybackEngine(store: store, feeds: feeds, downloads: downloads)
         applyPlaybackSettings()
 
+        // Bring back the last episode in progress, paused, so the player bar is there after a relaunch.
+        if let last = store.episodes(.inProgress, limit: 50).max(by: { ($0.lastPlayedAt ?? .distantPast) < ($1.lastPlayedAt ?? .distantPast) }) {
+            player.restore(last)
+        }
+
         downloads.onFinished = { [weak self] key, fileName in
             guard let self, let ep = self.store.episode(key: key) else { return }
             ep.localFileName = fileName

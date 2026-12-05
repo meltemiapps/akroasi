@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  # PRs run once (pull_request); main runs again after each merge.
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (PodcastCore tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: swift:6.3.3-bookworm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test PodcastCore
+        # On Linux the manifest contains PodcastCore only (SwiftData and AVFoundation are Apple-only).
+        run: swift test --package-path Packages/PodcastKit
+
+  macos:
+    name: macOS (package tests, iOS and macOS builds)
+    # Standard GitHub-hosted runner (the Xcode 27 image), free for public repositories.
+    # Do not change to a -large/-xlarge runner (billed).
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      # Pinned to the release toolchain, so a runner image update can't change it silently.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Test PodcastKit
+        run: swift test --package-path Packages/PodcastKit
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build for iOS (simulator)
+        run: |
+          xcodebuild build -project Akroasi.xcodeproj -scheme Akroasi \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+      - name: Build for macOS
+        # Ad-hoc ("Sign to Run Locally") signing: no team or certificate. iCloud and push entitlements
+        # need a provisioning profile, so CI signs with the local-only entitlements.
+        run: |
+          xcodebuild build -project Akroasi.xcodeproj -scheme Akroasi \
+            -destination 'generic/platform=macOS' \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            CODE_SIGN_ENTITLEMENTS=App/Support/App-LocalOnly.entitlements

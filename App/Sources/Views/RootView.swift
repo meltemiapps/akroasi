@@ -49,7 +49,7 @@ struct RootView: View {
             NowPlayingView()
                 .presentationDragIndicator(.visible)
                 #if os(macOS)
-                .frame(minWidth: 520, minHeight: 720)
+                .frame(minWidth: 520, idealWidth: 560, minHeight: 520, idealHeight: 720) // fits small windows; the panel list scrolls
                 #endif
         }
         #if os(iOS)
@@ -62,7 +62,7 @@ struct RootView: View {
                     defer { if access { url.stopAccessingSecurityScopedResource() } }
                     if let data = try? Data(contentsOf: url) {
                         let r = await model.importOPML(data)
-                        model.lastMessage = "Imported \(r.added) shows."
+                        model.lastMessage = r.message
                     }
                 } else if (try? await model.subscribe(to: url.absoluteString)) != nil {
                     model.lastMessage = "Podcast added."
@@ -109,13 +109,27 @@ struct PhoneRootView: View {
         }
         #if os(iOS)
         .tabBarMinimizeBehavior(.onScrollDown)
-        .tabViewBottomAccessory {
-            if player.episode != nil { MiniPlayerView() }
-        }
+        .modifier(MiniPlayerAccessory(isPlaying: player.episode != nil))
         #endif
         .background(SkinBackground().ignoresSafeArea())
     }
 }
+
+#if os(iOS)
+/// The tab bar's bottom accessory. With the content merely empty, iOS still draws an empty glass capsule
+/// above the tab bar, so on 26.1+ the accessory itself is switched off while nothing is loaded.
+private struct MiniPlayerAccessory: ViewModifier {
+    let isPlaying: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.1, *) {
+            content.tabViewBottomAccessory(isEnabled: isPlaying) { MiniPlayerView() }
+        } else {
+            content.tabViewBottomAccessory { if isPlaying { MiniPlayerView() } }
+        }
+    }
+}
+#endif
 
 // MARK: iPad and Mac
 

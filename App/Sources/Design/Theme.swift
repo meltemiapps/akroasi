@@ -68,11 +68,14 @@ struct RowContainer<Content: View>: View {
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(theme.rowBackground, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         } else {
             VStack(spacing: 0) {
                 content.padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
                 Divider()
             }
+            // The whole row is the hit target, not just its text (plain-style links ignore empty space).
+            .contentShape(Rectangle())
         }
     }
 }

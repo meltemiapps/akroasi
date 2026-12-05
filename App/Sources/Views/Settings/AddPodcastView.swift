@@ -21,6 +21,7 @@ struct AddPodcastView: View {
             Section {
                 TextField("RSS feed URL", text: $feedText, prompt: Text(verbatim: "https://example.org/feed.xml"))
                     .labelsHidden()
+                    .accessibilityLabel("RSS feed URL") // labelsHidden also drops it for VoiceOver on iOS
                     #if os(iOS)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
@@ -77,6 +78,7 @@ struct AddPodcastView: View {
                 Section("Search the Podcast Index") {
                     TextField("Search", text: $searchText, prompt: Text("Search"))
                         .labelsHidden()
+                        .accessibilityLabel("Search the Podcast Index")
                         .onSubmit { Task { await search() } }
                     ForEach(results) { r in
                         HStack(spacing: 12) {
@@ -108,7 +110,7 @@ struct AddPodcastView: View {
                 guard let data = try? Data(contentsOf: url) else { error = "Couldn't read that file."; return }
                 busy = true; defer { busy = false }
                 let r = await model.importOPML(data)
-                model.lastMessage = "Imported \(r.added) shows" + (r.failed > 0 ? ", \(r.failed) couldn't be reached." : ".")
+                model.lastMessage = r.message
             }
         }
     }

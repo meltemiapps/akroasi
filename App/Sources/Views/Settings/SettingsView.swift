@@ -88,7 +88,7 @@ struct SettingsView: View {
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
                 guard let data = try? Data(contentsOf: url) else { return }
                 let r = await model.importOPML(data)
-                model.lastMessage = "Imported \(r.added) shows" + (r.failed > 0 ? ", \(r.failed) couldn't be reached." : ".")
+                model.lastMessage = r.message
             }
         }
     }

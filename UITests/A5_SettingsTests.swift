@@ -1,0 +1,78 @@
+import XCTest
+
+/// Every Settings screen, and an OPML export followed by a re-import.
+final class A5_SettingsTests: AkroasiUITestCase {
+    func openSettings() {
+        if isPad {
+            app.buttons["Settings"].firstMatch.tap()
+        } else {
+            app.tabBars.buttons["Listen Now"].firstMatch.tap()
+            app.navigationBars.buttons["Settings"].firstMatch.tap()
+        }
+        _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
+    }
+
+    func scrollTo(_ element: XCUIElement) {
+        var tries = 0
+        while !element.isHittable && tries < 6 { app.swipeUp(); tries += 1 }
+        tries = 0
+        while !element.isHittable && tries < 6 { app.swipeDown(); tries += 1 }
+    }
+
+    func test01_everyScreen() {
+        launch()
+        openSettings()
+        shot("20-settings")
+        let screens: [(String, String)] = [
+            ("Turn on sync (optional)", "Sync (optional)"), ("Add RSS feed", "Add a podcast"),
+            ("Directory search key", "Directory search"), ("Value 4 Value", "Value 4 Value"),
+            ("Playback", "Playback"), ("Downloads & storage", "Downloads & storage"), ("Cloud sync", "Sync (optional)"),
+            ("Open Source & Privacy", "Open Source & Privacy"), ("Terms of Service", "Terms of Service"),
+            ("Privacy Policy", "Privacy Policy"), ("Licence & credits", "Licence"),
+        ]
+        for (i, (link, title)) in screens.enumerated() {
+            let cell = buttonContaining(link)
+            scrollTo(cell)
+            guard cell.exists else { check(false, "Settings link \(link)"); continue }
+            cell.tap()
+            check(waitFor(app.navigationBars[title].firstMatch, 5) || waitFor(text(title), 2), "Settings › \(link) opens")
+            sleep(1)
+            shot(String(format: "21-settings-%02d-", i) + title.lowercased().replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "&", with: "and"))
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
+        }
+    }
+
+    /// The system file picker runs out of process and exposes no elements to XCUITest on iOS 27,
+    /// so its controls are tapped by position (iPhone 18 Pro, 402 × 874 pt).
+    func test02_opmlExportThenImport() {
+        guard !isPad else { return }
+        launch()
+        openSettings()
+        let export = buttonContaining("Export OPML")
+        scrollTo(export)
+        export.tap()
+        sleep(4)
+        shot("22-opml-export")
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: 150, dy: 319)).tap() // Locations › On My iPhone
+        sleep(3)
+        origin.withOffset(CGVector(dx: 349, dy: 110)).tap() // Save
+        sleep(2)
+        origin.withOffset(CGVector(dx: 300, dy: 110)).tap() // "Replace" if a previous export exists (harmless otherwise)
+        sleep(2)
+        check(app.navigationBars["Settings"].firstMatch.waitForExistence(timeout: 5), "Export OPML saves and returns to Settings")
+
+        let importButton = buttonContaining("Import OPML")
+        scrollTo(importButton)
+        importButton.tap()
+        sleep(4)
+        shot("23-opml-import-picker")
+        origin.withOffset(CGVector(dx: 70, dy: 255)).tap() // the exported "Akroasi Subscriptions" file
+        let result = app.alerts.firstMatch
+        check(waitFor(result, 20), "Re-importing the exported OPML reports a result")
+        print("AKROASI-INFO import alert: \(result.label) \(result.staticTexts.allElementsBoundByIndex.map(\.label))")
+        shot("24-opml-import-result")
+        app.alerts.buttons.firstMatch.tapIfExists()
+    }
+}

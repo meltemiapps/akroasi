@@ -159,13 +159,27 @@ final class AppModel {
 
     // MARK: OPML
 
-    func importOPML(_ data: Data) async -> (added: Int, failed: Int) {
-        guard let outlines = try? store.newOutlines(fromOPML: data) else { return (0, 0) }
-        var added = 0, failed = 0
-        for o in outlines {
-            if (try? await subscribe(to: o.feedURL.absoluteString)) != nil { added += 1 } else { failed += 1 }
+    struct OPMLImportResult {
+        var added = 0, failed = 0, alreadyFollowed = 0, unreadable = false
+
+        var message: String {
+            if unreadable { return "That file isn't a readable OPML subscription list." }
+            var parts = ["Imported \(added) \(added == 1 ? "show" : "shows")"]
+            if alreadyFollowed > 0 { parts.append("\(alreadyFollowed) already in your library") }
+            if failed > 0 { parts.append("\(failed) couldn't be reached") }
+            return parts.joined(separator: ", ") + "."
         }
-        return (added, failed)
+    }
+
+    func importOPML(_ data: Data) async -> OPMLImportResult {
+        guard let all = try? OPML.parse(data: data), let outlines = try? store.newOutlines(fromOPML: data) else {
+            return OPMLImportResult(unreadable: true)
+        }
+        var r = OPMLImportResult(alreadyFollowed: all.count - outlines.count)
+        for o in outlines {
+            if (try? await subscribe(to: o.feedURL.absoluteString)) != nil { r.added += 1 } else { r.failed += 1 }
+        }
+        return r
     }
 
     // MARK: Self-hosted sync (gPodder API)

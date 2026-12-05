@@ -60,7 +60,22 @@ targets:
           - CFBundleURLName: podcast-subscribe
             CFBundleURLSchemes: [podcast, pcast, itpc]
     scheme:
-      testTargets: []
+      testTargets: [AkroasiUITests]
+  AkroasiUITests:
+    # UI flow checks for iPhone and iPad (XCTest only). Screenshots go to $AKROASI_SCREENS.
+    type: bundle.ui-testing
+    supportedDestinations: [iOS]
+    sources: [UITests]
+    dependencies:
+      - target: Akroasi
+    settings:
+      base:
+        PRODUCT_NAME: AkroasiUITests
+        PRODUCT_BUNDLE_IDENTIFIER: com.meltemiapps.akroasi.uitests
+        TEST_TARGET_NAME: Akroasi
+        CODE_SIGN_ENTITLEMENTS: ""
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @loader_path/Frameworks
 schemes:
   PodcastKit-Tests:
     build:

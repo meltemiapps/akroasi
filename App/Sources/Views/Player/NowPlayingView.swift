@@ -245,6 +245,8 @@ struct TranscriptPanel: View {
                         }
                     }
                     .simultaneousGesture(DragGesture().onChanged { _ in followPlayback = false })
+                    // Opening the panel mid-episode should land on the line being spoken, not the first line.
+                    .onAppear { if let idx = player.currentCueIndex { proxy.scrollTo(idx, anchor: .center) } }
                     .onChange(of: player.currentCueIndex) { _, idx in
                         guard followPlayback, query.isEmpty, let idx else { return }
                         if reduceMotion { proxy.scrollTo(idx, anchor: .center) }

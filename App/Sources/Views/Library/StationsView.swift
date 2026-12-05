@@ -27,7 +27,7 @@ struct StationsView: View {
                         RowContainer {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(station.name).font(.headline)
-                                Text("\(station.showFeedURLs.count) shows").font(.caption).foregroundStyle(.secondary)
+                                Text("^[\(station.showFeedURLs.count) show](inflect: true)").font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }

@@ -1,6 +1,7 @@
 import SwiftUI
 import PodcastCore
 import PodcastStore
+import PodcastPlayback
 
 struct ShowDetailView: View {
     @Bindable var show: Show
@@ -97,6 +98,7 @@ struct ShowSettingsView: View {
 struct EpisodeDetailView: View {
     let episode: Episode
     @Environment(AppModel.self) private var model
+    @Environment(PlaybackEngine.self) private var player
 
     var body: some View {
         ScrollView {
@@ -109,8 +111,15 @@ struct EpisodeDetailView: View {
                     }
                 }
                 HStack {
-                    Button { model.play(episode) } label: { Label(episode.isInProgress ? "Resume" : "Play", systemImage: "play.fill") }
-                        .buttonStyle(.glassProminent)
+                    // When this episode is the one loaded, the button controls it rather than restarting it.
+                    let isCurrent = player.episode?.key == episode.key
+                    Button {
+                        if isCurrent { player.togglePlayPause() } else { model.play(episode) }
+                    } label: {
+                        if isCurrent && player.isPlaying { Label("Pause", systemImage: "pause.fill") }
+                        else { Label(episode.isInProgress ? "Resume" : "Play", systemImage: "play.fill") }
+                    }
+                    .buttonStyle(.glassProminent)
                     Menu { EpisodeActions(episode: episode) } label: { Label("More", systemImage: "ellipsis") }
                         .buttonStyle(.glass)
                 }

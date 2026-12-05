@@ -205,7 +205,7 @@ struct SyncSettingsView: View {
                         .autocorrectionDisabled()
                     SecureField("App password", text: $password)
                     Button("Sign in") { Task { await signIn() } }
-                        .buttonStyle(.glassProminent)
+                        .prominentButton()
                         .disabled(server.isEmpty || user.isEmpty || password.isEmpty)
                     if let status { Text(status).font(.footnote).foregroundStyle(.secondary) }
                 }

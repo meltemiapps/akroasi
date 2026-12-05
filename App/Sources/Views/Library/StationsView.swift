@@ -18,7 +18,7 @@ struct StationsView: View {
                     } description: {
                         Text("A station plays the newest episodes from the shows you pick.")
                     } actions: {
-                        Button("New Station") { creating = true }.buttonStyle(.glassProminent)
+                        Button("New Station") { creating = true }.prominentButton()
                     }
                     .padding(.top, 60)
                 }

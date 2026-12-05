@@ -152,6 +152,20 @@ extension View {
         glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
     }
 
+    /// The main action on a screen: a filled accent button with text in `theme.onAccent`. On the Aegean teal that
+    /// is dark ink (about 8.7:1); the system's white label would be about 2:1.
+    func prominentButton() -> some View { modifier(ProminentButton()) }
+
+    /// A secondary glass button. On macOS the glass style fills itself with the app tint and puts a white label on
+    /// it (about 2:1 on the Aegean teal), so there the tint is cleared and the label uses the normal text colour.
+    func glassButton() -> some View {
+        #if os(macOS)
+        buttonStyle(.glass).tint(.clear)
+        #else
+        buttonStyle(.glass)
+        #endif
+    }
+
     /// The skin's backdrop behind a scrolling screen, form or sheet.
     func skinBackdrop() -> some View {
         scrollContentBackground(.hidden).background(SkinBackground().ignoresSafeArea())
@@ -199,5 +213,30 @@ struct PillPicker<Value: Hashable>: View {
         .padding(4)
         .controlGlass(in: Capsule(), interactive: false)
         .animation(.snappy, value: selection)
+    }
+}
+
+private struct ProminentButton: ViewModifier {
+    @Environment(\.theme) private var theme
+    func body(content: Content) -> some View {
+        content.buttonStyle(AccentButtonStyle(theme: theme))
+    }
+}
+
+/// Filled accent capsule with `onAccent` text. The system prominent styles force a white label on macOS, which
+/// is unreadable on the Aegean teal, so the app draws this one itself.
+struct AccentButtonStyle: ButtonStyle {
+    let theme: Theme
+    @Environment(\.isEnabled) private var isEnabled
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(theme.onAccent)
+            .padding(.horizontal, 16).padding(.vertical, 9)
+            .background(theme.accent.opacity(configuration.isPressed ? 0.8 : 1), in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? 1 : 0.5)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }

@@ -29,7 +29,7 @@ struct AddPodcastView: View {
                     #endif
                     Spacer()
                     Button("Look up") { Task { await fetchPreview() } }
-                        .buttonStyle(.glassProminent)
+                        .prominentButton()
                         .disabled(feedText.isEmpty || busy)
                 }
             } header: { Text("Podcast link") } footer: {
@@ -57,7 +57,7 @@ struct AddPodcastView: View {
                             catch { self.error = "Couldn't follow this podcast." }
                         }
                     }
-                    .buttonStyle(.glassProminent)
+                    .prominentButton()
                 }
             }
         }
@@ -86,7 +86,7 @@ struct ImportListView: View {
                 Text("In your other podcast app, look for Export or Share subscriptions. Save the file, then choose it here.")
                     .font(.callout)
                 Button { importing = true } label: { Label("Choose file", systemImage: "doc") }
-                    .buttonStyle(.glassProminent)
+                    .prominentButton()
                 if busy { ProgressView("Adding your shows…") }
             } footer: {
                 Text("The file is read on this device. Each show is then fetched from its publisher.")

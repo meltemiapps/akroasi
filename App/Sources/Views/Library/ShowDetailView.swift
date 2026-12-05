@@ -36,7 +36,7 @@ struct ShowDetailView: View {
                 if !show.funding.isEmpty {
                     HStack {
                         ForEach(show.funding, id: \.self) { f in
-                            Link(destination: f.url) { Label(f.title, systemImage: "heart") }.buttonStyle(.glass)
+                            Link(destination: f.url) { Label(f.title, systemImage: "heart") }.glassButton()
                         }
                     }
                 }
@@ -128,9 +128,9 @@ struct EpisodeDetailView: View {
                         if isCurrent && player.isPlaying { Label("Pause", systemImage: "pause.fill") }
                         else { Label(episode.isInProgress ? "Resume" : "Play", systemImage: "play.fill") }
                     }
-                    .buttonStyle(.glassProminent)
+                    .prominentButton()
                     Menu { EpisodeActions(episode: episode) } label: { Label("More", systemImage: "ellipsis") }
-                        .buttonStyle(.glass)
+                        .glassButton()
                 }
                 if !episode.soundbites.isEmpty {
                     Text("Soundbites").font(.headline)

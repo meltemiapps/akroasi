@@ -47,7 +47,7 @@ struct BoostSheet: View {
                     Button { boostMain() } label: {
                         Label("Boost \(sats) sats with your wallet", systemImage: "bolt.fill").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.glassProminent)
+                    .prominentButton()
                     .accessibilityIdentifier("boost-with-wallet")
                     Text(notice ?? "Opens your own wallet app. This app never holds money or sees payments.")
                         .font(.caption).foregroundStyle(theme.secondaryText)
@@ -110,7 +110,7 @@ private struct RecipientRow: View {
                 HStack {
                     Text(recipient.address).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(1)
                     Spacer()
-                    Button("Pay", action: pay).buttonStyle(.glass).font(.caption.weight(.semibold))
+                    Button("Pay", action: pay).glassButton().font(.caption.weight(.semibold))
                 }
             } else {
                 // Keysend: show node details to copy into a wallet that supports it.
@@ -119,7 +119,7 @@ private struct RecipientRow: View {
                 if let k = recipient.customKey, let v = recipient.customValue {
                     Text("Custom record \(k) = \(v)").font(.caption2.monospaced()).foregroundStyle(theme.secondaryText).textSelection(.enabled)
                 }
-                Button("Copy node key", action: pay).buttonStyle(.glass).font(.caption.weight(.semibold))
+                Button("Copy node key", action: pay).glassButton().font(.caption.weight(.semibold))
             }
         }
         .accessibilityElement(children: .contain)
@@ -155,6 +155,6 @@ struct BoostButton: View {
 private struct BoostStyle: ViewModifier {
     let prominent: Bool
     func body(content: Content) -> some View {
-        if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
+        if prominent { content.prominentButton() } else { content.glassButton() }
     }
 }

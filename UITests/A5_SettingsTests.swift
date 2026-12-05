@@ -12,6 +12,12 @@ final class A5_SettingsTests: AkroasiUITestCase {
         _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
     }
 
+    /// The system Back button; the first bar button is not always Back (on iPad a screen's own buttons can lead).
+    func goBack() {
+        let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
+        if back.exists { back.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tap() }
+    }
+
     func scrollTo(_ element: XCUIElement) {
         var tries = 0
         while !element.isHittable && tries < 6 { app.swipeUp(); tries += 1 }
@@ -37,7 +43,7 @@ final class A5_SettingsTests: AkroasiUITestCase {
             check(waitFor(app.navigationBars[title].firstMatch, 5) || waitFor(text(title), 2), "Settings › \(link) opens")
             sleep(1)
             shot(String(format: "21-settings-%02d-", i) + title.lowercased().replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "&", with: "and"))
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            goBack()
             _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
         }
         // Second level: Settings › Advanced.
@@ -52,7 +58,7 @@ final class A5_SettingsTests: AkroasiUITestCase {
             check(waitFor(app.navigationBars[title].firstMatch, 5), "Settings › Advanced › \(link) opens")
             sleep(1)
             shot(String(format: "21-settings-advanced-%02d-", i) + title.lowercased().replacingOccurrences(of: " ", with: "-"))
-            app.navigationBars.buttons.element(boundBy: 0).tap()
+            goBack()
             _ = waitFor(app.navigationBars["Advanced"].firstMatch, 5)
         }
     }

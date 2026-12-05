@@ -46,8 +46,10 @@ final class A3_DownloadsStationsTests: AkroasiUITestCase {
         new.tap()
         let name = app.textFields["Name"].firstMatch
         guard waitFor(name, 5) else { check(false, "Station editor opens"); return }
-        name.tap(); name.typeText("Morning")
-        buttonContaining(Self.showTitle).tap()
+        name.tap(); name.typeText("Morning\n")
+        // The sheet's show row comes after the sidebar's row for the same show in the element tree.
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", Self.showTitle))
+        (isPad ? rows.allElementsBoundByIndex.last ?? rows.firstMatch : rows.firstMatch).tap()
         shot("17-station-editor")
         button("Save").tap()
         let station = buttonContaining("Morning")

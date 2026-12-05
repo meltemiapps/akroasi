@@ -30,7 +30,7 @@ struct MiniPlayerView: View {
 
                 if isWide {
                     Text(TimeParsing.format(player.position)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                    ProgressView(value: player.duration > 0 ? player.position / player.duration : 0)
+                    ProgressTrack(fraction: player.duration > 0 ? player.position / player.duration : 0)
                         .frame(maxWidth: 260)
                     Text("-" + TimeParsing.format(player.remaining)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                     Button { player.skipBack() } label: { Image(systemName: "gobackward.15") }
@@ -53,6 +53,24 @@ struct MiniPlayerView: View {
             .padding(.vertical, isWide ? 10 : 4)
             .modifier(WideGlass(isWide: isWide))
         }
+    }
+}
+
+/// A thin progress line drawn by the app, so its track stays visible on dark glass (the system one nearly vanishes).
+struct ProgressTrack: View {
+    let fraction: Double
+    @Environment(\.theme) private var theme
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(theme.hairline.opacity(2.5))
+                Capsule().fill(theme.accent).frame(width: max(4, g.size.width * min(1, max(0, fraction))))
+            }
+        }
+        .frame(height: 4)
+        .accessibilityElement()
+        .accessibilityLabel("Progress")
+        .accessibilityValue("\(Int((fraction * 100).rounded())) percent")
     }
 }
 

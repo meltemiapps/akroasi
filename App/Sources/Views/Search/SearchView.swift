@@ -26,7 +26,7 @@ struct SearchView: View {
                 if directory.canFilterValue && !trimmed.isEmpty {
                     Toggle(isOn: $valueOnly) { Label("Value enabled", systemImage: "bolt.fill") }
                         .toggleStyle(.button)
-                        .buttonStyle(.glass)
+                        .glassButton()
                         .accessibilityHint("Shows only podcasts that accept Value 4 Value support")
                 }
                 if !directory.canSearch {
@@ -170,7 +170,7 @@ struct FollowButton: View {
             if busy { ProgressView().controlSize(.small).frame(minWidth: 60) }
             else { Text(following ? "Following" : "Follow").font(.subheadline.weight(.semibold)).frame(minWidth: 60) }
         }
-        .buttonStyle(.glass)
+        .glassButton()
         .disabled(following || busy)
         .accessibilityLabel(following ? "Following \(title)" : "Follow \(title)")
     }
@@ -225,7 +225,7 @@ struct MoreWaysToAdd: View {
                 NavigationLink(value: Route.importList) { Label("Import from another app", systemImage: "square.and.arrow.down") }
             }
             .font(.footnote.weight(.medium))
-            .buttonStyle(.glass)
+            .glassButton()
         }
     }
 }
@@ -299,7 +299,7 @@ struct DirectoryPreviewView: View {
                         HStack {
                             FollowButton(feedURL: result.feedURL, title: result.title)
                             if let show = model.followedShow(result.feedURL) {
-                                NavigationLink(value: Route.show(show.persistentModelID)) { Text("Open") }.buttonStyle(.glass)
+                                NavigationLink(value: Route.show(show.persistentModelID)) { Text("Open") }.glassButton()
                             }
                         }
                     }

@@ -51,8 +51,14 @@ class AkroasiUITestCase: XCTestCase {
     func textContaining(_ part: String) -> XCUIElement {
         app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
     }
+    /// The first matching button the user could actually tap. On iPad the sidebar and the mini player stay in
+    /// the tree under a sheet, so a plain first match can be a control hidden behind it.
     func buttonContaining(_ part: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", part)).firstMatch
+        let query = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", part))
+        if isPad, query.count > 1, let visible = query.allElementsBoundByIndex.last(where: { $0.isHittable }) {
+            return visible
+        }
+        return query.firstMatch
     }
 
     /// Opens Search (tab on iPhone, sidebar on iPad) and types a query into its field.
@@ -105,7 +111,8 @@ class AkroasiUITestCase: XCTestCase {
     /// Library root (iPhone: tap the tab twice to pop to root) and an optional segment.
     func goLibrary(_ segment: String? = nil) {
         if isPad {
-            app.staticTexts[segment ?? "Podcasts"].firstMatch.tap()
+            // The sidebar row, not the "Podcasts" heading in search results.
+            app.cells.staticTexts[segment ?? "Podcasts"].firstMatch.tap()
             return
         }
         let tab = app.tabBars.buttons["Library"].firstMatch

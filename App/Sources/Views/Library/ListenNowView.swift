@@ -77,7 +77,7 @@ struct SearchPrompt: View {
                 Label("Search for a podcast", systemImage: "magnifyingglass")
                     .font(.headline).frame(maxWidth: 320).padding(.vertical, 6)
             }
-            .buttonStyle(.glassProminent)
+            .prominentButton()
             .controlSize(.large)
         }
         .frame(maxWidth: .infinity)

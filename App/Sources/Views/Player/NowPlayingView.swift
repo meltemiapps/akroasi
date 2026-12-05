@@ -71,7 +71,7 @@ struct NowPlayingView: View {
         VStack(spacing: 14) {
             HStack {
                 Button { dismiss() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 44, height: 44) }
-                    .buttonStyle(.glass)
+                    .glassButton()
                     .accessibilityLabel("Close")
                 Spacer()
                 if !typeSize.isAccessibilitySize { // the episode title below already says it at large sizes
@@ -84,7 +84,7 @@ struct NowPlayingView: View {
                         BoostButton(value: ep.value, funding: ep.funding + (ep.show?.funding ?? []),
                                     showTitle: ep.show?.title ?? "", episodeTitle: ep.title, compact: true)
                         Button { showClipSheet = true } label: { Image(systemName: "scissors").frame(width: 44, height: 44) }
-                            .buttonStyle(.glass)
+                            .glassButton()
                             .accessibilityLabel("Cut a clip")
                     }
                 }
@@ -367,7 +367,7 @@ struct ValuePanel: View {
                         BoostButton(value: value, funding: funding, showTitle: episode.show?.title ?? "", episodeTitle: episode.title, prominent: true)
                         if let first = funding.first {
                             Link(destination: first.url) { Text("Support the show").font(.subheadline.weight(.semibold)) }
-                                .buttonStyle(.glass)
+                                .glassButton()
                         }
                     }
                     Text("Opens your own wallet app. This app never holds money or sees payments.")

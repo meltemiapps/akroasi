@@ -48,6 +48,8 @@ struct RootView: View {
         .sheet(isPresented: $model.showNowPlaying) {
             NowPlayingView()
                 .presentationDragIndicator(.visible)
+                // On iPad a page-sized sheet gives the chapters and transcript the screen's height.
+                .presentationSizing(.page)
                 #if os(macOS)
                 .frame(minWidth: 520, idealWidth: 560, minHeight: 520, idealHeight: 720) // fits small windows; the panel list scrolls
                 #endif

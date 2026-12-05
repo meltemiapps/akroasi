@@ -58,7 +58,7 @@ targets:
             LSItemContentTypes: [org.opml.opml]
         CFBundleURLTypes:
           - CFBundleURLName: podcast-subscribe
-            CFBundleURLSchemes: [podcast, pcast, itpc]
+            CFBundleURLSchemes: [podcast, itpc] # pcast is reserved by Apple (upload rejected); pasted pcast:// links still work
     scheme:
       testTargets: [AkroasiUITests]
   AkroasiUITests:

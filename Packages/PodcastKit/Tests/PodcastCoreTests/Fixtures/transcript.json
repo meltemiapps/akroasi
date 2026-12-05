@@ -1,0 +1,6 @@
+{"version":"1.0.0","segments":[
+ {"speaker":"Maya","startTime":0.5,"endTime":0.9,"body":"Welcome"},
+ {"speaker":"Maya","startTime":0.9,"endTime":1.4,"body":"back"},
+ {"speaker":"Maya","startTime":1.4,"endTime":1.6,"body":"."},
+ {"speaker":"Tom","startTime":2.0,"endTime":3.0,"body":"Thanks."}
+]}

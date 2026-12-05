@@ -1,0 +1,399 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+import PodcastCore
+import PodcastStore
+import PodcastPlayback
+
+struct NowPlayingView: View {
+    enum Panel: String, CaseIterable, Identifiable {
+        case chapters = "Chapters", transcript = "Transcript", people = "People", value = "Value"
+        var id: String { rawValue }
+    }
+
+    @Environment(AppModel.self) private var model
+    @Environment(PlaybackEngine.self) private var player
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @State private var panel: Panel = .chapters
+    @State private var scrubbing: Double?
+    @State private var showClipSheet = false
+
+    var body: some View {
+        if let ep = player.episode {
+            VStack(spacing: 16) {
+                header(ep)
+                scrubber
+                transport
+                Picker("Panel", selection: $panel) {
+                    ForEach(Panel.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                Group {
+                    switch panel {
+                    case .chapters: ChaptersPanel()
+                    case .transcript: TranscriptPanel()
+                    case .people: PeoplePanel(episode: ep)
+                    case .value: ValuePanel(episode: ep)
+                    }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .background(SkinBackground().ignoresSafeArea())
+            .onChange(of: model.transcriptSearchRequested, initial: true) { _, requested in
+                if requested { panel = .transcript }
+            }
+            .sheet(isPresented: $showClipSheet) { ClipEditor(episode: ep, start: player.position) }
+        } else {
+            ContentUnavailableView("Nothing playing", systemImage: "headphones", description: Text("Choose an episode to start listening."))
+        }
+    }
+
+    private func header(_ ep: Episode) -> some View {
+        VStack(spacing: 14) {
+            HStack {
+                Button { dismiss() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 44, height: 44) }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel("Close")
+                Spacer()
+                Text(ep.show?.title ?? "").font(.footnote.weight(.medium)).foregroundStyle(.secondary).lineLimit(1)
+                Spacer()
+                Button { showClipSheet = true } label: { Image(systemName: "scissors").frame(width: 44, height: 44) }
+                    .buttonStyle(.glass)
+                    .accessibilityLabel("Cut a clip")
+            }
+            HStack(alignment: .center, spacing: 16) {
+                ArtworkView(url: player.chapters.imageURL(at: player.position) ?? ep.imageURL, title: ep.show?.title ?? ep.title, size: 116, cornerRadius: 18)
+                    .shadow(color: .black.opacity(0.35), radius: 16, y: 8)
+                VStack(alignment: .leading, spacing: 4) {
+                    if let chapter = player.currentChapter {
+                        Text(chapter.title).font(.caption.weight(.semibold)).foregroundStyle(theme.accent).lineLimit(1)
+                    }
+                    Text(ep.title).font(.title3.weight(.bold)).lineLimit(3)
+                    if !ep.persons.isEmpty {
+                        Text(ep.persons.map(\.name).joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    if ep.show?.isLocked == true {
+                        Label("Locked feed", systemImage: "lock.fill").font(.caption2).foregroundStyle(.secondary)
+                            .accessibilityLabel("The publisher has locked this feed against copying to other platforms")
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private var scrubber: some View {
+        VStack(spacing: 6) {
+            Slider(value: Binding(get: { scrubbing ?? player.position }, set: { scrubbing = $0 }),
+                   in: 0...max(1, player.duration), onEditingChanged: { editing in
+                if !editing, let s = scrubbing { player.seek(to: s); scrubbing = nil }
+            })
+            .accessibilityLabel("Playback position")
+            .accessibilityValue(TimeParsing.format(player.position))
+            HStack {
+                Text(TimeParsing.format(scrubbing ?? player.position))
+                Spacer()
+                if let c = player.currentChapter, theme.showsDecorations {
+                    Text(c.title).lineLimit(1)
+                }
+                Spacer()
+                Text("-" + TimeParsing.format(max(0, player.duration - (scrubbing ?? player.position))))
+            }
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+        }
+    }
+
+    private var transport: some View {
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                Menu {
+                    ForEach([0.8, 1, 1.2, 1.5, 1.75, 2] as [Float], id: \.self) { r in
+                        Button(rateLabel(r)) { player.rate = r }
+                    }
+                    Divider()
+                    Button("Use \(rateLabel(player.rate)) for this show") { player.rememberRateForShow() }
+                } label: {
+                    Text(rateLabel(player.rate)).font(.subheadline.weight(.bold)).frame(minWidth: 52, minHeight: 44)
+                }
+                .controlGlass(in: Capsule())
+                .accessibilityLabel("Playback speed")
+
+                Spacer(minLength: 0)
+                Button { player.skipBack() } label: { Image(systemName: "gobackward.15").font(.title2).frame(width: 48, height: 48) }
+                    .controlGlass(in: Circle())
+                    .accessibilityLabel("Skip back \(Int(player.skipBackSeconds)) seconds")
+                Button { player.togglePlayPause() } label: {
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title).frame(width: 64, height: 64)
+                }
+                .buttonStyle(.glassProminent)
+                .clipShape(Circle())
+                .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+                Button { player.skipForward() } label: { Image(systemName: "goforward.30").font(.title2).frame(width: 48, height: 48) }
+                    .controlGlass(in: Circle())
+                    .accessibilityLabel("Skip forward \(Int(player.skipForwardSeconds)) seconds")
+                Spacer(minLength: 0)
+
+                Menu {
+                    Button("Off") { player.setSleepTimer(.off) }
+                    ForEach([5, 15, 30, 45, 60], id: \.self) { m in Button("\(m) minutes") { player.sleep(minutes: m) } }
+                    Button("End of chapter") { player.setSleepTimer(.endOfChapter) }
+                    Button("End of episode") { player.setSleepTimer(.endOfEpisode) }
+                } label: {
+                    Label(player.sleepTimer == .off ? "Sleep" : player.sleepTimer.label, systemImage: "moon.zzz")
+                        .labelStyle(.iconOnly).font(.title3).frame(minWidth: 52, minHeight: 44)
+                }
+                .controlGlass(in: Capsule())
+                .accessibilityLabel("Sleep timer, \(player.sleepTimer.label)")
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+// MARK: Panels
+
+struct ChaptersPanel: View {
+    @Environment(PlaybackEngine.self) private var player
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let toc = player.chapters.tableOfContents
+        if toc.isEmpty {
+            ContentUnavailableView("No chapters", systemImage: "list.bullet", description: Text("This episode doesn't publish chapters."))
+        } else {
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: theme.usesCards ? 8 : 0) {
+                        ForEach(toc) { c in
+                            let isCurrent = player.currentChapter?.start == c.start
+                            Button { player.seek(to: c.start) } label: {
+                                RowContainer {
+                                    HStack(spacing: 12) {
+                                        if theme.showsDecorations {
+                                            ArtworkView(url: c.imageURL, title: c.title, size: 32, cornerRadius: 7)
+                                        }
+                                        Text(c.title).font(.body.weight(isCurrent ? .bold : .regular))
+                                            .foregroundStyle(isCurrent ? theme.accent : .primary)
+                                        Spacer()
+                                        if let link = c.url {
+                                            Link(destination: link) { Image(systemName: "link") }.accessibilityLabel("Open chapter link")
+                                        }
+                                        Text(TimeParsing.format(c.start)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .id(c.start)
+                            .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                        }
+                    }
+                }
+                .onAppear { if let c = player.currentChapter { proxy.scrollTo(c.start, anchor: .center) } }
+            }
+        }
+    }
+}
+
+struct TranscriptPanel: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PlaybackEngine.self) private var player
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var query = ""
+    @State private var followPlayback = true
+    @FocusState private var searchFocused: Bool
+
+    var body: some View {
+        if let t = player.transcript {
+            VStack(spacing: 8) {
+                HStack {
+                    TextField("Search transcript", text: $query)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($searchFocused)
+                    if !t.isTimed {
+                        Text("Not synced").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                let matches = Set(t.search(query))
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 10) {
+                            ForEach(Array(t.cues.enumerated()), id: \.offset) { i, cue in
+                                if query.isEmpty || matches.contains(i) {
+                                    Button { if t.isTimed { player.seek(to: cue.start); followPlayback = true } } label: {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            if let s = cue.speaker {
+                                                Text(t.isTimed ? "\(s) · \(TimeParsing.format(cue.start))" : s)
+                                                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                            }
+                                            Text(cue.text)
+                                                .font(.title3.weight(.semibold))
+                                                .foregroundStyle(i == player.currentCueIndex ? Color.primary : Color.secondary)
+                                        }
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .id(i)
+                                }
+                            }
+                        }
+                    }
+                    .simultaneousGesture(DragGesture().onChanged { _ in followPlayback = false })
+                    .onChange(of: player.currentCueIndex) { _, idx in
+                        guard followPlayback, query.isEmpty, let idx else { return }
+                        if reduceMotion { proxy.scrollTo(idx, anchor: .center) }
+                        else { withAnimation(.easeInOut(duration: 0.3)) { proxy.scrollTo(idx, anchor: .center) } }
+                    }
+                }
+            }
+            .onChange(of: model.transcriptSearchRequested, initial: true) { _, requested in
+                if requested { searchFocused = true; model.transcriptSearchRequested = false }
+            }
+        } else if player.episode?.transcripts.isEmpty == false {
+            ProgressView("Loading transcript…").frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            ContentUnavailableView("No transcript", systemImage: "text.quote", description: Text("This episode doesn't publish a transcript."))
+        }
+    }
+}
+
+struct PeoplePanel: View {
+    let episode: Episode
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        let people = episode.persons.isEmpty ? (episode.show?.persons ?? []) : episode.persons + (episode.show?.persons ?? []).filter { p in !episode.persons.contains(where: { $0.name == p.name }) }
+        ScrollView {
+            LazyVStack(spacing: theme.usesCards ? 8 : 0) {
+                ForEach(people, id: \.self) { p in
+                    RowContainer {
+                        HStack(spacing: 12) {
+                            ArtworkView(url: p.imageURL, title: p.name, size: 40, cornerRadius: 20)
+                            VStack(alignment: .leading) {
+                                Text(p.name).font(.body.weight(.semibold))
+                                Text(p.role.capitalized).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            if let href = p.href { Link(destination: href) { Image(systemName: "arrow.up.right.square") }.accessibilityLabel("Open profile") }
+                        }
+                    }
+                }
+                if let place = episode.locationName ?? episode.show?.locationName {
+                    Label(place, systemImage: "mappin.and.ellipse").font(.footnote).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
+                }
+                if people.isEmpty && episode.locationName == nil {
+                    ContentUnavailableView("No credits", systemImage: "person.2", description: Text("The publisher hasn't listed hosts or guests."))
+                }
+            }
+        }
+    }
+}
+
+struct ValuePanel: View {
+    let episode: Episode
+    @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
+    @AppStorage(SettingsKey.v4vBoostSats) private var boostSats = 1000
+    @AppStorage(SettingsKey.v4vWalletURI) private var walletURI = ""
+    @State private var copiedNotice: String?
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                if let value = episode.value {
+                    Text("Value 4 Value · \(value.type.capitalized) · splits set by the publisher")
+                        .font(.caption).foregroundStyle(.secondary)
+                    ForEach(Array(value.shares().enumerated()), id: \.offset) { _, share in
+                        HStack(spacing: 10) {
+                            Text(share.recipient.name + (share.recipient.isFee ? " (fee)" : "")).frame(width: 140, alignment: .leading).lineLimit(1)
+                            ProgressView(value: share.fraction)
+                            Text("\(Int((share.fraction * 100).rounded()))%").font(.footnote.monospacedDigit()).frame(width: 40, alignment: .trailing)
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    Button { boost(value) } label: {
+                        Label("Boost \(boostSats) sats with your wallet", systemImage: "bolt.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glassProminent)
+                    Text(copiedNotice ?? "Opens your own wallet app. This app never holds money or sees payments.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                let funding = episode.funding + (episode.show?.funding ?? [])
+                if !funding.isEmpty {
+                    Text("Support the show").font(.headline).padding(.top, 8)
+                    ForEach(funding, id: \.self) { f in
+                        Link(destination: f.url) { Label(f.title, systemImage: "heart") }
+                    }
+                }
+                if episode.value == nil && funding.isEmpty {
+                    ContentUnavailableView("No support links", systemImage: "heart", description: Text("This show doesn't publish value or funding tags."))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Non-custodial hand-off. A Lightning address opens in the user's wallet as a `lightning:` URI.
+    /// A keysend node has no URI form, so its key is copied for the wallet to pay. No money passes through the app.
+    private func boost(_ value: ValueBlock) {
+        let main = value.recipients.filter { !$0.isFee }.max(by: { $0.split < $1.split }) ?? value.recipients.first
+        guard let r = main else { return }
+        if r.address.contains("@") {
+            let scheme = walletURI.isEmpty ? "lightning:" : walletURI
+            if let url = URL(string: scheme + r.address) { openURL(url) }
+        } else {
+            Clipboard.copy(r.address)
+            copiedNotice = "Node key for \(r.name) copied. Paste it into your wallet's keysend option."
+        }
+    }
+}
+
+enum Clipboard {
+    static func copy(_ s: String) {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = s
+        #else
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(s, forType: .string)
+        #endif
+    }
+}
+
+struct ClipEditor: View {
+    let episode: Episode
+    @State var start: Double
+    @State private var length: Double = 30
+    @State private var title = ""
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                TextField("Clip title", text: $title)
+                LabeledContent("Starts at", value: TimeParsing.format(start))
+                Stepper("Start \(TimeParsing.format(start))", value: $start, in: 0...max(0, episode.duration), step: 5)
+                Stepper("Length \(Int(length)) seconds", value: $length, in: 5...300, step: 5)
+                Button("Preview") { model.play(episode, from: start, until: start + length) }
+            }
+            .navigationTitle("New clip")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        model.store.addClip(episode: episode, title: title.isEmpty ? episode.title : title, start: start, duration: length)
+                        model.libraryVersion += 1
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}

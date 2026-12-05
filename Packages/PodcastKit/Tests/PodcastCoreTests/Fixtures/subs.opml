@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+  <head><title>Export</title></head>
+  <body>
+    <outline text="Tech">
+      <outline type="rss" text="Signal &amp; Noise" xmlUrl="https://example.org/signal.xml" htmlUrl="https://example.org/signal"/>
+      <outline type="rss" title="Open Spectrum" xmlURL="https://example.org/spectrum.xml"/>
+    </outline>
+    <outline type="rss" text="Duplicate" xmlUrl="https://EXAMPLE.org/signal.xml"/>
+    <outline text="No feed here"/>
+  </body>
+</opml>

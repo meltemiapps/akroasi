@@ -1,0 +1,197 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+import PodcastStore
+import PodcastPlayback
+
+enum AppTab: Hashable {
+    case listenNow, library, stations, search
+}
+
+enum SidebarItem: Hashable {
+    case listenNow, add
+    case library(LibrarySection)
+    case stations
+    case show(String) // feed URL
+}
+
+enum LibrarySection: String, CaseIterable, Identifiable, Hashable {
+    case podcasts, episodes, clips, downloads
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .podcasts: "Podcasts"
+        case .episodes: "Episodes"
+        case .clips: "Clips"
+        case .downloads: "Downloads"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .podcasts: "square.grid.2x2"
+        case .episodes: "list.bullet"
+        case .clips: "scissors"
+        case .downloads: "arrow.down.circle"
+        }
+    }
+}
+
+struct RootView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        Group {
+            if usesSplitView { SplitRootView() } else { PhoneRootView() }
+        }
+        .sheet(isPresented: $model.showNowPlaying) {
+            NowPlayingView()
+                .presentationDragIndicator(.visible)
+                #if os(macOS)
+                .frame(minWidth: 520, minHeight: 720)
+                #endif
+        }
+        #if os(iOS)
+        .sheet(isPresented: $model.showSettings) { NavigationStack { SettingsView() } }
+        #endif
+        .onOpenURL { url in
+            Task {
+                if url.isFileURL {
+                    let access = url.startAccessingSecurityScopedResource()
+                    defer { if access { url.stopAccessingSecurityScopedResource() } }
+                    if let data = try? Data(contentsOf: url) {
+                        let r = await model.importOPML(data)
+                        model.lastMessage = "Imported \(r.added) shows."
+                    }
+                } else if (try? await model.subscribe(to: url.absoluteString)) != nil {
+                    model.lastMessage = "Podcast added."
+                } else {
+                    model.lastMessage = "Couldn't add that podcast link."
+                }
+            }
+        }
+        .alert("Notice", isPresented: Binding(get: { model.lastMessage != nil }, set: { if !$0 { model.lastMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(model.lastMessage ?? "") }
+    }
+
+    private var usesSplitView: Bool {
+        #if os(macOS)
+        true
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad
+        #endif
+    }
+}
+
+// MARK: iPhone
+
+struct PhoneRootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PlaybackEngine.self) private var player
+    @State private var tab: AppTab = .listenNow
+
+    var body: some View {
+        TabView(selection: $tab) {
+            Tab("Listen Now", systemImage: "headphones", value: AppTab.listenNow) {
+                NavigationStack { ListenNowView().routeDestinations() }
+            }
+            Tab("Library", systemImage: "books.vertical", value: AppTab.library) {
+                NavigationStack { LibraryView().routeDestinations() }
+            }
+            Tab("Stations", systemImage: "dot.radiowaves.left.and.right", value: AppTab.stations) {
+                NavigationStack { StationsView().routeDestinations() }
+            }
+            Tab(value: AppTab.search, role: .search) {
+                NavigationStack { AddPodcastView().routeDestinations() }
+            }
+        }
+        #if os(iOS)
+        .tabBarMinimizeBehavior(.onScrollDown)
+        .tabViewBottomAccessory {
+            if player.episode != nil { MiniPlayerView() }
+        }
+        #endif
+        .background(SkinBackground().ignoresSafeArea())
+    }
+}
+
+// MARK: iPad and Mac
+
+struct SplitRootView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PlaybackEngine.self) private var player
+    @Environment(\.theme) private var theme
+    @State private var selection: SidebarItem? = .listenNow
+    @State private var detailPath: [Route] = []
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $selection) {
+                Label("Listen Now", systemImage: "headphones").tag(SidebarItem.listenNow)
+                Label("Search & Add", systemImage: "magnifyingglass").tag(SidebarItem.add)
+                Section("Library") {
+                    ForEach(LibrarySection.allCases) { s in
+                        Label(s.title, systemImage: s.icon).tag(SidebarItem.library(s))
+                    }
+                    Label("Stations", systemImage: "dot.radiowaves.left.and.right").tag(SidebarItem.stations)
+                }
+                let _ = model.libraryVersion
+                ForEach(model.store.showsByCategory()) { group in
+                    Section(group.category) {
+                        ForEach(group.shows) { show in
+                            Label {
+                                Text(show.title).lineLimit(1)
+                            } icon: {
+                                ArtworkView(url: show.imageURL, title: show.title, size: 22, cornerRadius: 5)
+                            }
+                            .tag(SidebarItem.show(show.feedURLString))
+                        }
+                    }
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 220, ideal: 250)
+            .toolbar {
+                #if os(iOS)
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
+                }
+                #else
+                ToolbarItem {
+                    SettingsLink { Image(systemName: "gearshape") }.help("Settings")
+                }
+                #endif
+            }
+        } detail: {
+            // The stack is the detail column's direct, unmodified root; destinations hang off its root view.
+            NavigationStack(path: $detailPath) {
+                detail
+                    .routeDestinations()
+                    .background(SkinBackground().ignoresSafeArea())
+            }
+        }
+        // One bar across the window (like Music), outside the detail column, so pushed pages can't cover it.
+        .safeAreaInset(edge: .bottom) {
+            if player.episode != nil {
+                MiniPlayerView(isWide: true)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
+            }
+        }
+        .onChange(of: selection) { detailPath = [] }
+    }
+
+    @ViewBuilder private var detail: some View {
+        switch selection ?? .listenNow {
+        case .listenNow: ListenNowView()
+        case .add: AddPodcastView()
+        case let .library(section): LibraryView(fixedSection: section)
+        case .stations: StationsView()
+        case let .show(feed):
+            if let url = URL(string: feed), let show = model.store.show(feedURL: url) { ShowDetailView(show: show) }
+            else { ContentUnavailableView("Show not found", systemImage: "questionmark.circle") }
+        }
+    }
+}

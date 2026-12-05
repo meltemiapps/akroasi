@@ -1,0 +1,7 @@
+{"version":"1.2.0","chapters":[
+ {"startTime":134,"title":"Why RSS still wins","img":"https://example.org/c2.jpg"},
+ {"startTime":0,"title":"Cold open","img":"https://example.org/c1.jpg"},
+ {"startTime":700,"title":"The podcast: namespace","url":"https://podcastindex.org/namespace/1.0"},
+ {"startTime":900,"title":"Artwork change","toc":false,"img":"https://example.org/c3.jpg"},
+ {"startTime":1445,"title":"Value for value"}
+]}

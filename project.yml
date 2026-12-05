@@ -1,0 +1,72 @@
+name: Akroasi
+options:
+  # No XcodeGen presets: every build setting comes from Config/*.xcconfig.
+  settingPresets: none
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Debug.xcconfig
+  Release: Config/Release.xcconfig
+packages:
+  PodcastKit:
+    path: Packages/PodcastKit
+targets:
+  Akroasi:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        buildPhase: resources
+    dependencies:
+      - package: PodcastKit
+        product: PodcastCore
+      - package: PodcastKit
+        product: PodcastStore
+      - package: PodcastKit
+        product: PodcastPlayback
+    info:
+      path: App/Support/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.entertainment
+        ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes: [audio, remote-notification]
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSAppTransportSecurity:
+          # Many podcast feeds and audio files are still served over plain HTTP.
+          NSAllowsArbitraryLoads: true
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: org.opml.opml
+            UTTypeDescription: OPML subscription list
+            UTTypeConformsTo: [public.xml]
+            UTTypeTagSpecification:
+              public.filename-extension: [opml]
+              public.mime-type: [text/x-opml]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: OPML subscription list
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [org.opml.opml]
+        CFBundleURLTypes:
+          - CFBundleURLName: podcast-subscribe
+            CFBundleURLSchemes: [podcast, pcast, itpc]
+    scheme:
+      testTargets: []
+schemes:
+  PodcastKit-Tests:
+    build:
+      targets:
+        Akroasi: [run]
+    test:
+      targets:
+        - package: PodcastKit/PodcastCoreTests
+        - package: PodcastKit/PodcastStoreTests

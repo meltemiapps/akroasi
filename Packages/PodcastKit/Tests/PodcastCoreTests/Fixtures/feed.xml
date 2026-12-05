@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+     xmlns:podcast="https://podcastindex.org/namespace/1.0"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Signal &amp; Noise</title>
+    <link>https://example.org/signal</link>
+    <description>Open standards, plainly.</description>
+    <language>en-gb</language>
+    <itunes:author>Maya Okafor</itunes:author>
+    <itunes:image href="https://example.org/art.jpg"/>
+    <itunes:category text="Technology"><itunes:category text="Tech News"/></itunes:category>
+    <itunes:category text="Society &amp; Culture"/>
+    <itunes:explicit>false</itunes:explicit>
+    <podcast:guid>917393e3-1b1e-5cef-ace4-edaa54e1f810</podcast:guid>
+    <podcast:locked owner="maya@example.org">yes</podcast:locked>
+    <podcast:funding url="https://example.org/support">Support the show</podcast:funding>
+    <podcast:person role="host" img="https://example.org/maya.jpg">Maya Okafor</podcast:person>
+    <podcast:location geo="geo:51.45,-2.58">Bristol, UK</podcast:location>
+    <podcast:value type="lightning" method="keysend" suggested="0.00000005000">
+      <podcast:valueRecipient name="Maya Okafor" type="node" address="02d5c1bf8b940dc9cadca86d1b0a3c37fbe39cee4c7e839e33bef9174531d27f52" split="40"/>
+      <podcast:valueRecipient name="Tom Reyes" type="node" address="032f4ffbbafffbe51726ad3c164a3d0d37ec27bc67b29a159b0f49ae8ac21b8508" split="40"/>
+      <podcast:valueRecipient name="Hosting" type="node" address="03ae9f91a0cb8ff43840e3c322c4c61f019d8c1c3cea15a25cfc425ac605e61a4a" split="5" fee="true"/>
+    </podcast:value>
+    <item>
+      <title>Owning your feed: RSS in 2026</title>
+      <guid isPermaLink="false">sn-112</guid>
+      <pubDate>Wed, 02 Dec 2026 06:00:00 +0000</pubDate>
+      <description>Short description.</description>
+      <content:encoded><![CDATA[<p>Long <b>show notes</b>.</p>]]></content:encoded>
+      <enclosure url="https://cdn.example.org/sn112.mp3" length="45123456" type="audio/mpeg"/>
+      <itunes:duration>47:12</itunes:duration>
+      <itunes:season>3</itunes:season>
+      <itunes:episode>112</itunes:episode>
+      <podcast:chapters url="https://example.org/sn112-chapters.json" type="application/json+chapters"/>
+      <podcast:transcript url="https://example.org/sn112.srt" type="application/srt"/>
+      <podcast:transcript url="https://example.org/sn112.vtt" type="text/vtt" language="en"/>
+      <podcast:soundbite startTime="761.5" duration="22">Nothing phones home</podcast:soundbite>
+      <podcast:person role="guest" href="https://example.org/lena">Dr Lena Brandt</podcast:person>
+      <podcast:alternateEnclosure type="audio/opus" length="20000000" bitrate="64000" title="Opus 64k">
+        <podcast:source uri="https://cdn.example.org/sn112.opus"/>
+        <podcast:source uri="ipfs://bafyexample"/>
+      </podcast:alternateEnclosure>
+    </item>
+    <item>
+      <title>Transcripts nobody reads (yet)</title>
+      <pubDate>Thu, 26 Nov 2026 06:00:00 GMT</pubDate>
+      <enclosure url="https://cdn.example.org/sn111.mp3" length="1000" type="audio/mpeg"/>
+      <itunes:duration>2460</itunes:duration>
+    </item>
+  </channel>
+</rss>

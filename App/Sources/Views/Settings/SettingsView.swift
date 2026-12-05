@@ -1,0 +1,305 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import PodcastCore
+import PodcastPlayback
+
+struct SettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(DownloadManager.self) private var downloads
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(SettingsKey.skin) private var skinRaw = Skin.standard.rawValue
+    @AppStorage(SettingsKey.iCloudSync) private var iCloud = false
+    @AppStorage(SettingsKey.gpodderEnabled) private var gpodder = false
+    @AppStorage(SettingsKey.podcastIndexKey) private var indexKey = ""
+    @AppStorage(SettingsKey.v4vStreamEnabled) private var streaming = false
+    @State private var exporting = false
+    @State private var importing = false
+
+    var body: some View {
+        Form {
+            Section {
+                HStack(spacing: 14) {
+                    Image(systemName: "person.crop.circle").font(.system(size: 44)).foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(syncOn ? "Sync is on" : "Not signed in").font(.headline)
+                        Text(syncOn ? (iCloud ? "Syncing through your iCloud account." : "Syncing with your own server.")
+                                    : "Everything stays on this device. Sign in only if you want sync.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                NavigationLink { SyncSettingsView() } label: { Text(syncOn ? "Manage sync" : "Turn on sync (optional)") }
+            }
+
+            Section("Library") {
+                NavigationLink { AddPodcastView() } label: { Label("Add RSS feed", systemImage: "dot.radiowaves.up.forward") }
+                Button { importing = true } label: { Label("Import OPML", systemImage: "square.and.arrow.down") }
+                Button { exporting = true } label: { Label("Export OPML", systemImage: "square.and.arrow.up") }
+                NavigationLink { DirectorySettingsView() } label: {
+                    LabeledContent { Text(indexKey.isEmpty ? "Not set" : "Set") } label: { Label("Directory search key", systemImage: "key") }
+                }
+            }
+
+            Section("Support creators") {
+                NavigationLink { ValueSettingsView() } label: {
+                    LabeledContent { Text(streaming ? "Streaming" : "Off") } label: { Label("Value 4 Value", systemImage: "bolt") }
+                }
+            }
+
+            Section("Appearance") {
+                Picker(selection: $skinRaw) {
+                    ForEach(Skin.allCases) { Text($0.label).tag($0.rawValue) }
+                } label: { Label("Skin", systemImage: "paintpalette") }
+            }
+
+            Section("Listening") {
+                NavigationLink { PlaybackSettingsView() } label: { Label("Playback", systemImage: "play.circle") }
+                NavigationLink { StorageSettingsView() } label: {
+                    LabeledContent { Text(ByteCountFormatter.string(fromByteCount: downloads.usedBytes(), countStyle: .file)) } label: { Label("Downloads & storage", systemImage: "arrow.down.circle") }
+                }
+                NavigationLink { SyncSettingsView() } label: {
+                    LabeledContent { Text(syncOn ? "On" : "Off") } label: { Label("Cloud sync", systemImage: "icloud") }
+                }
+            }
+
+            Section("About") {
+                NavigationLink { PrivacyView() } label: { Label("Open Source & Privacy", systemImage: "hand.raised") }
+                NavigationLink { LegalDocumentView(title: "Terms of Service", resource: "TERMS") } label: { Label("Terms of Service", systemImage: "doc.text") }
+                NavigationLink { LegalDocumentView(title: "Privacy Policy", resource: "PRIVACY") } label: { Label("Privacy Policy", systemImage: "lock") }
+                NavigationLink { LegalDocumentView(title: "Licence", resource: "LICENSE") } label: { Label("Licence & credits", systemImage: "chevron.left.forwardslash.chevron.right") }
+                Link(destination: URL(string: "mailto:\(AppInfo.supportEmail)?subject=Akroasi%20feedback")!) {
+                    Label("Send feedback", systemImage: "envelope")
+                }
+                LabeledContent("Version", value: AppInfo.version)
+            }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(SkinBackground().ignoresSafeArea())
+        .navigationTitle("Settings")
+        #if os(iOS)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        #endif
+        .fileExporter(isPresented: $exporting, document: OPMLDocument(data: model.store.exportOPML()),
+                      contentType: OPMLDocument.type, defaultFilename: "Akroasi Subscriptions.opml") { _ in }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [OPMLDocument.type, .xml]) { result in
+            guard case let .success(url) = result else { return }
+            Task {
+                let access = url.startAccessingSecurityScopedResource()
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                guard let data = try? Data(contentsOf: url) else { return }
+                let r = await model.importOPML(data)
+                model.lastMessage = "Imported \(r.added) shows" + (r.failed > 0 ? ", \(r.failed) couldn't be reached." : ".")
+            }
+        }
+    }
+
+    private var syncOn: Bool { iCloud || gpodder }
+}
+
+enum AppInfo {
+    static var version: String {
+        let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1"
+        let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        return "\(v) (\(b))"
+    }
+    static let supportEmail = "support@example.org"
+    static let repositoryURL = URL(string: "https://github.com/OWNER/REPO")!
+}
+
+struct OPMLDocument: FileDocument {
+    static let type = UTType(importedAs: "org.opml.opml", conformingTo: .xml)
+    static var readableContentTypes: [UTType] { [type, .xml] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
+// MARK: Sync
+
+struct SyncSettingsView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage(SettingsKey.iCloudSync) private var iCloud = false
+    @AppStorage(SettingsKey.gpodderEnabled) private var gpodder = false
+    @AppStorage(SettingsKey.gpodderServer) private var server = ""
+    @AppStorage(SettingsKey.gpodderUser) private var user = ""
+    @State private var password = ""
+    @State private var status: String?
+    @State private var restartNeeded = false
+
+    var body: some View {
+        Form {
+            Section {
+                Text("Off by default. Turn one on to keep subscriptions, Up Next and progress in step across your devices. We never see the data.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle("iCloud", isOn: $iCloud)
+                    .onChange(of: iCloud) { restartNeeded = true }
+            } footer: {
+                Text(restartNeeded ? "Restart the app to switch storage." : "Uses the Apple Account already on this device, in your private iCloud database. No separate login.")
+            }
+            Section {
+                Toggle("Self-hosted server", isOn: $gpodder)
+                if gpodder {
+                    TextField("Server address", text: $server, prompt: Text("https://cloud.example.org/index.php/apps/gpoddersync"))
+                        #if os(iOS)
+                        .keyboardType(.URL).textInputAutocapitalization(.never)
+                        #endif
+                        .autocorrectionDisabled()
+                    TextField("Username", text: $user)
+                        #if os(iOS)
+                        .textInputAutocapitalization(.never)
+                        #endif
+                        .autocorrectionDisabled()
+                    SecureField("App password", text: $password)
+                    Button("Sign in") { Task { await signIn() } }
+                        .buttonStyle(.glassProminent)
+                        .disabled(server.isEmpty || user.isEmpty || password.isEmpty)
+                    if let status { Text(status).font(.footnote).foregroundStyle(.secondary) }
+                }
+            } footer: {
+                Text("gPodder-compatible, such as Nextcloud gPodder Sync. HTTPS only. Your password is stored in the Keychain on this device.")
+            }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(SkinBackground().ignoresSafeArea())
+        .navigationTitle("Sync (optional)")
+    }
+
+    private func signIn() async {
+        guard let url = URL(string: server), url.scheme == "https" else { status = "Use an https:// address."; return }
+        let client = GPodderSyncClient(account: .init(server: url, username: user), password: password)
+        do {
+            try await client.login()
+            Keychain.save(password, for: "gpodder.\(user)")
+            password = ""
+            status = "Signed in. Syncing now."
+            await model.syncWithGPodderIfEnabled()
+        } catch {
+            status = "Couldn't sign in. Check the address, username and app password."
+        }
+    }
+}
+
+// MARK: Directory
+
+struct DirectorySettingsView: View {
+    @AppStorage(SettingsKey.podcastIndexKey) private var key = ""
+    @AppStorage(SettingsKey.podcastIndexBase) private var base = ""
+    @State private var secret = ""
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("API key", text: $key).autocorrectionDisabled()
+                SecureField(Keychain.read("podcastindex.secret") == nil ? "API secret" : "API secret (saved)", text: $secret)
+                TextField("Proxy URL (optional)", text: $base, prompt: Text("https://api.podcastindex.org/api/1.0")).autocorrectionDisabled()
+                Button("Save") {
+                    if !secret.isEmpty { Keychain.save(secret, for: "podcastindex.secret"); secret = "" }
+                }
+                if !key.isEmpty {
+                    Button("Remove key", role: .destructive) { key = ""; Keychain.delete("podcastindex.secret") }
+                }
+            } footer: {
+                Text("Search is off until you add your own free Podcast Index key or a proxy you run. The app ships no key, and search terms go only to the endpoint you choose.")
+            }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(SkinBackground().ignoresSafeArea())
+        .navigationTitle("Directory search")
+    }
+}
+
+// MARK: Value 4 Value
+
+struct ValueSettingsView: View {
+    @AppStorage(SettingsKey.v4vBoostSats) private var boost = 1000
+    @AppStorage(SettingsKey.v4vStreamEnabled) private var streaming = false
+    @AppStorage(SettingsKey.v4vStreamSatsPerMinute) private var perMinute = 10
+    @AppStorage(SettingsKey.v4vWalletURI) private var walletURI = ""
+
+    var body: some View {
+        Form {
+            Section {
+                Text("Send support straight to creators using the splits in their feed. Your wallet holds the money; this app never does.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Section("Wallet") {
+                TextField("Wallet link (optional)", text: $walletURI, prompt: Text("lightning:"))
+                    .autocorrectionDisabled()
+                Text("Boosts open in the wallet app that handles lightning: links on this device.").font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Amounts") {
+                Stepper("Default boost: \(boost) sats", value: $boost, in: 100...100_000, step: 100)
+                Toggle("Stream while listening", isOn: $streaming)
+                if streaming {
+                    Stepper("\(perMinute) sats per minute", value: $perMinute, in: 1...1000)
+                    Text("Streaming needs a wallet that supports automatic keysend payments. Until one is connected, nothing is sent.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(SkinBackground().ignoresSafeArea())
+        .navigationTitle("Value 4 Value")
+    }
+}
+
+// MARK: Playback and storage
+
+struct PlaybackSettingsView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage(SettingsKey.defaultSpeed) private var speed = 1.0
+    @AppStorage(SettingsKey.skipBack) private var back = 15.0
+    @AppStorage(SettingsKey.skipForward) private var forward = 30.0
+    @AppStorage(SettingsKey.autoPlayNext) private var autoNext = true
+
+    var body: some View {
+        Form {
+            Picker("Default speed", selection: $speed) {
+                ForEach([0.8, 1.0, 1.2, 1.5, 1.75, 2.0], id: \.self) { Text(rateLabel(Float($0))).tag($0) }
+            }
+            Picker("Skip back", selection: $back) { ForEach([5.0, 10, 15, 30], id: \.self) { Text("\(Int($0)) s").tag($0) } }
+            Picker("Skip forward", selection: $forward) { ForEach([10.0, 15, 30, 45, 60], id: \.self) { Text("\(Int($0)) s").tag($0) } }
+            Toggle("Play next in Up Next automatically", isOn: $autoNext)
+            Text("Per-show speed and intro/outro skipping are in each show's settings.").font(.caption).foregroundStyle(.secondary)
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(SkinBackground().ignoresSafeArea())
+        .navigationTitle("Playback")
+        .onChange(of: speed) { model.applyPlaybackSettings() }
+        .onChange(of: back) { model.applyPlaybackSettings() }
+        .onChange(of: forward) { model.applyPlaybackSettings() }
+        .onChange(of: autoNext) { model.applyPlaybackSettings() }
+    }
+}
+
+struct StorageSettingsView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(DownloadManager.self) private var downloads
+    @AppStorage(SettingsKey.removeAfterPlayed) private var removeAfterPlayed = true
+    @State private var confirm = false
+
+    var body: some View {
+        Form {
+            LabeledContent("Used", value: ByteCountFormatter.string(fromByteCount: downloads.usedBytes(), countStyle: .file))
+            Toggle("Remove downloads after played", isOn: $removeAfterPlayed)
+            Button("Remove all downloads", role: .destructive) { confirm = true }
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .background(SkinBackground().ignoresSafeArea())
+        .navigationTitle("Downloads & storage")
+        .confirmationDialog("Remove all downloaded episodes?", isPresented: $confirm) {
+            Button("Remove all", role: .destructive) {
+                for ep in model.store.downloaded() { downloads.remove(ep) }
+                model.libraryVersion += 1
+            }
+        }
+    }
+}

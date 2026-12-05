@@ -120,6 +120,8 @@ struct NowPlayingView: View {
                             .accessibilityLabel("The publisher has locked this feed against copying to other platforms")
                     }
                 }
+                // Keep the title's lines: the panel below gives way instead.
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
             }
         }

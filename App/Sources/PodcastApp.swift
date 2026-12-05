@@ -51,12 +51,52 @@ struct PodcastApp: App {
 #if os(iOS)
 import UIKit
 
-final class AppDelegate: NSObject, UIApplicationDelegate {
+final class AppDelegate: UIResponder, UIApplicationDelegate {
     var downloads: DownloadManager?
+    private var editingText = false
 
     func application(_ application: UIApplication, handleEventsForBackgroundURLSession identifier: String,
                      completionHandler: @escaping () -> Void) {
         MainActor.assumeIsolated { downloads?.backgroundCompletionHandler = completionHandler }
+    }
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        // While text is being edited, the arrow keys belong to the text; otherwise to playback.
+        let center = NotificationCenter.default
+        for (name, editing) in [(UITextField.textDidBeginEditingNotification, true), (UITextField.textDidEndEditingNotification, false),
+                                (UITextView.textDidBeginEditingNotification, true), (UITextView.textDidEndEditingNotification, false)] {
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.editingText = editing
+                    UIMenuSystem.main.setNeedsRebuild()
+                }
+            }
+        }
+        return true
+    }
+
+    /// iPadOS gives plain arrow keys to keyboard focus navigation before menu commands, so ←/→ from the
+    /// Playback menu never reached the player inside the Now Playing sheet. Let them win, except while typing.
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard builder.system == .main, let root = builder.menu(for: .root) else { return }
+        let priority = !editingText
+        for case let menu as UIMenu in root.children {
+            builder.replaceChildren(ofMenu: menu.identifier) { $0.map { Self.prioritizingArrows($0, priority) } }
+        }
+    }
+
+    private static func prioritizingArrows(_ element: UIMenuElement, _ priority: Bool) -> UIMenuElement {
+        if let command = element as? UIKeyCommand,
+           command.input == UIKeyCommand.inputLeftArrow || command.input == UIKeyCommand.inputRightArrow {
+            command.wantsPriorityOverSystemBehavior = priority
+            return command
+        }
+        if let menu = element as? UIMenu {
+            return menu.replacingChildren(menu.children.map { prioritizingArrows($0, priority) })
+        }
+        return element
     }
 }
 #endif

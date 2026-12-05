@@ -83,8 +83,11 @@ struct SettingsToolbar: ToolbarContent {
         ToolbarItemGroup(placement: .topBarTrailing) {
             NavigationLink(value: Route.addPodcast) { Image(systemName: "plus") }
                 .accessibilityLabel("Add a podcast")
-            Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
-                .accessibilityLabel("Settings")
+            // On iPad the sidebar carries Settings; a second gear in the detail column would duplicate it.
+            if UIDevice.current.userInterfaceIdiom != .pad {
+                Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Settings")
+            }
         }
         #else
         ToolbarItem {

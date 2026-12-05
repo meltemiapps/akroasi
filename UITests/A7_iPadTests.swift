@@ -8,7 +8,7 @@ final class A7_iPadTests: AkroasiUITestCase {
         XCUIDevice.shared.orientation = .landscapeLeft
     }
 
-    func sidebar(_ label: String) -> XCUIElement { app.staticTexts[label].firstMatch }
+    func sidebar(_ label: String) -> XCUIElement { app.cells.staticTexts[label].firstMatch } // sidebar rows are list cells
 
     func test01_splitViewMiniPlayerAndShortcuts() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad only")
@@ -29,8 +29,10 @@ final class A7_iPadTests: AkroasiUITestCase {
         let showItem = sidebar(Self.showTitle)
         check(waitFor(showItem, 5), "Followed show listed in the sidebar under its category")
         showItem.tap()
+        let showHeader = text("Podcast Index LLC")
+        if !waitFor(showHeader, 5) { showItem.tap() } // the first tap can land while the sidebar is still settling
+        check(waitFor(showHeader, 10), "Show opens in the detail column")
         let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Play Episode'")).firstMatch
-        check(waitFor(play, 10), "Show opens in the detail column")
         play.tap()
         check(waitFor(miniPlayer, 15), "Window-wide mini player appears")
         shot("03-show-with-mini-player")

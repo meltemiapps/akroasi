@@ -26,6 +26,7 @@ struct MiniPlayerView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Now Playing: \(ep.title)")
+                .accessibilityIdentifier("mini-player")
                 .accessibilityHint("Opens the full player")
 
                 if isWide {
@@ -40,7 +41,7 @@ struct MiniPlayerView: View {
                     Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.title3)
                         .frame(width: 36, height: 36)
                 }
-                .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+                .accessibilityLabel(player.isPlaying ? Text("Pause") : Text("Play"))
                 Button { player.skipForward() } label: { Image(systemName: "goforward.30").font(.title3) }
                     .accessibilityLabel("Skip forward")
                 if isWide {
@@ -70,7 +71,7 @@ struct ProgressTrack: View {
         .frame(height: 4)
         .accessibilityElement()
         .accessibilityLabel("Progress")
-        .accessibilityValue("\(Int((fraction * 100).rounded())) percent")
+        .accessibilityValue(Text(verbatim: fraction.formatted(.percent.precision(.fractionLength(0)))))
     }
 }
 
@@ -81,8 +82,9 @@ private struct WideGlass: ViewModifier {
     }
 }
 
+/// A playback speed such as “1.5×”, with the listener's decimal separator (“1,5×” in Greek, Spanish, Italian and French).
 func rateLabel(_ rate: Float) -> String {
-    let r = (rate * 100).rounded() / 100
-    return (r == r.rounded() ? String(format: "%.0f", r) : String(format: "%g", r)) + "×"
+    let r = (Double(rate) * 100).rounded() / 100
+    return r.formatted(.number.precision(.fractionLength(0...2))) + "×"
 }
 

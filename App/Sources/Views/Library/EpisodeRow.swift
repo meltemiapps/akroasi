@@ -26,6 +26,7 @@ struct EpisodeRow: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Play \(episode.title)")
+                .accessibilityIdentifier("play-episode")
             }
         }
         .contentShape(Rectangle())
@@ -46,7 +47,7 @@ struct EpisodeRow: View {
                 Text(meta).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(typeSize.isAccessibilitySize ? 4 : 1)
                 if episode.isInProgress {
                     ProgressView(value: episode.progress).tint(theme.accent)
-                        .accessibilityLabel("\(Int(episode.progress * 100)) percent played")
+                        .accessibilityLabel(Text("\(episode.progress.formatted(.percent.precision(.fractionLength(0)))) played", comment: "VoiceOver: share of an episode already heard, such as “40% played”"))
                 }
             }
             Spacer(minLength: 0)
@@ -57,15 +58,15 @@ struct EpisodeRow: View {
     private var meta: String {
         var parts: [String] = []
         if let d = episode.publishedAt { parts.append(d.formatted(.relative(presentation: .named))) }
-        if episode.isInProgress { parts.append("\(TimeParsing.format(episode.remaining)) left") }
-        else if episode.duration > 0 { parts.append("\(Int(episode.duration / 60)) min") }
-        if episode.isPlayed { parts.append("Played") }
-        if episode.chaptersURL != nil { parts.append("Chapters") }
-        if !episode.transcripts.isEmpty { parts.append("Transcript") }
+        if episode.isInProgress { parts.append(String(localized: "\(TimeParsing.format(episode.remaining)) left", comment: "Time left in an episode, such as “12:30 left”")) }
+        else if episode.duration > 0 { parts.append(minutesText(episode.duration)) }
+        if episode.isPlayed { parts.append(String(localized: "Played", comment: "Episode state")) }
+        if episode.chaptersURL != nil { parts.append(String(localized: "Chapters")) }
+        if !episode.transcripts.isEmpty { parts.append(String(localized: "Transcript")) }
         switch episode.downloadState {
-        case .downloaded: parts.append("Downloaded")
-        case .downloading: parts.append("Downloading \(Int((downloads.progress[episode.key] ?? 0) * 100))%")
-        case .failed: parts.append("Download failed")
+        case .downloaded: parts.append(String(localized: "Downloaded"))
+        case .downloading: parts.append(String(localized: "Downloading \((downloads.progress[episode.key] ?? 0).formatted(.percent.precision(.fractionLength(0))))", comment: "Download progress, such as “Downloading 40%”"))
+        case .failed: parts.append(String(localized: "Download failed"))
         default: break
         }
         return parts.joined(separator: " · ")
@@ -91,7 +92,8 @@ struct EpisodeActions: View {
             Button { downloads.download(episode) } label: { Label("Download", systemImage: "arrow.down.circle") }
         }
         Button { model.markPlayed(episode, !episode.isPlayed) } label: {
-            Label(episode.isPlayed ? "Mark as Unplayed" : "Mark as Played", systemImage: episode.isPlayed ? "circle" : "checkmark.circle")
+            if episode.isPlayed { Label("Mark as Unplayed", systemImage: "circle") }
+            else { Label("Mark as Played", systemImage: "checkmark.circle") }
         }
         if let link = episode.linkString.flatMap(URL.init(string:)) {
             ShareLink(item: link) { Label("Share Episode", systemImage: "square.and.arrow.up") }
@@ -101,11 +103,14 @@ struct EpisodeActions: View {
 
 /// Section heading used in scroll views.
 struct SectionHeader: View {
-    let title: String
+    let title: Text
     var trailing: String? = nil
+    init(_ title: LocalizedStringKey, trailing: String? = nil) { self.title = Text(title); self.trailing = trailing }
+    /// For text that is not the app's own, such as a category name from a feed.
+    init(verbatim title: String, trailing: String? = nil) { self.title = Text(verbatim: title); self.trailing = trailing }
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(.title3.weight(.bold))
+            title.font(.title3.weight(.bold))
             Spacer()
             if let trailing { Text(trailing).font(.caption).foregroundStyle(.secondary) }
         }
@@ -113,4 +118,15 @@ struct SectionHeader: View {
         .padding(.bottom, 6)
         .accessibilityAddTraits(.isHeader)
     }
+}
+
+/// A duration in whole minutes (hours and minutes when long), in the listener's language, such as “45 min”.
+func minutesText(_ seconds: TimeInterval) -> String {
+    let d = Duration.seconds((seconds / 60).rounded() * 60)
+    return d.formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+}
+
+/// A short length in seconds, in the listener's language, such as “30 s”.
+func secondsText(_ seconds: TimeInterval) -> String {
+    Duration.seconds(seconds.rounded()).formatted(.units(allowed: [.seconds], width: .narrow))
 }

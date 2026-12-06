@@ -46,7 +46,8 @@ public final class Show {
 
     public var feedURL: URL? { URL(string: feedURLString) }
     public var imageURL: URL? { imageURLString.flatMap(URL.init(string:)) }
-    public var primaryCategory: String { categories.first ?? "Other" }
+    /// The first category as the publisher wrote it, or a localised "Other".
+    public var primaryCategory: String { categories.first ?? String(localized: "Other", bundle: .module, comment: "Library group for shows whose feed names no category") }
     public var funding: [FundingLink] { JSONBox.decode(fundingData) ?? [] }
     public var persons: [PodcastPerson] { JSONBox.decode(personsData) ?? [] }
     public var value: ValueBlock? { JSONBox.decode(valueData) }

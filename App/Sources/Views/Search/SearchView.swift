@@ -53,11 +53,11 @@ struct SearchView: View {
                     }
                 } else {
                     if !outcome.shows.isEmpty {
-                        SectionHeader(title: "Podcasts", trailing: "\(outcome.shows.count)")
+                        SectionHeader("Podcasts", trailing: outcome.shows.count.formatted())
                         ForEach(outcome.shows) { DirectoryResultRow(result: $0) }
                     }
                     if !outcome.personEpisodes.isEmpty {
-                        SectionHeader(title: "Episodes with \(trimmed)")
+                        SectionHeader("Episodes with \(trimmed)")
                         ForEach(outcome.personEpisodes.prefix(15)) { PersonEpisodeRow(episode: $0) }
                     }
                 }
@@ -94,7 +94,7 @@ struct SearchView: View {
 
     @ViewBuilder private var popularSection: some View {
         if !popular.isEmpty {
-            SectionHeader(title: "Popular podcasts")
+            SectionHeader("Popular podcasts")
             ForEach(popular) { DirectoryResultRow(result: $0) }
         } else if popularFailed || !appleOn {
             ContentUnavailableView {
@@ -150,8 +150,8 @@ struct DirectoryResultRow: View {
     private var meta: String {
         var parts: [String] = []
         if let g = result.genre { parts.append(g) }
-        if let n = result.episodeCount, n > 0 { parts.append(n == 1 ? "1 episode" : "\(n) episodes") }
-        if result.valueEnabled { parts.append("Value") }
+        if let n = result.episodeCount, n > 0 { parts.append(String(localized: "\(n) episodes", comment: "Episode count of a show; plural by count")) }
+        if result.valueEnabled { parts.append(String(localized: "Value", comment: "Badge: the show accepts Value 4 Value payments")) }
         return parts.joined(separator: " · ")
     }
 }
@@ -168,11 +168,12 @@ struct FollowButton: View {
             model.follow(feedURL)
         } label: {
             if busy { ProgressView().controlSize(.small).frame(minWidth: 60) }
-            else { Text(following ? "Following" : "Follow").font(.subheadline.weight(.semibold)).frame(minWidth: 60) }
+            else { (following ? Text("Following") : Text("Follow")).font(.subheadline.weight(.semibold)).frame(minWidth: 60) }
         }
         .glassButton()
         .disabled(following || busy)
-        .accessibilityLabel(following ? "Following \(title)" : "Follow \(title)")
+        .accessibilityIdentifier("follow-button")
+        .accessibilityLabel(following ? Text("Following \(title)") : Text("Follow \(title)"))
     }
 }
 
@@ -236,8 +237,9 @@ struct FeatureBadges: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        let items = [(chapters, "Chapters", "list.bullet.rectangle"), (transcript, "Transcript", "text.quote"),
-                     (value, "Value", "bolt.fill"), (live, "Live", "dot.radiowaves.left.and.right")].filter(\.0)
+        let items = [(chapters, String(localized: "Chapters"), "list.bullet.rectangle"), (transcript, String(localized: "Transcript"), "text.quote"),
+                     (value, String(localized: "Value", comment: "Badge: the show accepts Value 4 Value payments"), "bolt.fill"),
+                     (live, String(localized: "Live", comment: "Badge: the show has live episodes"), "dot.radiowaves.left.and.right")].filter(\.0)
         if !items.isEmpty {
             FlowLayout(spacing: 6) {
                 ForEach(items, id: \.1) { item in
@@ -251,7 +253,7 @@ struct FeatureBadges: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            .accessibilityLabel("Supports " + items.map(\.1).joined(separator: ", "))
+            .accessibilityLabel(Text("Supports \(items.map(\.1).formatted(.list(type: .and)))", comment: "VoiceOver: the podcast features a show supports, such as “Supports chapters and transcript”"))
         }
     }
 }
@@ -307,7 +309,7 @@ struct DirectoryPreviewView: View {
                 if let feed {
                     Text(TranscriptParser.stripTags(feed.summary)).font(.footnote).foregroundStyle(theme.secondaryText)
                         .lineLimit(6).padding(.vertical, 6)
-                    SectionHeader(title: "Latest episodes")
+                    SectionHeader("Latest episodes")
                     ForEach(feed.episodes.filter { $0.enclosure != nil }.prefix(20)) { ep in
                         RowContainer {
                             HStack(spacing: 12) {
@@ -347,7 +349,7 @@ struct DirectoryPreviewView: View {
     private func meta(_ ep: ParsedEpisode) -> String {
         var parts: [String] = []
         if let d = ep.publishedAt { parts.append(d.formatted(date: .abbreviated, time: .omitted)) }
-        if let d = ep.duration, d > 0 { parts.append("\(Int(d / 60)) min") }
+        if let d = ep.duration, d > 0 { parts.append(minutesText(d)) }
         return parts.joined(separator: " · ")
     }
 }

@@ -22,10 +22,10 @@ public final class PlaybackEngine {
 
         public var label: String {
             switch self {
-            case .off: "Off"
+            case .off: String(localized: "Off", bundle: .module, comment: "Sleep timer state")
             case let .minutes(_, endsAt): TimeParsing.format(max(0, endsAt.timeIntervalSinceNow))
-            case .endOfChapter: "End of chapter"
-            case .endOfEpisode: "End of episode"
+            case .endOfChapter: String(localized: "End of chapter", bundle: .module, comment: "Sleep timer: stop when the chapter ends")
+            case .endOfEpisode: String(localized: "End of episode", bundle: .module, comment: "Sleep timer: stop when the episode ends")
             }
         }
     }
@@ -107,7 +107,7 @@ public final class PlaybackEngine {
         duration = episode.duration
         position = episode.position
         let url = downloads.localURL(for: episode) ?? episode.enclosureURL
-        guard let url else { lastError = "This episode has no audio file."; return }
+        guard let url else { lastError = String(localized: "This episode has no audio file.", bundle: .module); return }
         let asset = AVURLAsset(url: url, options: [AVURLAssetHTTPUserAgentKey: PrivacyHTTPClient.genericAgent])
         let item = AVPlayerItem(asset: asset)
         item.audioTimePitchAlgorithm = .timeDomain // keeps voices natural at higher speeds

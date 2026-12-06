@@ -17,15 +17,15 @@ struct ListenNowView: View {
                 if model.store.allShows().isEmpty { SearchPrompt().padding(.top, 60) }
 
                 if !queue.isEmpty {
-                    SectionHeader(title: "Up Next", trailing: "\(queue.count)")
+                    SectionHeader("Up Next", trailing: queue.count.formatted())
                     ForEach(queue) { EpisodeRow(episode: $0) }
                 }
                 if !inProgress.isEmpty {
-                    SectionHeader(title: "Continue Listening")
+                    SectionHeader("Continue Listening")
                     ForEach(inProgress) { EpisodeRow(episode: $0) }
                 }
                 if !latest.isEmpty {
-                    SectionHeader(title: "New from your shows")
+                    SectionHeader("New from your shows")
                     ForEach(latest.prefix(8)) { EpisodeRow(episode: $0) }
                 }
             }
@@ -95,6 +95,7 @@ struct SettingsToolbar: ToolbarContent {
             if UIDevice.current.userInterfaceIdiom != .pad {
                 Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
                     .accessibilityLabel("Settings")
+                    .accessibilityIdentifier("settings-button")
             }
             Button { model.searchRequested = true } label: { Image(systemName: "plus") }
                 .accessibilityLabel("Add a podcast")

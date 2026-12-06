@@ -36,11 +36,11 @@ struct ShowDetailView: View {
                 if !show.funding.isEmpty {
                     HStack {
                         ForEach(show.funding, id: \.self) { f in
-                            Link(destination: f.url) { Label(f.title, systemImage: "heart") }.glassButton()
+                            Link(destination: f.url) { Label(f.displayTitle, systemImage: "heart") }.glassButton()
                         }
                     }
                 }
-                SectionHeader(title: "Episodes", trailing: "\(episodes.count)")
+                SectionHeader("Episodes", trailing: episodes.count.formatted())
                 ForEach(episodes) { ep in
                     // The row puts the link and the play button side by side, never the button inside the link.
                     EpisodeRow(episode: ep, showArtwork: false, link: .episode(ep.persistentModelID))
@@ -126,7 +126,8 @@ struct EpisodeDetailView: View {
                         if isCurrent { player.togglePlayPause() } else { model.play(episode) }
                     } label: {
                         if isCurrent && player.isPlaying { Label("Pause", systemImage: "pause.fill") }
-                        else { Label(episode.isInProgress ? "Resume" : "Play", systemImage: "play.fill") }
+                        else if episode.isInProgress { Label("Resume", systemImage: "play.fill") }
+                        else { Label("Play", systemImage: "play.fill") }
                     }
                     .prominentButton()
                     Menu { EpisodeActions(episode: episode) } label: { Label("More", systemImage: "ellipsis") }
@@ -136,7 +137,7 @@ struct EpisodeDetailView: View {
                     Text("Soundbites").font(.headline)
                     ForEach(episode.soundbites, id: \.self) { b in
                         Button { model.play(episode, from: b.start, until: b.start + b.duration) } label: {
-                            Label("\(b.title ?? "Soundbite") · \(TimeParsing.format(b.start))", systemImage: "waveform")
+                            Label { Text(verbatim: "\(b.title ?? String(localized: "Soundbite")) · \(TimeParsing.format(b.start))") } icon: { Image(systemName: "waveform") }
                         }
                     }
                 }

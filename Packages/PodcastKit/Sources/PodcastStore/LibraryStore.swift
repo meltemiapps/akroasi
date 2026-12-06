@@ -49,7 +49,7 @@ public final class LibraryStore {
 
     /// Updates show metadata and inserts or updates episodes by GUID. Listening state is never touched.
     public func apply(_ feed: ParsedFeed, to show: Show, validators: PrivacyHTTPClient.Validators? = nil) {
-        show.title = feed.title.isEmpty ? (show.feedURL?.host ?? "Untitled") : feed.title
+        show.title = feed.title.isEmpty ? (show.feedURL?.host ?? String(localized: "Untitled", bundle: .module, comment: "Title for a show whose feed has no title or address")) : feed.title
         show.author = feed.author
         show.summary = feed.summary
         show.imageURLString = feed.imageURL?.absoluteString

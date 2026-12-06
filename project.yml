@@ -6,6 +6,8 @@ options:
     iOS: "26.0"
     macOS: "26.0"
   createIntermediateGroups: true
+  # English (British spelling) is the base language. The other localisations are listed under CFBundleLocalizations.
+  developmentLanguage: en
 configFiles:
   Debug: Config/Debug.xcconfig
   Release: Config/Release.xcconfig
@@ -31,6 +33,10 @@ targets:
       path: App/Support/Info.plist
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleDevelopmentRegion: en
+        # es-MX holds the Mexican text; es-419 carries the same text so other Latin American Spanish
+        # (es-AR, es-CO, es-US…) resolves to it rather than to Spain's es. Anything else falls back to English.
+        CFBundleLocalizations: [en, el, es, es-MX, es-419, it, fr]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.entertainment

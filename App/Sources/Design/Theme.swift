@@ -9,7 +9,7 @@ import SwiftUI
 enum Skin: String, CaseIterable, Identifiable {
     case aegean, light
     var id: String { rawValue }
-    var label: String { self == .aegean ? "Aegean" : "Light" }
+    var label: String { self == .aegean ? String(localized: "Aegean", comment: "Look: the dark sea-blue design") : String(localized: "Light", comment: "Look: the pale design") }
 
     /// Unknown or retired values (the old "standard" and "simple") fall back to Aegean.
     init(stored: String) { self = Skin(rawValue: stored) ?? .aegean }
@@ -208,6 +208,7 @@ struct PillPicker<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityIdentifier("pill-\(String(describing: value))")
             }
         }
         .padding(4)

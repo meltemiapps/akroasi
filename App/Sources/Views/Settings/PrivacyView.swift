@@ -11,8 +11,8 @@ struct PrivacyView: View {
 
     private struct Request: Identifiable {
         let id = UUID()
-        let name: String
-        let detail: String
+        let name: LocalizedStringKey
+        let detail: LocalizedStringKey
         let on: Bool
     }
 
@@ -28,7 +28,7 @@ struct PrivacyView: View {
                         HStack {
                             Text(r.name).font(.body.weight(.semibold))
                             Spacer()
-                            Text(r.on ? "On" : "Off").font(.caption.weight(.semibold)).foregroundStyle(r.on ? .green : .secondary)
+                            (r.on ? Text("On") : Text("Off")).font(.caption.weight(.semibold)).foregroundStyle(r.on ? .green : .secondary)
                         }
                         Text(r.detail).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -37,7 +37,7 @@ struct PrivacyView: View {
             }
             Section {
                 Picker("User-Agent", selection: $uaMode) {
-                    ForEach(PrivacyHTTPClient.UserAgent.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
+                    ForEach(PrivacyHTTPClient.UserAgent.allCases, id: \.rawValue) { Text($0.localizedLabel).tag($0.rawValue) }
                 }
                 if uaMode == PrivacyHTTPClient.UserAgent.custom.rawValue {
                     TextField("Custom User-Agent", text: $customUA).autocorrectionDisabled()
@@ -76,7 +76,7 @@ struct PrivacyView: View {
 }
 
 struct LegalDocumentView: View {
-    let title: String
+    let title: LocalizedStringKey
     let resource: String
 
     var body: some View {
@@ -92,7 +92,18 @@ struct LegalDocumentView: View {
 
     private var content: AttributedString {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "md"),
-              let raw = try? String(contentsOf: url, encoding: .utf8) else { return AttributedString("Not available.") }
+              let raw = try? String(contentsOf: url, encoding: .utf8) else { return AttributedString(String(localized: "Not available.")) }
         return (try? AttributedString(markdown: raw, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(raw)
+    }
+}
+
+extension PrivacyHTTPClient.UserAgent {
+    /// The setting's name in the listener's language.
+    var localizedLabel: String {
+        switch self {
+        case .generic: String(localized: "Generic", comment: "User-Agent choice: a plain app name")
+        case .browser: String(localized: "Browser-like", comment: "User-Agent choice: looks like a web browser")
+        case .custom: String(localized: "Custom", comment: "User-Agent choice: typed by the listener")
+        }
     }
 }

@@ -19,13 +19,13 @@ struct SettingsView: View {
                 HStack(spacing: 14) {
                     Image(systemName: "person.crop.circle").font(.system(size: 44)).foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(syncOn ? "Sync is on" : "Not signed in").font(.headline)
-                        Text(syncOn ? (iCloud ? "Syncing through your iCloud account." : "Syncing with your own server.")
-                                    : "Everything stays on this device. Sign in only if you want sync.")
+                        (syncOn ? Text("Sync is on") : Text("Not signed in")).font(.headline)
+                        (syncOn ? (iCloud ? Text("Syncing through your iCloud account.") : Text("Syncing with your own server."))
+                                : Text("Everything stays on this device. Sign in only if you want sync."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                NavigationLink { SyncSettingsView() } label: { Text(syncOn ? "Manage sync" : "Turn on sync (optional)") }
+                NavigationLink { SyncSettingsView() } label: { syncOn ? Text("Manage sync") : Text("Turn on sync (optional)") }
             }
 
             Section {
@@ -44,15 +44,17 @@ struct SettingsView: View {
                 Picker(selection: $skinRaw) {
                     ForEach(Skin.allCases) { Text($0.label).tag($0.rawValue) }
                 } label: { SettingsLabel("Look", icon: "paintpalette", color: Color(hex: 0x7048E8)) }
+                LanguageRow()
             }
 
             Section("Listening") {
                 NavigationLink { PlaybackSettingsView() } label: { SettingsLabel("Playback", icon: "play.circle", color: Color(hex: 0x3B5BDB)) }
+                    .accessibilityIdentifier("settings-playback")
                 NavigationLink { StorageSettingsView() } label: {
                     LabeledContent { Text(ByteCountFormatter.string(fromByteCount: downloads.usedBytes(), countStyle: .file)) } label: { SettingsLabel("Downloads & storage", icon: "arrow.down.circle", color: Color(hex: 0x2B8A3E)) }
                 }
                 NavigationLink { SyncSettingsView() } label: {
-                    LabeledContent { Text(syncOn ? "On" : "Off") } label: { SettingsLabel("Cloud sync", icon: "icloud", color: Color(hex: 0x1C7ED6)) }
+                    LabeledContent { syncOn ? Text("On") : Text("Off") } label: { SettingsLabel("Cloud sync", icon: "icloud", color: Color(hex: 0x1C7ED6)) }
                 }
             }
 
@@ -64,8 +66,10 @@ struct SettingsView: View {
 
             Section("About") {
                 NavigationLink { PrivacyView() } label: { SettingsLabel("Open Source & Privacy", icon: "hand.raised", color: Color(hex: 0x0CA678)) }
+                    .accessibilityIdentifier("settings-privacy")
                 NavigationLink { LegalDocumentView(title: "Terms of Service", resource: "TERMS") } label: { SettingsLabel("Terms of Service", icon: "doc.text", color: Color(hex: 0x5C7CFA)) }
                 NavigationLink { LegalDocumentView(title: "Privacy Policy", resource: "PRIVACY") } label: { SettingsLabel("Privacy Policy", icon: "lock", color: Color(hex: 0x495057)) }
+                    .accessibilityIdentifier("settings-privacy-policy")
                 NavigationLink { LegalDocumentView(title: "Licence", resource: "LICENSE") } label: { SettingsLabel("Licence & credits", icon: "chevron.left.forwardslash.chevron.right", color: Color(hex: 0x862E9C)) }
                 Link(destination: URL(string: "mailto:\(AppInfo.supportEmail)?subject=Akroasi%20feedback")!) {
                     SettingsLabel("Send feedback", icon: "envelope", color: Color(hex: 0xE8590C))
@@ -80,7 +84,7 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Done")
+                Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel("Done").accessibilityIdentifier("settings-done")
             }
         }
         #endif
@@ -107,7 +111,7 @@ struct AdvancedSettingsView: View {
             }
             Section {
                 NavigationLink { DirectorySettingsView() } label: {
-                    LabeledContent { Text(!indexKey.isEmpty ? "Your key" : model.podcastIndexCredentials != nil ? "Built in" : "Not set") } label: { SettingsLabel("Podcast Index key", icon: "key", color: Color(hex: 0x868E96)) }
+                    LabeledContent { !indexKey.isEmpty ? Text("Your key") : model.podcastIndexCredentials != nil ? Text("Built in") : Text("Not set") } label: { SettingsLabel("Podcast Index key", icon: "key", color: Color(hex: 0x868E96)) }
                 }
             }
         }
@@ -115,7 +119,7 @@ struct AdvancedSettingsView: View {
         .skinBackdrop()
         .navigationTitle("Advanced")
         .fileExporter(isPresented: $exporting, document: OPMLDocument(data: model.store.exportOPML()),
-                      contentType: OPMLDocument.type, defaultFilename: "Akroasi Subscriptions.opml") { _ in }
+                      contentType: OPMLDocument.type, defaultFilename: String(localized: "Akroasi Subscriptions", comment: "File name for the exported subscription list; .opml is added") + ".opml") { _ in }
         .fileImporter(isPresented: $importing, allowedContentTypes: [OPMLDocument.type, .xml]) { result in
             guard case let .success(url) = result else { return }
             Task {
@@ -131,10 +135,10 @@ struct AdvancedSettingsView: View {
 
 /// A settings row label with a coloured rounded-square icon, as in the mock-up and iOS Settings.
 struct SettingsLabel: View {
-    let title: String
+    let title: LocalizedStringKey
     let icon: String
     let color: Color
-    init(_ title: String, icon: String, color: Color) { self.title = title; self.icon = icon; self.color = color }
+    init(_ title: LocalizedStringKey, icon: String, color: Color) { self.title = title; self.icon = icon; self.color = color }
 
     var body: some View {
         Label {
@@ -188,12 +192,12 @@ struct SyncSettingsView: View {
                 Toggle("iCloud", isOn: $iCloud)
                     .onChange(of: iCloud) { restartNeeded = true }
             } footer: {
-                Text(restartNeeded ? "Restart the app to switch storage." : "Uses the Apple Account already on this device, in your private iCloud database. No separate login.")
+                restartNeeded ? Text("Restart the app to switch storage.") : Text("Uses the Apple Account already on this device, in your private iCloud database. No separate login.")
             }
             Section {
                 Toggle("Self-hosted server", isOn: $gpodder)
                 if gpodder {
-                    TextField("Server address", text: $server, prompt: Text("https://cloud.example.org/index.php/apps/gpoddersync"))
+                    TextField("Server address", text: $server, prompt: Text(verbatim: "https://cloud.example.org/index.php/apps/gpoddersync"))
                         #if os(iOS)
                         .keyboardType(.URL).textInputAutocapitalization(.never)
                         #endif
@@ -219,16 +223,16 @@ struct SyncSettingsView: View {
     }
 
     private func signIn() async {
-        guard let url = URL(string: server), url.scheme == "https" else { status = "Use an https:// address."; return }
+        guard let url = URL(string: server), url.scheme == "https" else { status = String(localized: "Use an https:// address."); return }
         let client = GPodderSyncClient(account: .init(server: url, username: user), password: password)
         do {
             try await client.login()
             Keychain.save(password, for: "gpodder.\(user)")
             password = ""
-            status = "Signed in. Syncing now."
+            status = String(localized: "Signed in. Syncing now.")
             await model.syncWithGPodderIfEnabled()
         } catch {
-            status = "Couldn't sign in. Check the address, username and app password."
+            status = String(localized: "Couldn't sign in. Check the address, username and app password.")
         }
     }
 }
@@ -244,8 +248,8 @@ struct DirectorySettingsView: View {
         Form {
             Section {
                 TextField("API key", text: $key).autocorrectionDisabled()
-                SecureField(Keychain.read("podcastindex.secret") == nil ? "API secret" : "API secret (saved)", text: $secret)
-                TextField("Proxy URL (optional)", text: $base, prompt: Text("https://api.podcastindex.org/api/1.0")).autocorrectionDisabled()
+                SecureField(Keychain.read("podcastindex.secret") == nil ? String(localized: "API secret") : String(localized: "API secret (saved)"), text: $secret)
+                TextField("Proxy URL (optional)", text: $base, prompt: Text(verbatim: "https://api.podcastindex.org/api/1.0")).autocorrectionDisabled()
                 Button("Save") {
                     if !secret.isEmpty { Keychain.save(secret, for: "podcastindex.secret"); secret = "" }
                 }
@@ -279,7 +283,7 @@ struct ValueSettingsView: View {
                 Stepper("Default boost: \(boost) sats", value: $boost, in: 100...100_000, step: 100)
             } header: { Text("Amount") }
             Section {
-                TextField("Wallet link (optional)", text: $walletURI, prompt: Text("lightning:"))
+                TextField("Wallet link (optional)", text: $walletURI, prompt: Text(verbatim: "lightning:"))
                     .autocorrectionDisabled()
             } header: { Text("Wallet") } footer: {
                 Text("Boosts open in the wallet app that handles lightning: links on this device. Streaming sats per minute needs a direct wallet connection and isn't available yet.")
@@ -296,7 +300,7 @@ struct ValueSettingsView: View {
                             Spacer()
                             Text("\(b.sats) sats").font(.subheadline.monospacedDigit())
                         }
-                        Text([b.episodeTitle, b.message.isEmpty ? nil : "“\(b.message)”"].compactMap { $0 }.joined(separator: " · "))
+                        Text([b.episodeTitle, b.message.isEmpty ? nil : String(localized: "“\(b.message)”", comment: "A boost message in quotation marks; use your language's quotation marks")].compactMap { $0 }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         Text(b.date.formatted(date: .abbreviated, time: .shortened)).font(.caption2).foregroundStyle(.secondary)
                     }
@@ -363,5 +367,47 @@ struct StorageSettingsView: View {
                 model.libraryVersion += 1
             }
         }
+    }
+}
+
+// MARK: Language
+
+/// Settings › Language: the language the app is using, and a way to Apple's own per-app language setting
+/// (iOS: the app's page in Settings; macOS: System Settings › General › Language & Region › Applications).
+/// The app follows the device language by default; there is no switcher of its own.
+struct LanguageRow: View {
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        Button { openURL(Self.settingsURL) } label: {
+            LabeledContent {
+                HStack(spacing: 6) {
+                    Text(verbatim: Self.currentLanguage)
+                    Image(systemName: "arrow.up.forward.app").imageScale(.small).accessibilityHidden(true)
+                }
+                .foregroundStyle(.secondary)
+            } label: {
+                SettingsLabel("Language", icon: "globe", color: Color(hex: 0x1971C2)).foregroundStyle(.primary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Opens Settings, where you can choose this app's language"))
+        .accessibilityIdentifier("settings-language")
+    }
+
+    /// The localisation the system picked for this app, named in that language, such as “Ελληνικά”.
+    static var currentLanguage: String {
+        let id = Bundle.main.preferredLocalizations.first ?? "en"
+        let name = Locale(identifier: id).localizedString(forIdentifier: id) ?? id
+        return name.prefix(1).uppercased() + name.dropFirst()
+    }
+
+    static var settingsURL: URL {
+        #if os(iOS)
+        URL(string: UIApplication.openSettingsURLString)!
+        #else
+        URL(string: "x-apple.systempreferences:com.apple.Localization-Settings.extension")!
+        #endif
     }
 }

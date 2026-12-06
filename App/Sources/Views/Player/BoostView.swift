@@ -49,14 +49,14 @@ struct BoostSheet: View {
                     }
                     .prominentButton()
                     .accessibilityIdentifier("boost-with-wallet")
-                    Text(notice ?? "Opens your own wallet app. This app never holds money or sees payments.")
+                    Text(notice ?? String(localized: "Opens your own wallet app. This app never holds money or sees payments."))
                         .font(.caption).foregroundStyle(theme.secondaryText)
                 }
 
                 if !funding.isEmpty {
                     Section("Other ways to support") {
                         ForEach(funding, id: \.self) { f in
-                            Link(destination: f.url) { Label(f.title, systemImage: "heart") }
+                            Link(destination: f.url) { Label(f.displayTitle, systemImage: "heart") }
                         }
                     }
                 }
@@ -64,7 +64,7 @@ struct BoostSheet: View {
             .formStyle(.grouped)
             .skinBackdrop()
             .navigationTitle("Boost")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() }.accessibilityIdentifier("boost-close") } }
             .onAppear { if sats == 0 { sats = defaultSats } }
         }
     }
@@ -80,15 +80,17 @@ struct BoostSheet: View {
         if r.address.contains("@") {
             let scheme = walletURI.isEmpty ? "lightning:" : walletURI
             if let url = URL(string: scheme + r.address) { openURL(url) }
-            notice = "Opened your wallet for \(r.name). Enter \(amount) sats there\(message.isEmpty ? "" : " and paste your message") to send."
+            notice = message.isEmpty
+                ? String(localized: "Opened your wallet for \(r.displayName). Enter \(amount) sats there to send.")
+                : String(localized: "Opened your wallet for \(r.displayName). Enter \(amount) sats there and paste your message to send.")
             if !message.isEmpty { Clipboard.copy(message) }
         } else {
             Clipboard.copy(r.address)
-            notice = "Node key for \(r.name) copied. In your wallet, choose keysend and send \(amount) sats."
+            notice = String(localized: "Node key for \(r.displayName) copied. In your wallet, choose keysend and send \(amount) sats.")
         }
         var history = model.boostHistory
         history.insert(BoostRecord(date: Date(), showTitle: showTitle, episodeTitle: episodeTitle, sats: amount,
-                                   message: message, recipient: r.name), at: 0)
+                                   message: message, recipient: r.displayName), at: 0)
         model.boostHistory = history
     }
 }
@@ -102,7 +104,7 @@ private struct RecipientRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(recipient.name + (recipient.isFee ? " (fee)" : "")).font(.body.weight(.semibold)).lineLimit(1)
+                Text(recipient.displayName).font(.body.weight(.semibold)).lineLimit(1)
                 Spacer()
                 Text("\(sats) sats").font(.subheadline.monospacedDigit())
             }
@@ -114,7 +116,7 @@ private struct RecipientRow: View {
                 }
             } else {
                 // Keysend: show node details to copy into a wallet that supports it.
-                Text("Node " + recipient.address).font(.caption.monospaced()).foregroundStyle(theme.secondaryText)
+                Text("Node \(recipient.address)", comment: "A Lightning node public key").font(.caption.monospaced()).foregroundStyle(theme.secondaryText)
                     .lineLimit(2).textSelection(.enabled)
                 if let k = recipient.customKey, let v = recipient.customValue {
                     Text("Custom record \(k) = \(v)").font(.caption2.monospaced()).foregroundStyle(theme.secondaryText).textSelection(.enabled)
@@ -140,10 +142,12 @@ struct BoostButton: View {
         if let value {
             Button { open = true } label: {
                 if compact { Image(systemName: "bolt.fill").frame(width: 44, height: 44) }
-                else { Label(prominent ? "Boost via your wallet" : "Boost", systemImage: "bolt.fill").font(.subheadline.weight(.semibold)) }
+                else if prominent { Label("Boost via your wallet", systemImage: "bolt.fill").font(.subheadline.weight(.semibold)) }
+                else { Label("Boost", systemImage: "bolt.fill").font(.subheadline.weight(.semibold)) }
             }
             .modifier(BoostStyle(prominent: prominent))
             .accessibilityLabel("Boost")
+            .accessibilityIdentifier("boost-button")
             .sheet(isPresented: $open) {
                 BoostSheet(value: value, funding: funding, showTitle: showTitle, episodeTitle: episodeTitle)
                     .presentationDetents([.medium, .large])
@@ -156,5 +160,34 @@ private struct BoostStyle: ViewModifier {
     let prominent: Bool
     func body(content: Content) -> some View {
         if prominent { content.prominentButton() } else { content.glassButton() }
+    }
+}
+
+extension ValueRecipient {
+    /// The recipient's name from the feed (or a fallback when the feed gives none), marked when it is a fee.
+    var displayName: String {
+        let shown = name.isEmpty || name == "Recipient" ? String(localized: "Recipient", comment: "A Value 4 Value recipient with no name in the feed") : name
+        return isFee ? String(localized: "\(shown) (fee)", comment: "A Value 4 Value recipient that takes a fee") : shown
+    }
+}
+
+extension FundingLink {
+    /// The publisher's link text, or a plain “Support” when the feed gives none.
+    var displayTitle: String {
+        title.isEmpty || title == "Support" ? String(localized: "Support", comment: "A funding link with no text in the feed") : title
+    }
+}
+
+extension PodcastPerson {
+    /// The Podcasting 2.0 role in the listener's language; a role outside the common ones stays as the publisher wrote it.
+    var localizedRole: String {
+        switch role.lowercased() {
+        case "host": String(localized: "Host", comment: "Podcast credit role")
+        case "co-host", "cohost": String(localized: "Co-host", comment: "Podcast credit role")
+        case "guest": String(localized: "Guest", comment: "Podcast credit role")
+        case "producer": String(localized: "Producer", comment: "Podcast credit role")
+        case "editor": String(localized: "Editor", comment: "Podcast credit role")
+        default: role.capitalized
+        }
     }
 }

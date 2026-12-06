@@ -111,7 +111,7 @@ public final class FeedParser: NSObject, XMLParserDelegate {
             value = ValueBlock(type: a["type"] ?? "lightning", method: a["method"] ?? "keysend", suggested: a["suggested"])
         case (.podcast, "valueRecipient"):
             let r = ValueRecipient(
-                name: a["name"] ?? "Recipient",
+                name: a["name"] ?? "", // the app shows a localised fallback for an empty name
                 type: a["type"] ?? "node",
                 address: a["address"] ?? "",
                 split: a["split"].flatMap(Double.init) ?? 0,
@@ -203,7 +203,7 @@ public final class FeedParser: NSObject, XMLParserDelegate {
         case (.podcast, "location"):
             if !v.isEmpty { episode?.location = PodcastLocation(name: v, geo: a["geo"], osm: a["osm"]) }
         case (.podcast, "funding"):
-            if let u = url(a["url"]) { episode?.funding.append(FundingLink(url: u, title: v.isEmpty ? "Support" : v)) }
+            if let u = url(a["url"]) { episode?.funding.append(FundingLink(url: u, title: v)) }
         case (.podcast, "value"):
             episode?.value = self.value
             self.value = nil
@@ -246,7 +246,7 @@ public final class FeedParser: NSObject, XMLParserDelegate {
         case (.podcast, "locked"):
             feed.locked = LockedInfo(isLocked: bool(v), owner: a["owner"])
         case (.podcast, "funding"):
-            if let u = url(a["url"]) { feed.funding.append(FundingLink(url: u, title: v.isEmpty ? "Support" : v)) }
+            if let u = url(a["url"]) { feed.funding.append(FundingLink(url: u, title: v)) }
         case (.podcast, "person"):
             if let p = person(v, a) { feed.persons.append(p) }
         case (.podcast, "location"):

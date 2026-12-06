@@ -189,8 +189,17 @@ final class AppModel {
     }
 
     /// The App Store region of this device, then Greece and the US, so Greek and mainstream shows always appear.
+    /// A Spanish, Italian or French device also searches that language's storefronts (Spanish: Spain and Mexico).
+    /// Duplicates are dropped by `DirectoryService`.
     static var searchCountries: [String] {
-        [Locale.current.region?.identifier ?? "us", "gr", "us"]
+        var countries = [Locale.current.region?.identifier ?? "us", "gr", "us"]
+        switch Locale.current.language.languageCode?.identifier {
+        case "es": countries += ["es", "mx"]
+        case "it": countries += ["it"]
+        case "fr": countries += ["fr"]
+        default: break
+        }
+        return countries
     }
 
     var directory: DirectoryService {
@@ -213,7 +222,7 @@ final class AppModel {
         Task {
             defer { followInFlight.remove(key) }
             if (try? await subscribe(to: feedURL.absoluteString)) == nil {
-                lastMessage = "Couldn't reach this podcast right now. Try again in a moment."
+                lastMessage = String(localized: "Couldn't reach this podcast right now. Try again in a moment.")
             }
         }
     }
@@ -236,7 +245,7 @@ final class AppModel {
     /// Plays an episode found by a person search: fetches its show's feed first.
     func playPersonEpisode(_ e: PersonEpisode) async {
         guard let feed = try? await preview(e.feedURL.absoluteString) else {
-            lastMessage = "Couldn't reach this podcast right now."; return
+            lastMessage = String(localized: "Couldn't reach this podcast right now."); return
         }
         let guid = feed.episodes.first { $0.guid == e.guid || $0.enclosure?.url == e.enclosureURL }?.guid ?? e.guid
         playPreview(feed: feed, feedURL: e.feedURL, guid: guid)
@@ -273,11 +282,11 @@ final class AppModel {
         var added = 0, failed = 0, alreadyFollowed = 0, unreadable = false
 
         var message: String {
-            if unreadable { return "That file isn't a subscription list. Export it again from your other app and choose the new file." }
-            var parts = ["Imported \(added) \(added == 1 ? "show" : "shows")"]
-            if alreadyFollowed > 0 { parts.append("\(alreadyFollowed) already in your library") }
-            if failed > 0 { parts.append("\(failed) couldn't be reached") }
-            return parts.joined(separator: ", ") + "."
+            if unreadable { return String(localized: "That file isn't a subscription list. Export it again from your other app and choose the new file.") }
+            var parts = [String(localized: "Imported \(added) shows", comment: "OPML import result; plural by count")]
+            if alreadyFollowed > 0 { parts.append(String(localized: "\(alreadyFollowed) already in your library", comment: "OPML import result: shows already followed; plural by count")) }
+            if failed > 0 { parts.append(String(localized: "\(failed) couldn't be reached", comment: "OPML import result: shows that failed; plural by count")) }
+            return parts.formatted(.list(type: .and))
         }
     }
 
@@ -323,7 +332,7 @@ final class AppModel {
             try await client.uploadEpisodeActions(mine)
             d.set(max(ts, changes.timestamp), forKey: SettingsKey.gpodderSince)
         } catch {
-            lastMessage = "Sync with your server failed. Check the address and password in Settings."
+            lastMessage = String(localized: "Sync with your server failed. Check the address and password in Settings.")
         }
     }
 }

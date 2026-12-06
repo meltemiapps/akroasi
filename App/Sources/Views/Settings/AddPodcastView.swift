@@ -45,7 +45,7 @@ struct AddPodcastView: View {
                         ArtworkView(url: preview.imageURL, title: preview.title, size: 56)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(preview.title).font(.headline)
-                            Text(([preview.categories.first].compactMap { $0 } + ["\(preview.episodes.count) episodes"]).joined(separator: " · "))
+                            Text(([preview.categories.first].compactMap { $0 } + [String(localized: "\(preview.episodes.count) episodes", comment: "Episode count of a show; plural by count")]).joined(separator: " · "))
                                 .font(.caption).foregroundStyle(theme.secondaryText)
                             FeatureBadges(feed: preview)
                         }
@@ -53,8 +53,8 @@ struct AddPodcastView: View {
                     Button("Follow") {
                         Task {
                             busy = true; defer { busy = false }
-                            do { try await model.subscribe(to: feedText); self.preview = nil; feedText = ""; model.lastMessage = "Added to your library." }
-                            catch { self.error = "Couldn't follow this podcast." }
+                            do { try await model.subscribe(to: feedText); self.preview = nil; feedText = ""; model.lastMessage = String(localized: "Added to your library.") }
+                            catch { self.error = String(localized: "Couldn't follow this podcast.") }
                         }
                     }
                     .prominentButton()
@@ -70,7 +70,7 @@ struct AddPodcastView: View {
         error = nil; preview = nil; busy = true
         defer { busy = false }
         do { preview = try await model.preview(feedText) }
-        catch { self.error = "That link doesn't lead to a podcast. Check it and try again." }
+        catch { self.error = String(localized: "That link doesn't lead to a podcast. Check it and try again.") }
     }
 }
 
@@ -100,7 +100,7 @@ struct ImportListView: View {
             Task {
                 let access = url.startAccessingSecurityScopedResource()
                 defer { if access { url.stopAccessingSecurityScopedResource() } }
-                guard let data = try? Data(contentsOf: url) else { model.lastMessage = "Couldn't read that file."; return }
+                guard let data = try? Data(contentsOf: url) else { model.lastMessage = String(localized: "Couldn't read that file."); return }
                 busy = true; defer { busy = false }
                 model.lastMessage = await model.importOPML(data).message
             }

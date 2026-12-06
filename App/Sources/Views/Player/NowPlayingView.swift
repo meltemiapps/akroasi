@@ -10,8 +10,16 @@ import PodcastPlayback
 
 struct NowPlayingView: View {
     enum Panel: String, CaseIterable, Identifiable {
-        case chapters = "Chapters", transcript = "Transcript", people = "People", value = "Value"
-        var id: String { rawValue }
+        case chapters, transcript, people, value
+        var id: Self { self }
+        var title: String {
+            switch self {
+            case .chapters: String(localized: "Chapters")
+            case .transcript: String(localized: "Transcript")
+            case .people: String(localized: "People", comment: "Now Playing panel: hosts and guests")
+            case .value: String(localized: "Value", comment: "Now Playing panel: Value 4 Value splits and support links")
+            }
+        }
     }
 
     @Environment(AppModel.self) private var model
@@ -39,7 +47,7 @@ struct NowPlayingView: View {
                     transport
                 }
                 VStack(spacing: 16) {
-                    PillPicker(selection: $panel, options: Panel.allCases.map { ($0, $0.rawValue) })
+                    PillPicker(selection: $panel, options: Panel.allCases.map { ($0, $0.title) })
                         // Four segments share one row; past this size the names no longer fit.
                         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     Group {
@@ -73,9 +81,10 @@ struct NowPlayingView: View {
                 Button { dismiss() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 44, height: 44) }
                     .glassButton()
                     .accessibilityLabel("Close")
+                    .accessibilityIdentifier("close-player")
                 Spacer()
                 if !typeSize.isAccessibilitySize { // the episode title below already says it at large sizes
-                    Text([ep.show?.title, ep.number.map { "Ep. \($0)" }].compactMap { $0 }.joined(separator: " · "))
+                    Text([ep.show?.title, ep.number.map { String(localized: "Ep. \($0)", comment: "Episode number, abbreviated") }].compactMap { $0 }.joined(separator: " · "))
                         .font(.footnote.weight(.medium)).foregroundStyle(theme.secondaryText).lineLimit(1)
                     Spacer()
                 }
@@ -172,7 +181,7 @@ struct NowPlayingView: View {
                     .background(theme.skin == .aegean ? Color.white : theme.accent, in: Circle())
                     .contentShape(Circle())
             }
-            .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+            .accessibilityLabel(player.isPlaying ? Text("Pause") : Text("Play"))
             Button { player.skipForward() } label: { Image(systemName: "goforward.30").font(.title2).frame(width: 48, height: 48) }
                 .accessibilityLabel("Skip forward \(Int(player.skipForwardSeconds)) seconds")
             Spacer(minLength: 0)
@@ -183,7 +192,7 @@ struct NowPlayingView: View {
                 Button("End of chapter") { player.setSleepTimer(.endOfChapter) }
                 Button("End of episode") { player.setSleepTimer(.endOfEpisode) }
             } label: {
-                Label(player.sleepTimer == .off ? "Off" : player.sleepTimer.label, systemImage: "moon")
+                Label(player.sleepTimer.label, systemImage: "moon")
                     .labelStyle(SleepLabelStyle(iconOnly: typeSize >= .xxLarge && player.sleepTimer == .off))
                     .font(.footnote.weight(.semibold)).lineLimit(1)
                     .padding(.horizontal, 10).frame(minHeight: 44)
@@ -325,7 +334,7 @@ struct PeoplePanel: View {
                             ArtworkView(url: p.imageURL, title: p.name, size: 40, cornerRadius: 20)
                             VStack(alignment: .leading) {
                                 Text(p.name).font(.body.weight(.semibold))
-                                Text(p.role.capitalized).font(.caption).foregroundStyle(.secondary)
+                                Text(p.localizedRole).font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if let href = p.href { Link(destination: href) { Image(systemName: "arrow.up.right.square") }.accessibilityLabel("Open profile") }
@@ -357,9 +366,9 @@ struct ValuePanel: View {
                         .font(.caption).foregroundStyle(theme.secondaryText)
                     ForEach(Array(value.shares().enumerated()), id: \.offset) { _, share in
                         HStack(spacing: 10) {
-                            Text(share.recipient.name + (share.recipient.isFee ? " (fee)" : "")).frame(width: 140, alignment: .leading).lineLimit(1)
+                            Text(share.recipient.displayName).frame(width: 140, alignment: .leading).lineLimit(1)
                             ProgressView(value: share.fraction).tint(theme.accent)
-                            Text("\(Int((share.fraction * 100).rounded()))%").font(.footnote.monospacedDigit()).frame(width: 40, alignment: .trailing)
+                            Text(share.fraction.formatted(.percent.precision(.fractionLength(0)))).font(.footnote.monospacedDigit()).frame(minWidth: 40, alignment: .trailing)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -376,7 +385,7 @@ struct ValuePanel: View {
                 if !funding.isEmpty {
                     Text("Support the show").font(.headline).padding(.top, 8)
                     ForEach(funding, id: \.self) { f in
-                        Link(destination: f.url) { Label(f.title, systemImage: "heart") }
+                        Link(destination: f.url) { Label(f.displayTitle, systemImage: "heart") }
                     }
                 }
                 if episode.value == nil && funding.isEmpty {

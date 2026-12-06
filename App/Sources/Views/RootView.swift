@@ -21,10 +21,10 @@ enum LibrarySection: String, CaseIterable, Identifiable, Hashable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .podcasts: "Podcasts"
-        case .episodes: "Episodes"
-        case .clips: "Clips"
-        case .downloads: "Downloads"
+        case .podcasts: String(localized: "Podcasts", comment: "Library section")
+        case .episodes: String(localized: "Episodes", comment: "Library section")
+        case .clips: String(localized: "Clips", comment: "Library section")
+        case .downloads: String(localized: "Downloads", comment: "Library section")
         }
     }
     var icon: String {
@@ -67,9 +67,9 @@ struct RootView: View {
                         model.lastMessage = r.message
                     }
                 } else if (try? await model.subscribe(to: url.absoluteString)) != nil {
-                    model.lastMessage = "Podcast added."
+                    model.lastMessage = String(localized: "Podcast added.")
                 } else {
-                    model.lastMessage = "Couldn't add that podcast link."
+                    model.lastMessage = String(localized: "Couldn't add that podcast link.")
                 }
             }
         }
@@ -148,13 +148,13 @@ struct SplitRootView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Label("Listen Now", systemImage: "headphones").tag(SidebarItem.listenNow)
-                Label("Search", systemImage: "magnifyingglass").tag(SidebarItem.add)
+                Label("Listen Now", systemImage: "headphones").tag(SidebarItem.listenNow).accessibilityIdentifier("sidebar-listen-now")
+                Label("Search", systemImage: "magnifyingglass").tag(SidebarItem.add).accessibilityIdentifier("sidebar-search")
                 Section("Library") {
                     ForEach(LibrarySection.allCases) { s in
-                        Label(s.title, systemImage: s.icon).tag(SidebarItem.library(s))
+                        Label(s.title, systemImage: s.icon).tag(SidebarItem.library(s)).accessibilityIdentifier("sidebar-\(s.rawValue)")
                     }
-                    Label("Stations", systemImage: "dot.radiowaves.left.and.right").tag(SidebarItem.stations)
+                    Label("Stations", systemImage: "dot.radiowaves.left.and.right").tag(SidebarItem.stations).accessibilityIdentifier("sidebar-stations")
                 }
                 let _ = model.libraryVersion
                 ForEach(model.store.showsByCategory()) { group in
@@ -176,6 +176,7 @@ struct SplitRootView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
                         .accessibilityLabel("Settings")
+                        .accessibilityIdentifier("settings-button")
                 }
                 #else
                 ToolbarItem {

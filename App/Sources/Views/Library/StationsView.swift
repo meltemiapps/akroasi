@@ -27,7 +27,7 @@ struct StationsView: View {
                         RowContainer {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(station.name).font(.headline)
-                                Text("^[\(station.showFeedURLs.count) show](inflect: true)").font(.caption).foregroundStyle(.secondary)
+                                Text("\(station.showFeedURLs.count) shows", comment: "Number of shows in a station; plural by count").font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -110,7 +110,7 @@ struct StationEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        let s = Station(name: name.isEmpty ? "Station" : name, showFeedURLs: Array(picked))
+                        let s = Station(name: name.isEmpty ? String(localized: "Station", comment: "Default name for a new station") : name, showFeedURLs: Array(picked))
                         s.includePlayed = includePlayed
                         context.insert(s)
                         try? context.save()

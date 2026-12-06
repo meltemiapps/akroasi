@@ -4,7 +4,7 @@ PRODUCT_BUNDLE_IDENTIFIER = com.meltemiapps.akroasi
 // Signing team: set DEVELOPMENT_TEAM in Config/Local.xcconfig (git-ignored, included at the end).
 DEVELOPMENT_TEAM =
 
-MARKETING_VERSION = 0.2.0
+MARKETING_VERSION = 0.3.0
 CURRENT_PROJECT_VERSION = 1
 SWIFT_VERSION = 5.0
 IPHONEOS_DEPLOYMENT_TARGET = 26.0

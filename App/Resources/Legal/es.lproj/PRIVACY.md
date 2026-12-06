@@ -45,4 +45,6 @@ Los cambios en esta política se publican en el repositorio del código fuente d
 
 ## Contacto
 
-support@example.org
+Akroasi lo publica Meltemi Apps Ltd, sociedad registrada en Inglaterra y Gales (número de sociedad 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, Reino Unido.
+
+support@meltemiapps.co.uk

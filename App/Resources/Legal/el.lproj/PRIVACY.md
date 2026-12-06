@@ -45,4 +45,6 @@
 
 ## Επικοινωνία
 
-support@example.org
+Το Akroasi δημοσιεύεται από τη Meltemi Apps Ltd, εταιρεία εγγεγραμμένη στην Αγγλία και την Ουαλία (αριθμός εταιρείας 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, Ηνωμένο Βασίλειο.
+
+support@meltemiapps.co.uk

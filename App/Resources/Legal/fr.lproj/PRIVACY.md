@@ -45,4 +45,6 @@ Les modifications de cette politique sont publiées dans le dépôt du code sour
 
 ## Contact
 
-support@example.org
+Akroasi est publiée par Meltemi Apps Ltd, société immatriculée en Angleterre et au pays de Galles (numéro 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, Royaume-Uni.
+
+support@meltemiapps.co.uk

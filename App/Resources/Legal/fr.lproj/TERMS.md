@@ -13,4 +13,6 @@ Dernière mise à jour : 3 décembre 2026
 7. **Modifications.** Nous pouvons mettre à jour les présentes conditions. La version en vigueur figure toujours dans l’app et dans le dépôt du code source.
 8. **Droit applicable.** Les présentes conditions sont régies par le droit de l’Angleterre et du pays de Galles, sans préjudice des protections impératives accordées aux consommateurs là où vous résidez.
 
-Contact : support@example.org
+Contact : support@meltemiapps.co.uk
+
+Akroasi est publiée par Meltemi Apps Ltd, société immatriculée en Angleterre et au pays de Galles (numéro 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, Royaume-Uni.

@@ -11,4 +11,6 @@ Last updated: 3 December 2026
 7. **Changes.** We may update these terms. The current version is always in the app and in the source repository.
 8. **Law.** These terms are governed by the laws of England and Wales, without affecting any mandatory consumer protections where you live.
 
-Contact: support@example.org
+Contact: support@meltemiapps.co.uk
+
+Akroasi is published by Meltemi Apps Ltd, registered in England and Wales (company number 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, United Kingdom.

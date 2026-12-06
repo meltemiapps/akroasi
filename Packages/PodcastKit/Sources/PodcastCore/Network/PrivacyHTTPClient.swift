@@ -48,8 +48,13 @@ public final class PrivacyHTTPClient: @unchecked Sendable {
     /// Plain-HTTP feeds still exist. They are allowed, but upgraded to HTTPS first when the host supports it.
     public var allowInsecureHTTP: Bool = true
 
+    /// Extra URL protocol handlers for every client made after they are set. Used only by debug builds
+    /// (the sample library for screenshots); release builds never set it.
+    nonisolated(unsafe) public static var extraProtocolClasses: [AnyClass] = []
+
     public init(userAgent: UserAgent = .generic, customUserAgent: String = "") {
         let config = URLSessionConfiguration.ephemeral
+        if !Self.extraProtocolClasses.isEmpty { config.protocolClasses = Self.extraProtocolClasses + (config.protocolClasses ?? []) }
         config.httpCookieAcceptPolicy = .never
         config.httpShouldSetCookies = false
         config.httpCookieStorage = nil

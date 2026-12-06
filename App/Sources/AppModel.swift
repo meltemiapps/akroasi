@@ -74,7 +74,15 @@ final class AppModel {
             SettingsKey.v4vBoostSats: 1000, SettingsKey.v4vStreamSatsPerMinute: 10,
             SettingsKey.skin: Skin.aegean.rawValue, SettingsKey.appleDirectory: true
         ])
+        #if DEBUG
+        // Screenshot mode: fictional shows in a library that lives only in memory (see SampleLibrary.swift).
+        if SampleLibrary.isActive { SampleLibrary.install() }
+        container = SampleLibrary.isActive
+            ? PodcastSchema.makeContainer(iCloud: false, inMemory: true)
+            : PodcastSchema.makeContainer(iCloud: defaults.bool(forKey: SettingsKey.iCloudSync))
+        #else
         container = PodcastSchema.makeContainer(iCloud: defaults.bool(forKey: SettingsKey.iCloudSync))
+        #endif
         store = LibraryStore(context: container.mainContext)
         let mode = PrivacyHTTPClient.UserAgent(rawValue: defaults.string(forKey: SettingsKey.userAgentMode) ?? "") ?? .generic
         http = PrivacyHTTPClient(userAgent: mode, customUserAgent: defaults.string(forKey: SettingsKey.customUserAgent) ?? "")
@@ -89,6 +97,10 @@ final class AppModel {
         if let last = store.episodes(.inProgress, limit: 50).max(by: { ($0.lastPlayedAt ?? .distantPast) < ($1.lastPlayedAt ?? .distantPast) }) {
             player.restore(last)
         }
+
+        #if DEBUG
+        if SampleLibrary.isActive { Task { await SampleLibrary.seed(self) } }
+        #endif
 
         downloads.onFinished = { [weak self] key, fileName in
             guard let self, let ep = self.store.episode(key: key) else { return }

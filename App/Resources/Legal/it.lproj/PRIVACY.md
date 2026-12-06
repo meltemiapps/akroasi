@@ -45,4 +45,6 @@ Le modifiche a questa informativa vengono pubblicate nel repository del codice s
 
 ## Contatti
 
-support@example.org
+Akroasi è pubblicata da Meltemi Apps Ltd, società registrata in Inghilterra e Galles (numero di società 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, Regno Unito.
+
+support@meltemiapps.co.uk

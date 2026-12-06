@@ -173,7 +173,7 @@ enum AppInfo {
         let b = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "\(v) (\(b))"
     }
-    static let supportEmail = "support@example.org"
+    static let supportEmail = "support@meltemiapps.co.uk"
     static let repositoryURL = URL(string: "https://github.com/meltemiapps/akroasi")!
 }
 

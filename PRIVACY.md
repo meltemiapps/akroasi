@@ -43,4 +43,6 @@ Changes to this policy are published in the app's source repository and in the a
 
 ## Contact
 
-support@example.org
+Akroasi is published by Meltemi Apps Ltd, registered in England and Wales (company number 17618449), 5th Floor, 167-169 Great Portland Street, London W1W 5PF, United Kingdom.
+
+support@meltemiapps.co.uk

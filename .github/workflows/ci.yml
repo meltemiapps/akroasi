@@ -58,4 +58,4 @@ jobs:
           xcodebuild build -project Akroasi.xcodeproj -scheme Akroasi \
             -destination 'generic/platform=macOS' \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
-            CODE_SIGN_ENTITLEMENTS=App/Support/App-LocalOnly.entitlements
+            CODE_SIGN_ENTITLEMENTS="$GITHUB_WORKSPACE/App/Support/App-LocalOnly.entitlements"

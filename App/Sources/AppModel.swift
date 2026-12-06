@@ -82,6 +82,8 @@ final class AppModel {
         downloads = DownloadManager()
         player = PlaybackEngine(store: store, feeds: feeds, downloads: downloads)
         applyPlaybackSettings()
+        // UI test runs pass `-AkroasiMuted YES` so playback is silent.
+        player.isMuted = defaults.bool(forKey: "AkroasiMuted")
 
         // Bring back the last episode in progress, paused, so the player bar is there after a relaunch.
         if let last = store.episodes(.inProgress, limit: 50).max(by: { ($0.lastPlayedAt ?? .distantPast) < ($1.lastPlayedAt ?? .distantPast) }) {

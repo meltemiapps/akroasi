@@ -123,8 +123,11 @@ struct DirectoryResultRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        // At accessibility text sizes Follow goes under the text, so neither the title nor the button
+        // (long in Greek and French) is squeezed into a narrow column.
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         RowContainer {
-            HStack(spacing: 12) {
+            row {
                 NavigationLink(value: Route.preview(result)) {
                     HStack(spacing: 12) {
                         if !typeSize.isAccessibilitySize {
@@ -135,7 +138,7 @@ struct DirectoryResultRow: View {
                             if !result.author.isEmpty {
                                 Text(result.author).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                             }
-                            Text(meta).font(.caption2).foregroundStyle(theme.secondaryText).lineLimit(1)
+                            Text(meta).font(.caption2).foregroundStyle(theme.secondaryText).lineLimit(2)
                         }
                         Spacer(minLength: 0)
                     }
@@ -168,7 +171,7 @@ struct FollowButton: View {
             model.follow(feedURL)
         } label: {
             if busy { ProgressView().controlSize(.small).frame(minWidth: 60) }
-            else { (following ? Text("Following") : Text("Follow")).font(.subheadline.weight(.semibold)).frame(minWidth: 60) }
+            else { (following ? Text("Following") : Text("Follow")).font(.subheadline.weight(.semibold)).lineLimit(1).frame(minWidth: 60) }
         }
         .glassButton()
         .disabled(following || busy)
@@ -315,7 +318,7 @@ struct DirectoryPreviewView: View {
                             HStack(spacing: 12) {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(ep.title).font(.subheadline.weight(.semibold)).lineLimit(typeSize.isAccessibilitySize ? 6 : 2)
-                                    Text(meta(ep)).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(1)
+                                    Text(meta(ep)).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(2)
                                 }
                                 Spacer(minLength: 0)
                                 Button { model.playPreview(feed: feed, feedURL: result.feedURL, guid: ep.guid) } label: {

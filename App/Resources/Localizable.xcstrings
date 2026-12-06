@@ -11222,37 +11222,37 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podcast, παρουσιαστές ή καλεσμένοι"
+            "value": "Podcast ή ονόματα"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programas, presentadores o invitados"
+            "value": "Programas o personas"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programas, presentadores o invitados"
+            "value": "Programas o personas"
           }
         },
         "es-MX": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programas, presentadores o invitados"
+            "value": "Programas o personas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Émissions, animateurs ou invités"
+            "value": "Émissions ou personnes"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmi, conduttori o ospiti"
+            "value": "Programmi o persone"
           }
         }
       }

@@ -171,6 +171,8 @@ struct SplitRootView: View {
                 }
             }
             .navigationSplitViewColumnWidth(min: 220, ideal: 250)
+            // The sidebar column is narrow; past this size its labels broke mid-word. The detail column still grows.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .toolbar {
                 #if os(iOS)
                 ToolbarItem(placement: .topBarTrailing) {

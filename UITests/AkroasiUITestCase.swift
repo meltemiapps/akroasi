@@ -17,7 +17,7 @@ class AkroasiUITestCase: XCTestCase {
 
     func launch(skin: String = "aegean", arguments: [String] = []) {
         app = XCUIApplication()
-        app.launchArguments = ["-skin", skin] + arguments
+        app.launchArguments = ["-skin", skin, "-AkroasiMuted", "YES"] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15))
     }

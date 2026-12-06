@@ -44,7 +44,7 @@ struct EpisodeRow: View {
                     Text(show).font(.caption.weight(.medium)).foregroundStyle(theme.secondaryText).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                 }
                 Text(episode.title).font(.subheadline.weight(.semibold)).lineLimit(typeSize.isAccessibilitySize ? 6 : 2)
-                Text(meta).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(typeSize.isAccessibilitySize ? 4 : 1)
+                Text(meta).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
                 if episode.isInProgress {
                     ProgressView(value: episode.progress).tint(theme.accent)
                         .accessibilityLabel(Text("\(episode.progress.formatted(.percent.precision(.fractionLength(0)))) played", comment: "VoiceOver: share of an episode already heard, such as “40% played”"))
@@ -108,12 +108,16 @@ struct SectionHeader: View {
     init(_ title: LocalizedStringKey, trailing: String? = nil) { self.title = Text(title); self.trailing = trailing }
     /// For text that is not the app's own, such as a category name from a feed.
     init(verbatim title: String, trailing: String? = nil) { self.title = Text(verbatim: title); self.trailing = trailing }
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // At accessibility sizes the count goes under the title so neither is broken mid-word.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             title.font(.title3.weight(.bold))
-            Spacer()
+            if !typeSize.isAccessibilitySize { Spacer() }
             if let trailing { Text(trailing).font(.caption).foregroundStyle(.secondary) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 20)
         .padding(.bottom, 6)
         .accessibilityAddTraits(.isHeader)

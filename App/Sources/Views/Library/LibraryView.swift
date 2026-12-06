@@ -27,7 +27,7 @@ struct LibraryView: View {
             .padding(.bottom, 24)
         }
         .skinBackdrop()
-        .navigationTitle(fixedSection?.title ?? "Library")
+        .navigationTitle(fixedSection?.title ?? String(localized: "Library"))
         #if os(iOS)
         .toolbarTitleDisplayMode(.inlineLarge) // large title beside the toolbar pill, as in the mock-up
         #endif
@@ -38,6 +38,7 @@ struct LibraryView: View {
 private struct PodcastsByCategory: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let _ = model.libraryVersion
@@ -45,7 +46,8 @@ private struct PodcastsByCategory: View {
         if groups.isEmpty { SearchPrompt().padding(.top, 40) }
         ForEach(groups) { group in
             SectionHeader(verbatim: group.category, trailing: String(localized: "\(group.shows.count) shows", comment: "Number of shows in a library category; plural by count"))
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12)], spacing: 14) {
+            // Wider tiles at accessibility text sizes, so show titles have room to wrap whole words.
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 220 : 100), spacing: 12)], spacing: 14) {
                 ForEach(group.shows) { show in
                     NavigationLink(value: Route.show(show.persistentModelID)) {
                         VStack(alignment: .leading, spacing: 5) {

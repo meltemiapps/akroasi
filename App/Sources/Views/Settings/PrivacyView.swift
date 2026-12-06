@@ -93,7 +93,12 @@ struct LegalDocumentView: View {
     private var content: AttributedString {
         guard let url = Bundle.main.url(forResource: resource, withExtension: "md"),
               let raw = try? String(contentsOf: url, encoding: .utf8) else { return AttributedString(String(localized: "Not available.")) }
-        return (try? AttributedString(markdown: raw, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(raw)
+        // Inline Markdown keeps the line breaks; headings ("# …") become bold lines instead of showing their marks.
+        let text = raw.components(separatedBy: "\n").map { line -> String in
+            guard line.hasPrefix("#") else { return line }
+            return "**" + line.drop(while: { $0 == "#" }).trimmingCharacters(in: .whitespaces) + "**"
+        }.joined(separator: "\n")
+        return (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(raw)
     }
 }
 

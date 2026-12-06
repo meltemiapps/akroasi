@@ -49,7 +49,10 @@ final class A2_PlayerTests: AkroasiUITestCase {
             let row = chapterRows.element(boundBy: 3)
             let stamp = row.label.components(separatedBy: ", ").last ?? ""
             let target = stamp.split(separator: ":").compactMap { Double($0) }.reduce(0) { $0 * 60 + $1 }
-            row.tap()
+            // The list scrolls to follow the current chapter; let it settle and find the row again before tapping.
+            let label = row.label
+            sleep(1)
+            app.buttons[label].firstMatch.tap()
             sleep(2)
             let now = positionSeconds() ?? 0
             check(abs(now - target) < 6, "Tapping a chapter jumps to it (\(stamp) → \(now) s)")

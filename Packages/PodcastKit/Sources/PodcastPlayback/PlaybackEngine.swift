@@ -54,6 +54,8 @@ public final class PlaybackEngine {
     public var remaining: TimeInterval { max(0, duration - position) }
 
     private let player = AVPlayer()
+    /// Silences output without changing anything else (used by UI tests so test runs make no sound).
+    public var isMuted: Bool { get { player.isMuted } set { player.isMuted = newValue } }
     private let store: LibraryStore
     private let feeds: FeedService
     private let downloads: DownloadManager

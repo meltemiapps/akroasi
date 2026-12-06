@@ -53,6 +53,8 @@ struct MiniPlayerView: View {
             .padding(.horizontal, isWide ? 16 : 12)
             .padding(.vertical, isWide ? 10 : 4)
             .modifier(WideGlass(isWide: isWide))
+            // The tab bar accessory has a fixed height; larger text would be clipped.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
     }
 }

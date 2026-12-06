@@ -190,13 +190,16 @@ struct PillPicker<Value: Hashable>: View {
     @Namespace private var ns
 
     var body: some View {
-        HStack(spacing: 2) {
+        // Full-width pills share space by each name's length, so a long word (Greek, French) isn't squeezed
+        // into an equal quarter while a short one has room to spare.
+        let row = compact ? AnyLayout(HStackLayout(spacing: 2)) : AnyLayout(ProportionalHStack(spacing: 2))
+        row {
             ForEach(options, id: \.0) { value, title in
                 let on = value == selection
                 Button { selection = value } label: {
                     Text(title).font((compact ? Font.footnote : .subheadline).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
                         .foregroundStyle(on ? (theme.skin == .aegean ? Color(hex: 0x12172B) : .white) : .primary)
-                        .padding(.horizontal, compact ? 12 : 4)
+                        .padding(.horizontal, compact ? 12 : 8)
                         .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 30 : 36)
                         .background {
                             if on {
@@ -214,6 +217,8 @@ struct PillPicker<Value: Hashable>: View {
         .padding(4)
         .controlGlass(in: Capsule(), interactive: false)
         .animation(.snappy, value: selection)
+        // Segments share one row; past this size the names no longer fit (VoiceOver and Large Content still work).
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
@@ -255,3 +260,30 @@ struct MacGlassButtonStyle: ButtonStyle {
     }
 }
 #endif
+
+/// Places its children in a row at their natural widths, sharing any spare width equally. When they don't fit,
+/// each gets a share of the width in proportion to its natural width (text then scales down evenly).
+struct ProportionalHStack: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideals = subviews.map { $0.sizeThatFits(.unspecified) }
+        let natural = ideals.map(\.width).reduce(0, +) + spacing * CGFloat(max(0, subviews.count - 1))
+        return CGSize(width: proposal.width ?? natural, height: ideals.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let ideals = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let available = bounds.width - spacing * CGFloat(max(0, subviews.count - 1))
+        let total = ideals.reduce(0, +)
+        let widths = total <= 0 ? ideals
+            : total <= available ? ideals.map { $0 + (available - total) / CGFloat(ideals.count) }
+            : ideals.map { $0 * available / total }
+        var x = bounds.minX
+        for (i, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: widths[i], height: bounds.height))
+            x += widths[i] + spacing
+        }
+    }
+}

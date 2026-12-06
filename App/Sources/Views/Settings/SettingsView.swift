@@ -41,9 +41,25 @@ struct SettingsView: View {
             }
 
             Section("Appearance") {
+                #if os(macOS)
+                // In this grouped form the macOS pop-up drew no value, so the Mac gets a menu that names the current look.
+                LabeledContent {
+                    Menu {
+                        ForEach(Skin.allCases) { s in Button(s.label) { skinRaw = s.rawValue } }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(verbatim: Skin(stored: skinRaw).label)
+                            Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                        }
+                        .foregroundStyle(.secondary)
+                    }
+                    .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                } label: { SettingsLabel("Look", icon: "paintpalette", color: Color(hex: 0x7048E8)) }
+                #else
                 Picker(selection: $skinRaw) {
                     ForEach(Skin.allCases) { Text($0.label).tag($0.rawValue) }
                 } label: { SettingsLabel("Look", icon: "paintpalette", color: Color(hex: 0x7048E8)) }
+                #endif
                 LanguageRow()
             }
 

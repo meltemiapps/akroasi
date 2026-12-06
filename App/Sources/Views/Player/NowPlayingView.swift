@@ -211,7 +211,7 @@ struct NowPlayingView: View {
 private struct SleepLabelStyle: LabelStyle {
     let iconOnly: Bool
     func makeBody(configuration: Configuration) -> some View {
-        if iconOnly { configuration.icon.frame(minWidth: 24) } else { HStack(spacing: 4) { configuration.icon; configuration.title } }
+        if iconOnly { configuration.icon.frame(minWidth: 24) } else { HStack(spacing: 4) { configuration.icon; configuration.title.lineLimit(1).minimumScaleFactor(0.8) } }
     }
 }
 
@@ -268,8 +268,11 @@ struct TranscriptPanel: View {
         if let t = player.transcript {
             VStack(spacing: 8) {
                 HStack {
+                    // Own field background: the rounded-border style drew a solid black bar on iPad.
                     TextField("Search transcript", text: $query)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.plain)
+                        .padding(.horizontal, 10).padding(.vertical, 7)
+                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                         .focused($searchFocused)
                     if !t.isTimed {
                         Text("Not synced").font(.caption).foregroundStyle(.secondary)
@@ -356,6 +359,7 @@ struct PeoplePanel: View {
 struct ValuePanel: View {
     let episode: Episode
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -365,19 +369,28 @@ struct ValuePanel: View {
                     Text("Value 4 Value · \(value.type.capitalized) · splits set by the publisher")
                         .font(.caption).foregroundStyle(theme.secondaryText)
                     ForEach(Array(value.shares().enumerated()), id: \.offset) { _, share in
-                        HStack(spacing: 10) {
-                            Text(share.recipient.displayName).frame(width: 140, alignment: .leading).lineLimit(1)
-                            ProgressView(value: share.fraction).tint(theme.accent)
-                            Text(share.fraction.formatted(.percent.precision(.fractionLength(0)))).font(.footnote.monospacedDigit()).frame(minWidth: 40, alignment: .trailing)
+                        let percent = Text(share.fraction.formatted(.percent.precision(.fractionLength(0)))).font(.footnote.monospacedDigit())
+                        Group {
+                        if typeSize.isAccessibilitySize {
+                            // Name on its own line so it is not cut to a few letters.
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(share.recipient.displayName).lineLimit(2)
+                                HStack(spacing: 10) { ProgressView(value: share.fraction).tint(theme.accent); percent }
+                            }
+                        } else {
+                            HStack(spacing: 10) {
+                                Text(share.recipient.displayName).frame(width: 140, alignment: .leading).lineLimit(1)
+                                ProgressView(value: share.fraction).tint(theme.accent)
+                                percent.frame(minWidth: 40, alignment: .trailing)
+                            }
+                        }
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    HStack {
-                        BoostButton(value: value, funding: funding, showTitle: episode.show?.title ?? "", episodeTitle: episode.title, prominent: true)
-                        if let first = funding.first {
-                            Link(destination: first.url) { Text("Support the show").font(.subheadline.weight(.semibold)) }
-                                .glassButton()
-                        }
+                    // Side by side when both fit on one line each; stacked otherwise (long in French and Greek).
+                    ViewThatFits(in: .horizontal) {
+                        HStack { valueButtons(value: value, funding: funding) }.fixedSize()
+                        VStack(alignment: .leading, spacing: 10) { valueButtons(value: value, funding: funding) }
                     }
                     Text("Opens your own wallet app. This app never holds money or sees payments.")
                         .font(.caption).foregroundStyle(theme.secondaryText)
@@ -393,6 +406,14 @@ struct ValuePanel: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder private func valueButtons(value: ValueBlock, funding: [FundingLink]) -> some View {
+        BoostButton(value: value, funding: funding, showTitle: episode.show?.title ?? "", episodeTitle: episode.title, prominent: true)
+        if let first = funding.first {
+            Link(destination: first.url) { Text("Support the show").font(.subheadline.weight(.semibold)) }
+                .glassButton()
         }
     }
 }

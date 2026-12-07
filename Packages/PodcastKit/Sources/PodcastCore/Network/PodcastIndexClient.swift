@@ -7,7 +7,7 @@ import CryptoKit
 #endif
 
 /// Optional directory search through the Podcast Index API, using the user's own key and secret
-/// or their own proxy. Off until the user configures it. The app ships no key of its own.
+/// or their own proxy, or else the app key built in from the git-ignored Config/Local.xcconfig.
 public struct PodcastIndexClient: Sendable {
     public struct Credentials: Sendable, Equatable, Codable {
         public var apiKey: String

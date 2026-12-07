@@ -24,8 +24,6 @@ enum SettingsKey {
     static let gpodderEnabled = "sync.gpodder.enabled"
     static let gpodderSince = "sync.gpodder.since"
     static let v4vBoostSats = "v4v.boostSats"
-    static let v4vStreamEnabled = "v4v.streamEnabled"
-    static let v4vStreamSatsPerMinute = "v4v.streamSatsPerMinute"
     static let v4vWalletURI = "v4v.walletURI"
     static let v4vBoostHistory = "v4v.boostHistory"
     static let appleDirectory = "directory.apple"
@@ -71,12 +69,13 @@ final class AppModel {
         defaults.register(defaults: [
             SettingsKey.defaultSpeed: 1.0, SettingsKey.skipBack: 15.0, SettingsKey.skipForward: 30.0,
             SettingsKey.autoPlayNext: true, SettingsKey.removeAfterPlayed: true,
-            SettingsKey.v4vBoostSats: 1000, SettingsKey.v4vStreamSatsPerMinute: 10,
+            SettingsKey.v4vBoostSats: 1000,
             SettingsKey.skin: Skin.aegean.rawValue, SettingsKey.appleDirectory: true
         ])
         #if DEBUG
         // Screenshot mode: fictional shows in a library that lives only in memory (see SampleLibrary.swift).
         if SampleLibrary.isActive { SampleLibrary.install() }
+        if OfflineSimulation.isActive { OfflineSimulation.install() }
         container = SampleLibrary.isActive
             ? PodcastSchema.makeContainer(iCloud: false, inMemory: true)
             : PodcastSchema.makeContainer(iCloud: defaults.bool(forKey: SettingsKey.iCloudSync))

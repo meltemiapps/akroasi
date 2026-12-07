@@ -124,6 +124,8 @@ extension PodcastIndexClient {
             var episodeCount: Int?
             var categories: [String: String]?
             var description: String?
+            /// 1 when the index has given up on the feed (it no longer resolves).
+            var dead: Int?
         }
         var feeds: [Feed]?
     }
@@ -141,13 +143,14 @@ extension PodcastIndexClient {
             var feedUrl: String?
             var feedTitle: String?
             var feedAuthor: String?
+            var description: String?
         }
         var items: [Item]?
     }
 
     public static func decodeFeeds(_ data: Data, valueEnabled: Bool = false) throws -> [DirectoryResult] {
         (try JSONDecoder().decode(FeedsResponse.self, from: data).feeds ?? []).compactMap { f in
-            guard let title = f.title, let url = f.url.flatMap(URL.init(string:)), url.host != nil else { return nil }
+            guard let title = f.title, let url = f.url.flatMap(URL.init(string:)), url.host != nil, (f.dead ?? 0) == 0 else { return nil }
             let art = [f.artwork, f.image].compactMap { $0 }.first { !$0.isEmpty }
             return DirectoryResult(title: title, author: f.author ?? f.ownerName ?? "", feedURL: url,
                                    artworkURL: art.flatMap(URL.init(string:)),
@@ -158,10 +161,17 @@ extension PodcastIndexClient {
         }
     }
 
-    public static func decodePersonEpisodes(_ data: Data) throws -> [PersonEpisode] {
-        (try JSONDecoder().decode(PersonResponse.self, from: data).items ?? []).compactMap { i in
+    /// Episodes in the response. With `name`, only those that actually mention every word of it in the episode
+    /// title or description, or the show's title or author: the index also returns loose matches.
+    public static func decodePersonEpisodes(_ data: Data, name: String? = nil) throws -> [PersonEpisode] {
+        let words = (name.map(DirectorySearch.fold) ?? "").split(separator: " ").map(String.init)
+        return (try JSONDecoder().decode(PersonResponse.self, from: data).items ?? []).compactMap { i in
             guard let title = i.title, let feed = i.feedUrl.flatMap(URL.init(string:)),
                   let enc = i.enclosureUrl.flatMap(URL.init(string:)) else { return nil }
+            if !words.isEmpty {
+                let text = DirectorySearch.fold([title, i.description, i.feedTitle, i.feedAuthor].compactMap { $0 }.joined(separator: " "))
+                guard words.allSatisfy(text.contains) else { return nil }
+            }
             let art = [i.image, i.feedImage].compactMap { $0 }.first { !$0.isEmpty }
             return PersonEpisode(id: i.id, title: title, showTitle: i.feedTitle ?? "", showAuthor: i.feedAuthor ?? "",
                                  feedURL: feed, enclosureURL: enc, guid: i.guid ?? enc.absoluteString,
@@ -177,23 +187,24 @@ extension PodcastIndexClient {
         return try await http.data(from: comps.url!, headers: Self.authHeaders(credentials, now: Date()))
     }
 
-    /// `search/byterm` (title, author, owner). With `valueOnly`, only feeds that carry `podcast:value`.
+    /// `search/byterm` (title, author, owner). With `valueOnly`, only feeds whose `podcast:value` pays over Lightning
+    /// (the API ignores `val=any`; Lightning is also the only method Akroasi's Boost supports).
     public func searchByTerm(_ term: String, valueOnly: Bool = false) async throws -> [DirectoryResult] {
         var q = [URLQueryItem(name: "q", value: term), URLQueryItem(name: "max", value: "30")]
-        if valueOnly { q.append(URLQueryItem(name: "val", value: "any")) }
+        if valueOnly { q.append(URLQueryItem(name: "val", value: "lightning")) }
         return try Self.decodeFeeds(try await get("search/byterm", q), valueEnabled: valueOnly)
     }
 
     /// `search/bytitle`.
     public func searchByTitle(_ term: String, valueOnly: Bool = false) async throws -> [DirectoryResult] {
         var q = [URLQueryItem(name: "q", value: term), URLQueryItem(name: "max", value: "20"), URLQueryItem(name: "similar", value: nil)]
-        if valueOnly { q.append(URLQueryItem(name: "val", value: "any")) }
+        if valueOnly { q.append(URLQueryItem(name: "val", value: "lightning")) }
         return try Self.decodeFeeds(try await get("search/bytitle", q), valueEnabled: valueOnly)
     }
 
     /// `search/byperson`: episodes with a host or guest of that name.
     public func searchByPerson(_ name: String) async throws -> [PersonEpisode] {
-        try Self.decodePersonEpisodes(try await get("search/byperson", [URLQueryItem(name: "q", value: name), URLQueryItem(name: "max", value: "20")]))
+        try Self.decodePersonEpisodes(try await get("search/byperson", [URLQueryItem(name: "q", value: name), URLQueryItem(name: "max", value: "40")]), name: name)
     }
 }
 
@@ -304,6 +315,8 @@ public struct DirectoryService: Sendable {
             if let index {
                 group.addTask { (try? await index.searchByTitle(q, valueOnly: valueOnly)).map { .shows(0, $0) } ?? .failed }
                 group.addTask { (try? await index.searchByTerm(q, valueOnly: valueOnly)).map { .shows(1, $0) } ?? .failed }
+                // The plain search doesn't say which shows carry podcast:value; this one marks them for the Value badge.
+                if !valueOnly { group.addTask { (try? await index.searchByTerm(q, valueOnly: true)).map { .shows(2, $0) } ?? .failed } }
                 if !valueOnly { group.addTask { (try? await index.searchByPerson(q)).map { .people($0) } ?? .failed } }
             }
             // Apple doesn't know which shows carry podcast:value, so it sits out the Value filter.

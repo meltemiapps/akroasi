@@ -48,6 +48,10 @@ struct DirectoryTests {
         #expect(eps[0].showTitle == "Podcasting 2.0")
         #expect(eps[0].imageURL?.absoluteString == "https://example.org/feed.png") // empty episode image falls back
         #expect(eps[0].duration == 3600)
+        // Loose matches from the index are dropped: every word of the name must appear somewhere in the episode or show.
+        #expect(try PodcastIndexClient.decodePersonEpisodes(fixture("pi-byperson.json"), name: "Podcast Index").count == 1)
+        #expect(try PodcastIndexClient.decodePersonEpisodes(fixture("pi-byperson.json"), name: "adam").count == 1)
+        #expect(try PodcastIndexClient.decodePersonEpisodes(fixture("pi-byperson.json"), name: "Paul McCartney").isEmpty)
     }
 
     private func show(_ title: String, _ author: String = "", feed: String, apple: Int? = nil, guid: String? = nil,

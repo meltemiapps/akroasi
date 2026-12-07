@@ -28,6 +28,7 @@ struct SearchView: View {
                         .toggleStyle(.button)
                         .glassButton()
                         .accessibilityHint("Shows only podcasts that accept Value 4 Value support")
+                        .accessibilityIdentifier("value-filter")
                 }
                 if !directory.canSearch {
                     ContentUnavailableView {
@@ -57,7 +58,7 @@ struct SearchView: View {
                         ForEach(outcome.shows) { DirectoryResultRow(result: $0) }
                     }
                     if !outcome.personEpisodes.isEmpty {
-                        SectionHeader("Episodes with \(trimmed)")
+                        SectionHeader("Episodes with \(trimmed)").accessibilityIdentifier("person-episodes")
                         ForEach(outcome.personEpisodes.prefix(15)) { PersonEpisodeRow(episode: $0) }
                     }
                 }
@@ -138,7 +139,8 @@ struct DirectoryResultRow: View {
                             if !result.author.isEmpty {
                                 Text(result.author).font(.caption).foregroundStyle(theme.secondaryText).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                             }
-                            Text(meta).font(.caption2).foregroundStyle(theme.secondaryText).lineLimit(2)
+                            if !meta.isEmpty { Text(meta).font(.caption2).foregroundStyle(theme.secondaryText).lineLimit(2) }
+                            if result.valueEnabled { FeatureBadges(value: true).accessibilityIdentifier("badge-value") }
                         }
                         Spacer(minLength: 0)
                     }
@@ -154,7 +156,6 @@ struct DirectoryResultRow: View {
         var parts: [String] = []
         if let g = result.genre { parts.append(g) }
         if let n = result.episodeCount, n > 0 { parts.append(String(localized: "\(n) episodes", comment: "Episode count of a show; plural by count")) }
-        if result.valueEnabled { parts.append(String(localized: "Value", comment: "Badge: the show accepts Value 4 Value payments")) }
         return parts.joined(separator: " · ")
     }
 }

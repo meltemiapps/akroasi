@@ -64,6 +64,9 @@ final class A8_SearchTests: AkroasiUITestCase {
         shot("search-06-greek")
         guard greek.exists else { return }
         let title = String(greek.label.dropFirst("Follow ".count))
+        // Keep the button clear of the mini player and tab bar at the bottom before tapping it.
+        var scrolls = 0
+        while greek.frame.maxY > app.frame.height - 200 && scrolls < 4 { app.swipeUp(velocity: .slow); scrolls += 1 }
         greek.tap()
         check(waitFor(app.buttons["Following \(title)"].firstMatch, 30), "Greek show followed: \(title)")
         previewAndPlay(title, shotName: "search-07-greek-preview")
@@ -76,17 +79,62 @@ final class A8_SearchTests: AkroasiUITestCase {
         shot("search-08-no-results")
     }
 
-    func test06_personAndValueSearch() throws {
+    /// The rest need the Podcast Index (the app key from Config/Local.xcconfig); skipped in builds without one.
+    private func requireIndex() throws {
+        _ = waitFor(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Follow'")).firstMatch, 30)
+        try XCTSkipUnless(waitFor(app.descendants(matching: .any)["value-filter"].firstMatch, 5),
+                          "No Podcast Index key in this build: producer, guest and Value searches not available")
+    }
+
+    func test06_producerName() throws {
+        launch()
+        search("Podcast Index LLC")
+        try requireIndex()
+        check(waitFor(followButton("Podcasting 2.0"), 30), "Producer search “Podcast Index LLC” finds Podcasting 2.0")
+        dismissKeyboard()
+        sleep(2)
+        shot("search-10-producer")
+    }
+
+    func test07_guestEpisodes() throws {
         launch()
         search("Adam Curry")
-        _ = waitFor(followButton("No Agenda Show"), 30)
-        // Needs the Podcast Index; skipped in builds without a key.
-        try XCTSkipUnless(app.switches["Value enabled"].exists || app.buttons["Value enabled"].exists,
-                          "No Podcast Index key in this build: person and Value searches not available")
-        check(waitFor(textContaining("Episodes with Adam Curry"), 20), "Guest search lists episodes with that person")
-        app.buttons["Value enabled"].firstMatch.tap()
-        sleep(3)
-        check(textContaining("Value").exists, "Value filter returns shows with podcast:value")
-        shot("search-09-value-filter")
+        try requireIndex()
+        let header = app.descendants(matching: .any)["person-episodes"].firstMatch
+        dismissKeyboard()
+        var tries = 0
+        while !(header.exists && header.isHittable) && tries < 8 { app.swipeUp(); tries += 1 }
+        check(header.exists, "Guest search lists “Episodes with Adam Curry”")
+        let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Play '")).firstMatch
+        check(waitFor(play, 5), "Episodes with the guest have Play buttons")
+        sleep(1)
+        shot("search-11-guest-episodes")
+        if play.exists && play.isHittable {
+            play.tap()
+            check(waitFor(miniPlayer, 30), "A guest episode plays")
+        }
+    }
+
+    func test08_valueFilter() throws {
+        launch()
+        search("bitcoin")
+        try requireIndex()
+        dismissKeyboard()
+        let filter = app.descendants(matching: .any)["value-filter"].firstMatch
+        filter.tap()
+        sleep(4)
+        let badges = app.descendants(matching: .any).matching(identifier: "badge-value")
+        check(waitFor(badges.firstMatch, 20), "Value filter returns shows marked Value")
+        let follows = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Follow'"))
+        check(follows.count > 0 && badges.count >= min(follows.count, 3), "Value filter results carry the Value badge (\(badges.count) badges, \(follows.count) rows)")
+        shot("search-12-value-filter")
+    }
+
+    func test09_offline() {
+        launch(arguments: ["-AkroasiOffline", "YES"])
+        search("No Agenda")
+        check(waitFor(text("You're offline"), 30), "Offline search shows “You're offline”")
+        dismissKeyboard()
+        shot("search-13-offline")
     }
 }

@@ -414,6 +414,25 @@ enum SampleDocuments {
         return (try? JSONSerialization.data(withJSONObject: ["resultCount": results.count, "results": results])) ?? Data()
     }
 
+    /// Podcast Index answers: only the Lightning value search returns shows (those in `valueShows` that match),
+    /// with the same Apple IDs as `directory`, so the merged results carry the Value badge.
+    static let valueShows: Set<String> = ["signal-garden", "harbour-stories", "stories-at-sea"]
+
+    static func podcastIndex(matching term: String?, valueOnly: Bool) -> Data {
+        guard valueOnly else { return Data(#"{"feeds":[]}"#.utf8) }
+        let all = SampleCatalogue.current.all
+        let fold = { (s: String) in s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) }
+        let feeds = all.enumerated().filter { _, s in
+            valueShows.contains(s.id) && (term.map { fold(s.title + " " + s.author).contains(fold($0)) } ?? true)
+        }.map { i, s -> [String: Any] in
+            ["id": 7_000_000 + i, "title": s.title, "author": s.author, "itunesId": 9_000_000 + i,
+             "url": "https://\(SampleLibrary.host)/feeds/\(s.id).xml",
+             "artwork": "https://\(SampleLibrary.host)/art/\(SampleLibrary.greek ? "el" : "en")/\(s.id).png",
+             "episodeCount": s.episodeCount, "categories": ["1": s.category]]
+        }
+        return (try? JSONSerialization.data(withJSONObject: ["feeds": feeds])) ?? Data()
+    }
+
     static func chart() -> Data {
         let ids = SampleCatalogue.current.all.enumerated().map { i, _ in ["id": String(9_000_000 + i)] }
         return (try? JSONSerialization.data(withJSONObject: ["feed": ["results": ids]])) ?? Data()
@@ -443,7 +462,10 @@ final class SampleServer: URLProtocol {
         case "rss.marketingtools.apple.com":
             body = SampleDocuments.chart()
         case "api.podcastindex.org":
-            body = Data(#"{"feeds":[]}"#.utf8)
+            let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            if path.hasSuffix("byperson") { body = Data(#"{"items":[]}"#.utf8) }
+            else { body = SampleDocuments.podcastIndex(matching: items.first { $0.name == "q" }?.value,
+                                                       valueOnly: items.contains { $0.name == "val" }) }
         default:
             if path.hasPrefix("/feeds/"), let show = SampleCatalogue.show(name) {
                 body = Data(SampleDocuments.feed(show).utf8); type = "application/rss+xml"

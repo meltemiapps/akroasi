@@ -3,13 +3,16 @@ import XCTest
 /// Every Settings screen, and an OPML export followed by a re-import.
 final class A5_SettingsTests: AkroasiUITestCase {
     func openSettings() {
-        if isPad {
-            app.buttons["Settings"].firstMatch.tap()
-        } else {
-            app.tabBars.buttons["Listen Now"].firstMatch.tap()
-            app.navigationBars.buttons["Settings"].firstMatch.tap()
+        // Retry: a tap made while a closing sheet is still animating is ignored.
+        for _ in 0..<3 {
+            if isPad {
+                app.buttons["settings-button"].firstMatch.tap()
+            } else {
+                app.tabBars.buttons["Listen Now"].firstMatch.tap()
+                app.navigationBars.buttons["Settings"].firstMatch.tap()
+            }
+            if waitFor(app.navigationBars["Settings"].firstMatch, 5) { return }
         }
-        _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
     }
 
     /// The system Back button; the first bar button is not always Back (on iPad a screen's own buttons can lead).
@@ -36,8 +39,12 @@ final class A5_SettingsTests: AkroasiUITestCase {
             ("Privacy Policy", "Privacy Policy"), ("Licence & credits", "Licence"),
         ]
         for (i, (link, title)) in screens.enumerated() {
-            let cell = buttonContaining(link)
-            scrollTo(cell)
+            // Back can close the whole sheet on iPad; reopen it so the link is looked for in Settings,
+            // not in the window behind (the mini player's "Playback speed" button also contains "Playback").
+            if !app.navigationBars["Settings"].firstMatch.exists { openSettings() }
+            let query = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT (label CONTAINS 'speed')", link))
+            scrollTo(query.firstMatch)
+            let cell = query.allElementsBoundByIndex.last(where: { $0.isHittable }) ?? query.firstMatch
             guard cell.exists else { check(false, "Settings link \(link)"); continue }
             cell.tap()
             check(waitFor(app.navigationBars[title].firstMatch, 5) || waitFor(text(title), 2), "Settings › \(link) opens")

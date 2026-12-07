@@ -7560,6 +7560,46 @@
         }
       }
     },
+    "On by default. Sent only what you type and the store regions searched (and your region, for popular shows). No account, identifier or history.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενεργό από προεπιλογή. Αποστέλλεται μόνο ό,τι πληκτρολογείτε και οι περιοχές καταστήματος που αναζητούνται (και η περιοχή σας, για τα δημοφιλή podcast). Χωρίς λογαριασμό, αναγνωριστικό ή ιστορικό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado por omisión. Solo se envía lo que escribes y las regiones de la tienda en las que se busca (y tu región, para los programas populares). Sin cuenta, identificador ni historial."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado de manera predeterminada. Solo se envía lo que escribes y las regiones de la tienda en las que se busca (y tu región, para los programas populares). Sin cuenta, identificador ni historial."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activado de manera predeterminada. Solo se envía lo que escribes y las regiones de la tienda en las que se busca (y tu región, para los programas populares). Sin cuenta, identificador ni historial."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activé par défaut. Ne reçoit que ce que vous tapez et les régions de l’App Store interrogées (et votre région, pour les émissions populaires). Aucun compte, identifiant ni historique."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva per impostazione predefinita. Riceve solo ciò che digiti e le aree dello store in cui si cerca (e la tua area geografica, per i programmi popolari). Nessun account, identificatore o cronologia."
+          }
+        }
+      }
+    },
     "On this device only · no trackers": {
       "localizations": {
         "el": {
@@ -10697,46 +10737,6 @@
         }
       }
     },
-    "Sent only what you type (and your region, for popular shows). No account, identifier or history.": {
-      "localizations": {
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Αποστέλλεται μόνο ό,τι πληκτρολογείτε (και η περιοχή σας, για τα δημοφιλή podcast). Χωρίς λογαριασμό, αναγνωριστικό ή ιστορικό."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo se envía lo que escribes (y tu región, para los programas populares). Sin cuenta, identificador ni historial."
-          }
-        },
-        "es-419": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo se envía lo que escribes (y tu región, para los programas populares). Sin cuenta, identificador ni historial."
-          }
-        },
-        "es-MX": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo se envía lo que escribes (y tu región, para los programas populares). Sin cuenta, identificador ni historial."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne reçoit que ce que vous tapez (et votre région, pour les émissions populaires). Aucun compte, identifiant ni historique."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riceve solo ciò che digiti (e la tua area geografica, per i programmi popolari). Nessun account, identificatore o cronologia."
-          }
-        }
-      }
-    },
     "Server address": {
       "localizations": {
         "el": {
@@ -12826,42 +12826,42 @@
         }
       }
     },
-    "The open Podcasting 2.0 directory. Sent only what you type. No account, identifier or history.": {
+    "The open Podcasting 2.0 directory, on by default. Sent only what you type, and whether the Value filter is on. No account, identifier or history.": {
       "localizations": {
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ο ανοιχτός κατάλογος του Podcasting 2.0. Αποστέλλεται μόνο ό,τι πληκτρολογείτε. Χωρίς λογαριασμό, αναγνωριστικό ή ιστορικό."
+            "value": "Ο ανοιχτός κατάλογος του Podcasting 2.0, ενεργός από προεπιλογή. Αποστέλλεται μόνο ό,τι πληκτρολογείτε, και αν είναι ενεργό το φίλτρο Value. Χωρίς λογαριασμό, αναγνωριστικό ή ιστορικό."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El directorio abierto de Podcasting 2.0. Solo se envía lo que escribes. Sin cuenta, identificador ni historial."
+            "value": "El directorio abierto de Podcasting 2.0, activado por omisión. Solo se envía lo que escribes y si el filtro Value está activado. Sin cuenta, identificador ni historial."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "El directorio abierto de Podcasting 2.0. Solo se envía lo que escribes. Sin cuenta, identificador ni historial."
+            "value": "El directorio abierto de Podcasting 2.0, activado de manera predeterminada. Solo se envía lo que escribes y si el filtro Value está activado. Sin cuenta, identificador ni historial."
           }
         },
         "es-MX": {
           "stringUnit": {
             "state": "translated",
-            "value": "El directorio abierto de Podcasting 2.0. Solo se envía lo que escribes. Sin cuenta, identificador ni historial."
+            "value": "El directorio abierto de Podcasting 2.0, activado de manera predeterminada. Solo se envía lo que escribes y si el filtro Value está activado. Sin cuenta, identificador ni historial."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’annuaire ouvert de Podcasting 2.0. Ne reçoit que ce que vous tapez. Aucun compte, identifiant ni historique."
+            "value": "L’annuaire ouvert de Podcasting 2.0, activé par défaut. Ne reçoit que ce que vous tapez, et si le filtre Value est activé. Aucun compte, identifiant ni historique."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La directory aperta di Podcasting 2.0. Riceve solo ciò che digiti. Nessun account, identificatore o cronologia."
+            "value": "La directory aperta di Podcasting 2.0, attiva per impostazione predefinita. Riceve solo ciò che digiti, e se il filtro Value è attivo. Nessun account, identificatore o cronologia."
           }
         }
       }

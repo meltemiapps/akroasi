@@ -118,7 +118,8 @@ final class A9_LanguageTests: AkroasiUITestCase {
 
     private func back() {
         let b = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
-        if b.exists { b.tap() } else { app.navigationBars.buttons.element(boundBy: 0).tapIfExists() }
+        // Only the system Back button: the first bar button at the Settings root is Close, which would end the pass.
+        if b.exists { b.tap() }
         sleep(1)
     }
 

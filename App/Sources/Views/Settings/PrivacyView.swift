@@ -66,8 +66,8 @@ struct PrivacyView: View {
             Request(name: "Episode audio", detail: "From the publisher or their host, when you stream or download.", on: true),
             Request(name: "Chapters & transcripts", detail: "From the publisher, only when you open an episode.", on: true),
             Request(name: "Artwork", detail: "From the publisher, fetched once and cached on this device.", on: true),
-            Request(name: "Podcast search — Apple's podcast directory", detail: "Sent only what you type (and your region, for popular shows). No account, identifier or history.", on: appleDirectory),
-            Request(name: "Podcast search — Podcast Index", detail: "The open Podcasting 2.0 directory. Sent only what you type. No account, identifier or history.", on: model.podcastIndexCredentials != nil),
+            Request(name: "Podcast search — Apple's podcast directory", detail: "On by default. Sent only what you type and the store regions searched (and your region, for popular shows). No account, identifier or history.", on: appleDirectory),
+            Request(name: "Podcast search — Podcast Index", detail: "The open Podcasting 2.0 directory, on by default. Sent only what you type, and whether the Value filter is on. No account, identifier or history.", on: model.podcastIndexCredentials != nil),
             Request(name: "iCloud sync", detail: "Your private CloudKit database, under your Apple Account.", on: iCloud),
             Request(name: "Self-hosted sync", detail: "Only to the gPodder-compatible server you enter.", on: gpodder),
             Request(name: "Value 4 Value", detail: "None from this app. Boosts open your own wallet app; the boost history stays on this device.", on: false)

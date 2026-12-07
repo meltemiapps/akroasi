@@ -26,7 +26,7 @@ Ora in italiano. Segui i tuoi podcast senza account e senza tracciamento: capito
 
 Akroasi è un player di podcast aperto e rispettoso della privacy per iPhone, iPad e Mac. Niente account, niente tracciamento, niente analisi e nessun server nostro: i tuoi ascolti restano sul tuo dispositivo.
 
-Cerca nella directory dei podcast di Apple per nome del programma, del conduttore o di un ospite, ascolta un'anteprima e segui i programmi che ti piacciono senza registrarti. Ogni feed viene scaricato direttamente dal suo editore, quindi nessun altro sa cosa ascolti.
+Cerca insieme nel Podcast Index aperto e nella directory dei podcast di Apple per nome del programma, del conduttore o del produttore, trova episodi per ospite, ascolta un'anteprima e segui i programmi che ti piacciono senza registrarti. Ogni feed viene scaricato direttamente dal suo editore, quindi nessun altro sa cosa ascolti.
 
 Akroasi supporta le funzioni di Podcasting 2.0: capitoli, trascrizioni con ricerca, persone (conduttori e ospiti), soundbite e Value 4 Value. Con un Boost puoi sostenere i creatori tramite il tuo wallet Lightning: è il tuo wallet a custodire il denaro e a effettuare il pagamento, mai l'app.
 
@@ -47,7 +47,7 @@ Funzioni principali:
 • Sincronizzazione facoltativa con iCloud o con un server gPodder personale
 • Nessun tracciamento, nessuna analisi, nessun account: i dati restano sul dispositivo
 
-(1711/4000)
+(1774/4000)
 
 ## Keywords
 
@@ -57,6 +57,6 @@ episodi,capitoli,trascrizioni,clip,stazioni,timer,velocità,rss,opml,lightning,b
 
 Words from the name and subtitle (akroasi, podcast, player, podcasting, aperto, privato) are left out because Apple already indexes them.
 
-## What's new (0.3.0)
+## What's new
 
-Akroasi ora è disponibile in italiano, inglese, greco, spagnolo e francese e segue la lingua del dispositivo. Puoi cambiare la lingua solo per questa app in Impostazioni.
+Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.

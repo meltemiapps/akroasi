@@ -2,7 +2,7 @@
 
 # Informativa sulla privacy
 
-Ultimo aggiornamento: 5 dicembre 2026
+Ultimo aggiornamento: 7 dicembre 2026
 
 Questa app è progettata in modo che non sappiamo nulla di te. Non c'è alcun account da creare e nessun nostro server a cui inviare qualcosa.
 
@@ -22,8 +22,8 @@ Le tue iscrizioni, la cronologia di ascolto, le posizioni di riproduzione, la co
 | Audio degli episodi | L'editore o il suo fornitore di hosting | Quando ascolti in streaming o scarichi |
 | Capitoli e trascrizioni | L'editore | Quando apri un episodio che li offre |
 | Copertine | L'editore | Una volta, poi conservate in cache sul dispositivo |
-| Ricerca podcast — directory di Apple (attiva per impostazione predefinita; si può disattivare in Impostazioni) | Apple (itunes.apple.com, e rss.marketingtools.apple.com per l'elenco dei popolari) | Solo ciò che digiti in Cerca, e il codice della tua area geografica per l'elenco dei popolari |
-| Ricerca podcast — Podcast Index | Podcast Index (api.podcastindex.org), o un proxy che scegli tu, con la chiave dell'app o la tua | Solo ciò che digiti in Cerca |
+| Ricerca podcast — directory di Apple (attiva per impostazione predefinita; si può disattivare in Impostazioni) | Apple (itunes.apple.com, e rss.marketingtools.apple.com per l'elenco dei popolari) | Solo ciò che digiti in Cerca e le aree dello store in cui si cerca (la tua, più Grecia e Stati Uniti); il codice della tua area geografica per l'elenco dei popolari |
+| Ricerca podcast — Podcast Index (attiva per impostazione predefinita) | Podcast Index (api.podcastindex.org), o un proxy che scegli tu, con la chiave dell'app o la tua | Solo ciò che digiti in Cerca, e se il filtro Value è attivo |
 | Sincronizzazione iCloud (disattivata per impostazione predefinita) | Il tuo database iCloud privato | Quando la attivi |
 | Sincronizzazione su server personale (disattivata per impostazione predefinita) | Il server compatibile con gPodder che indichi | Quando la attivi |
 

@@ -2,7 +2,7 @@
 
 # Política de privacidad
 
-Última actualización: 5 de diciembre de 2026
+Última actualización: 7 de diciembre de 2026
 
 Esta app está hecha para que no sepamos nada de ti. No hay que crear ninguna cuenta y no existe ningún servidor nuestro al que enviar nada.
 
@@ -22,8 +22,8 @@ Tus suscripciones, el historial de escucha, las posiciones de reproducción, la 
 | Audio de los episodios | El editor o su proveedor de alojamiento | Cuando reproduces en streaming o descargas |
 | Capítulos y transcripciones | El editor | Cuando abres un episodio que los ofrece |
 | Ilustraciones | El editor | Una vez; después se guardan en caché en el dispositivo |
-| Búsqueda de podcasts — directorio de podcasts de Apple (activada por omisión; se puede desactivar en Ajustes) | Apple (itunes.apple.com, y rss.marketingtools.apple.com para la lista de populares) | Solo lo que escribes en Buscar, y el código de tu región para la lista de populares |
-| Búsqueda de podcasts — Podcast Index | Podcast Index (api.podcastindex.org), o un proxy que elijas, con la clave de la app o la tuya propia | Solo lo que escribes en Buscar |
+| Búsqueda de podcasts — directorio de podcasts de Apple (activada por omisión; se puede desactivar en Ajustes) | Apple (itunes.apple.com, y rss.marketingtools.apple.com para la lista de populares) | Solo lo que escribes en Buscar y las regiones de la tienda en las que se busca (la tuya, más Grecia y EE. UU.); el código de tu región para la lista de populares |
+| Búsqueda de podcasts — Podcast Index (activada por omisión) | Podcast Index (api.podcastindex.org), o un proxy que elijas, con la clave de la app o la tuya propia | Solo lo que escribes en Buscar, y si el filtro Value está activado |
 | Sincronización con iCloud (desactivada por omisión) | Tu base de datos privada de iCloud | Cuando la activas |
 | Sincronización con servidor propio (desactivada por omisión) | El servidor compatible con gPodder que indiques | Cuando la activas |
 

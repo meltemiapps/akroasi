@@ -78,15 +78,19 @@ final class A5_SettingsTests: AkroasiUITestCase {
         export.tap()
         sleep(4)
         shot("22-opml-export")
-        let origin = app.coordinate(withNormalizedOffset: .zero)
-        origin.withOffset(CGVector(dx: 150, dy: 319)).tap() // Locations › On My iPhone
+        // The system file picker runs out of process, so its controls can't be queried. Positions were measured on
+        // a 402×874-point iPhone and are scaled to this device's screen.
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate {
+            app.coordinate(withNormalizedOffset: CGVector(dx: x / 402, dy: y / 874))
+        }
+        at(150, 319).tap() // Locations › On My iPhone
         sleep(3)
-        origin.withOffset(CGVector(dx: 349, dy: 110)).tap() // Save
+        at(349, 110).tap() // Save
         sleep(2)
         // iOS 27 asks "Replace Existing Item" mid-screen when an earlier export exists. The picker runs out of
         // process, so the dialog is only visible to the system: tap Replace if the app's own screen is still hidden.
         if !app.navigationBars["Advanced"].firstMatch.isHittable {
-            origin.withOffset(CGVector(dx: 201, dy: 461)).tap()
+            at(201, 461).tap()
             sleep(2)
         }
         check(app.navigationBars["Advanced"].firstMatch.waitForExistence(timeout: 5), "Export OPML saves and returns to Settings")
@@ -97,7 +101,7 @@ final class A5_SettingsTests: AkroasiUITestCase {
         importButton.tap()
         sleep(4)
         shot("23-opml-import-picker")
-        origin.withOffset(CGVector(dx: 70, dy: 255)).tap() // the exported "Akroasi Subscriptions" file
+        at(70, 255).tap() // the exported "Akroasi Subscriptions" file
         let result = app.alerts.firstMatch
         check(waitFor(result, 20), "Re-importing the exported OPML reports a result")
         print("AKROASI-INFO import alert: \(result.label) \(result.staticTexts.allElementsBoundByIndex.map(\.label))")

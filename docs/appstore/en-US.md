@@ -14,7 +14,7 @@ Find a show by name, host or guest and start listening. No account, no tracking:
 ## Description
 Akroasi is a podcast player that respects your privacy. It has no accounts, no analytics and no trackers, and it has no servers of its own: your shows, positions and history stay on your device.
 
-Search Apple's podcast directory by show name, host or guest, preview any episode, then follow with one tap. Feeds are fetched straight from each publisher, so nobody else learns what you listen to.
+Search the open Podcast Index and Apple's podcast directory together by show name, host or producer, find episodes by guest, preview any episode, then follow with one tap. Feeds are fetched straight from each publisher, so nobody else learns what you listen to.
 
 Akroasi supports Podcasting 2.0: chapters with artwork and links, transcripts that follow the audio and can be searched, credits for hosts and guests, soundbites, and Value 4 Value. Boost a show and the payment goes through your own Lightning wallet, split the way the publisher asks. Akroasi never holds money.
 
@@ -42,5 +42,6 @@ Designed for iPhone, iPad and Mac with Liquid Glass, in two looks: Aegean, a dee
 ## Keywords (≤100)
 episodes,audio,chapters,transcript,lightning,value4value,boost,rss,opml,offline,privacy,open source (99/100)
 
-## What's new (0.3.0)
-Akroasi now speaks English, Greek, Spanish, Italian and French. It follows your device's language; to choose a different one for this app only, go to Settings › Akroasi › Language on iPhone and iPad, or System Settings › General › Language & Region on Mac.
+## What's new
+
+Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.

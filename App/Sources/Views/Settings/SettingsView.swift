@@ -302,7 +302,7 @@ struct ValueSettingsView: View {
                 TextField("Wallet link (optional)", text: $walletURI, prompt: Text(verbatim: "lightning:"))
                     .autocorrectionDisabled()
             } header: { Text("Wallet") } footer: {
-                Text("Boosts open in the wallet app that handles lightning: links on this device. Streaming sats per minute needs a direct wallet connection and isn't available yet.")
+                Text("Boosts open in the wallet app that handles lightning: links on this device.")
             }
             Section("Boost history (this device only)") {
                 let history = model.boostHistory

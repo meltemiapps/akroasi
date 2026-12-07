@@ -26,7 +26,7 @@ Désormais en français. Suivez vos podcasts sans compte ni pistage : chapitres
 
 Akroasi est un lecteur de podcasts ouvert et respectueux de la vie privée pour iPhone, iPad et Mac. Pas de compte, pas de pistage, pas de mesure d’audience et aucun serveur à nous : votre écoute reste sur votre appareil.
 
-Recherchez dans l’annuaire de podcasts d’Apple par nom d’émission, d’animateur ou d’invité, écoutez un aperçu, puis suivez les émissions qui vous plaisent sans vous inscrire. Chaque flux est récupéré directement auprès de son éditeur : personne d’autre ne sait ce que vous écoutez.
+Recherchez à la fois dans le Podcast Index ouvert et dans l’annuaire de podcasts d’Apple par nom d’émission, d’animateur ou de producteur, trouvez des épisodes par invité, écoutez un aperçu, puis suivez les émissions qui vous plaisent sans vous inscrire. Chaque flux est récupéré directement auprès de son éditeur : personne d’autre ne sait ce que vous écoutez.
 
 Akroasi prend en charge les fonctionnalités de Podcasting 2.0 : chapitres, transcriptions avec recherche, intervenants (animateurs et invités), temps forts signalés par l’éditeur et Value 4 Value. Avec un Boost, vous soutenez les créateurs via votre propre portefeuille Lightning : c’est votre portefeuille qui détient l’argent et effectue le paiement, jamais l’app.
 
@@ -47,7 +47,7 @@ Fonctionnalités principales :
 • Synchronisation facultative via iCloud ou un serveur gPodder auto-hébergé
 • Aucun pistage, aucune mesure d’audience, aucun compte : vos données restent sur l’appareil
 
-(1821/4000)
+(1901/4000)
 
 ## Keywords
 
@@ -57,6 +57,6 @@ Fonctionnalités principales :
 
 Words from the name and subtitle (akroasi, lecteur, podcasts, podcasting, ouvert, privé) are left out because Apple already indexes them.
 
-## What's new (0.3.0)
+## What's new
 
-Akroasi est désormais disponible en français, anglais, grec, espagnol et italien, et suit la langue de l’appareil. Vous pouvez choisir une autre langue pour cette app uniquement dans Réglages.
+Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.

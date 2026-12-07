@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 5 December 2026
+Last updated: 7 December 2026
 
 This app is built so that we learn nothing about you. There is no account to create, and no server of ours to send anything to.
 
@@ -20,8 +20,8 @@ Your subscriptions, listening history, playback positions, Up Next queue, clips,
 | Episode audio | The publisher or their hosting provider | When you stream or download |
 | Chapters and transcripts | The publisher | When you open an episode that offers them |
 | Artwork | The publisher | Once, then cached on device |
-| Podcast search — Apple's podcast directory (on by default; can be turned off in Settings) | Apple (itunes.apple.com, and rss.marketingtools.apple.com for the popular list) | Only what you type in Search, and your region code for the popular list |
-| Podcast search — Podcast Index | The Podcast Index (api.podcastindex.org), or a proxy you choose, with the app's key or your own | Only what you type in Search |
+| Podcast search — Apple's podcast directory (on by default; can be turned off in Settings) | Apple (itunes.apple.com, and rss.marketingtools.apple.com for the popular list) | Only what you type in Search and the store regions searched (yours, plus Greece and the US); your region code for the popular list |
+| Podcast search — Podcast Index (on by default) | The Podcast Index (api.podcastindex.org), or a proxy you choose, with the app's key or your own | Only what you type in Search, and whether the Value filter is on |
 | iCloud sync (off by default) | Your private iCloud database | When you turn it on |
 | Self-hosted sync (off by default) | The gPodder-compatible server you enter | When you turn it on |
 

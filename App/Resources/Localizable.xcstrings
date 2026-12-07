@@ -2132,42 +2132,42 @@
         }
       }
     },
-    "Boosts open in the wallet app that handles lightning: links on this device. Streaming sats per minute needs a direct wallet connection and isn't available yet.": {
+    "Boosts open in the wallet app that handles lightning: links on this device.": {
       "localizations": {
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα Boost ανοίγουν στην εφαρμογή πορτοφολιού που χειρίζεται τους συνδέσμους lightning: σε αυτή τη συσκευή. Η συνεχής αποστολή sats ανά λεπτό απαιτεί άμεση σύνδεση με το πορτοφόλι και δεν είναι ακόμη διαθέσιμη."
+            "value": "Τα Boost ανοίγουν στην εφαρμογή πορτοφολιού που χειρίζεται τους συνδέσμους lightning: σε αυτή τη συσκευή."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los Boosts se abren en la app de monedero que gestiona los enlaces lightning: en este dispositivo. Enviar sats por minuto en streaming requiere una conexión directa con el monedero y aún no está disponible."
+            "value": "Los Boosts se abren en la app de monedero que gestiona los enlaces lightning: en este dispositivo."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los Boosts se abren en la app de billetera que administra los enlaces lightning: en este dispositivo. Enviar sats por minuto en streaming requiere una conexión directa con la billetera y todavía no está disponible."
+            "value": "Los Boosts se abren en la app de billetera que administra los enlaces lightning: en este dispositivo."
           }
         },
         "es-MX": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los Boosts se abren en la app de billetera que administra los enlaces lightning: en este dispositivo. Enviar sats por minuto en streaming requiere una conexión directa con la billetera y todavía no está disponible."
+            "value": "Los Boosts se abren en la app de billetera que administra los enlaces lightning: en este dispositivo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les Boosts s’ouvrent dans l’app de portefeuille qui gère les liens lightning: sur cet appareil. L’envoi de sats à la minute nécessite une connexion directe au portefeuille et n’est pas encore disponible."
+            "value": "Les Boosts s’ouvrent dans l’app de portefeuille qui gère les liens lightning: sur cet appareil."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I Boost si aprono nell'app wallet che gestisce i link lightning: su questo dispositivo. L'invio continuo di sats al minuto richiede una connessione diretta al wallet e non è ancora disponibile."
+            "value": "I Boost si aprono nell'app wallet che gestisce i link lightning: su questo dispositivo."
           }
         }
       }

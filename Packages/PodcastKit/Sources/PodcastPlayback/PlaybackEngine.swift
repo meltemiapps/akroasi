@@ -303,9 +303,14 @@ public final class PlaybackEngine {
         #endif
     }
 
+    /// Activation can block while the system sets up the route, so it never runs on the main thread.
     private func activateSession() {
         #if os(iOS)
-        try? AVAudioSession.sharedInstance().setActive(true)
+        if #available(iOS 27.0, *) {
+            AVAudioSession.sharedInstance().activate(options: []) { _, _ in }
+        } else {
+            DispatchQueue.global(qos: .userInitiated).async { try? AVAudioSession.sharedInstance().setActive(true) }
+        }
         #endif
     }
 

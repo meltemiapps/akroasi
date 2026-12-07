@@ -2,7 +2,7 @@
 
 # Politique de confidentialité
 
-Dernière mise à jour : 5 décembre 2026
+Dernière mise à jour : 7 décembre 2026
 
 Cette app est conçue pour que nous ne sachions rien de vous. Il n’y a aucun compte à créer, ni aucun serveur à nous auquel envoyer quoi que ce soit.
 
@@ -22,8 +22,8 @@ Vos abonnements, votre historique d’écoute, vos positions de lecture, votre l
 | Audio des épisodes | L’éditeur ou son hébergeur | Quand vous écoutez en streaming ou téléchargez |
 | Chapitres et transcriptions | L’éditeur | Quand vous ouvrez un épisode qui en propose |
 | Illustrations | L’éditeur | Une fois, puis mises en cache sur l’appareil |
-| Recherche de podcasts — annuaire de podcasts d’Apple (activée par défaut ; peut être désactivée dans Réglages) | Apple (itunes.apple.com, et rss.marketingtools.apple.com pour la liste des podcasts populaires) | Uniquement ce que vous tapez dans Rechercher, et le code de votre région pour la liste des podcasts populaires |
-| Recherche de podcasts — Podcast Index | Podcast Index (api.podcastindex.org), ou un proxy de votre choix, avec la clé de l’app ou la vôtre | Uniquement ce que vous tapez dans Rechercher |
+| Recherche de podcasts — annuaire de podcasts d’Apple (activée par défaut ; peut être désactivée dans Réglages) | Apple (itunes.apple.com, et rss.marketingtools.apple.com pour la liste des podcasts populaires) | Uniquement ce que vous tapez dans Rechercher et les régions de l’App Store interrogées (la vôtre, plus la Grèce et les États-Unis) ; le code de votre région pour la liste des podcasts populaires |
+| Recherche de podcasts — Podcast Index (activée par défaut) | Podcast Index (api.podcastindex.org), ou un proxy de votre choix, avec la clé de l’app ou la vôtre | Uniquement ce que vous tapez dans Rechercher, et si le filtre Value est activé |
 | Synchronisation iCloud (désactivée par défaut) | Votre base de données iCloud privée | Quand vous l’activez |
 | Synchronisation auto-hébergée (désactivée par défaut) | Le serveur compatible gPodder que vous indiquez | Quand vous l’activez |
 

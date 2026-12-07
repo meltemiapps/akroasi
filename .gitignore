@@ -12,3 +12,7 @@ App/Support/Info.plist
 Config/Local.xcconfig
 # Local helper with machine paths
 scripts/.build-agent.unused
+
+# Screen recordings (made for App Review, never committed)
+*.mp4
+*.mov

@@ -28,7 +28,7 @@ Escucha podcasts sin cuentas ni rastreo. Capítulos, transcripciones, clips, emi
 
 Akroasi es un reproductor de podcasts abierto y privado para iPhone, iPad y Mac. Sin cuentas, sin rastreo y sin servidores nuestros: tus datos se quedan en tu dispositivo.
 
-Busca en el directorio de podcasts de Apple por programa, presentador o invitado, y sigue tus programas sin crear ninguna cuenta. Escucha con capítulos y transcripciones en las que puedes buscar, recorta clips de tus momentos favoritos y crea emisoras con los últimos episodios de los programas que elijas.
+Busca a la vez en el Podcast Index abierto y en el directorio de podcasts de Apple por programa, presentador o productor, encuentra episodios por invitado, y sigue tus programas sin crear ninguna cuenta. Escucha con capítulos y transcripciones en las que puedes buscar, recorta clips de tus momentos favoritos y crea emisoras con los últimos episodios de los programas que elijas.
 
 Akroasi es compatible con Podcasting 2.0: capítulos, transcripciones, personas, fragmentos destacados por el editor y Value 4 Value. Con un Boost apoyas directamente a los creadores a través de tu propio monedero Lightning; la app nunca guarda dinero ni ve los pagos.
 
@@ -46,7 +46,7 @@ Funciones:
 • Sincronización opcional con iCloud o con un servidor gPodder propio
 • Diseño Liquid Glass con dos aspectos: Egeo y Claro
 
-(1421/4000)
+(1495/4000)
 
 ## Keywords
 
@@ -54,8 +54,6 @@ reproductor,episodios,capítulos,transcripción,clips,emisoras,descargas,tempori
 
 (98/100)
 
-## What's new (0.3.0)
+## What's new
 
-Akroasi ya está disponible en español, inglés, griego, italiano y francés, y usa el idioma de tu dispositivo. Si lo prefieres, puedes elegir otro idioma solo para esta app en Ajustes.
-
-(183/4000)
+Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.

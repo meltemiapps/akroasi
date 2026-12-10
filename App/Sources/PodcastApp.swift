@@ -10,6 +10,7 @@ struct PodcastApp: App {
     #endif
     @State private var model = AppModel()
     @AppStorage(SettingsKey.skin) private var skinRaw = Skin.aegean.rawValue
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         #if os(macOS)
@@ -19,6 +20,18 @@ struct PodcastApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if os(tvOS)
+            TVRootView()
+                .environment(model)
+                .environment(model.player)
+                .skinned(Skin(stored: skinRaw))
+                .modelContainer(model.container)
+                .task {
+                    // The manifest is this Apple TV's source of record: rebuild from it before refreshing.
+                    await model.rebuildFromManifestIfNeeded()
+                    await model.refreshAll()
+                }
+            #else
             RootView()
                 .environment(model)
                 .environment(model.player)
@@ -31,11 +44,18 @@ struct PodcastApp: App {
                     #endif
                     await model.refreshAll()
                 }
+            #endif
+        }
+        // Leaving the foreground: write any pending manifest change now rather than after the debounce.
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { model.manifests.flush() }
         }
         #if os(macOS)
         .defaultSize(width: 1200, height: 800) // room for the sidebar, the list and the window-wide player bar
         #endif
+        #if !os(tvOS)
         .commands { PlayerCommands(model: model) }
+        #endif
 
         #if os(macOS)
         Settings {
@@ -104,6 +124,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 #endif
 
+#if !os(tvOS)
 /// Menu bar and keyboard shortcuts: Space play/pause, arrows to skip, Cmd+F to search the transcript.
 struct PlayerCommands: Commands {
     let model: AppModel
@@ -138,3 +159,4 @@ struct PlayerCommands: Commands {
         }
     }
 }
+#endif

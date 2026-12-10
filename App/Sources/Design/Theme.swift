@@ -168,7 +168,11 @@ extension View {
 
     /// The skin's backdrop behind a scrolling screen, form or sheet.
     func skinBackdrop() -> some View {
+        #if os(tvOS)
+        background(SkinBackground().ignoresSafeArea()) // tvOS lists draw no content background to hide
+        #else
         scrollContentBackground(.hidden).background(SkinBackground().ignoresSafeArea())
+        #endif
     }
 }
 

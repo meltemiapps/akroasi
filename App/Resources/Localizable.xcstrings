@@ -14307,6 +14307,46 @@
         }
       }
     },
+    "Your subscriptions, queue and resume points, stored in your private iCloud; nothing goes to us. Off when iCloud is off.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι συνδρομές σας, τα Επόμενα και τα σημεία συνέχισης, αποθηκευμένα στο ιδιωτικό σας iCloud· τίποτα δεν έρχεται σε εμάς. Ανενεργό όταν το iCloud είναι ανενεργό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus suscripciones, «A continuación» y los puntos donde lo dejaste, guardados en tu iCloud privado; nada nos llega a nosotros. Desactivada cuando iCloud está desactivado."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus suscripciones, «A continuación» y los puntos donde lo dejaste, guardados en tu iCloud privado; nada nos llega a nosotros. Desactivada cuando iCloud está desactivado."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus suscripciones, «A continuación» y los puntos donde lo dejaste, guardados en tu iCloud privado; nada nos llega a nosotros. Desactivada cuando iCloud está desactivado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos abonnements, la liste À suivre et vos points de reprise, stockés dans votre iCloud privé ; rien ne nous parvient. Désactivée quand iCloud est désactivé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue iscrizioni, In coda e i punti di ripresa, salvati nel tuo iCloud privato; a noi non arriva nulla. Disattivata quando iCloud è disattivato."
+          }
+        }
+      }
+    },
     "gPodder-compatible, such as Nextcloud gPodder Sync. HTTPS only. Your password is stored in the Keychain on this device.": {
       "localizations": {
         "el": {
@@ -14383,6 +14423,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud key-value sync": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συγχρονισμός κλειδιών-τιμών iCloud"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización clave-valor de iCloud"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización clave-valor de iCloud"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronización clave-valor de iCloud"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisation clé-valeur iCloud"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sincronizzazione chiave-valore iCloud"
           }
         }
       }

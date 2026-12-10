@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Generates the Xcode project, runs the PodcastKit unit tests, and builds the app for iOS Simulator and macOS.
+# Generates the Xcode project, runs the PodcastKit unit tests, and builds the app for iOS Simulator, tvOS Simulator and macOS.
 # Run on the Mac:  ./scripts/bootstrap.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,6 +16,10 @@ echo "== PodcastKit tests (macOS)"
 echo "== Build for iOS Simulator"
 xcodebuild -project Akroasi.xcodeproj -scheme Akroasi \
   -destination 'generic/platform=iOS Simulator' -configuration Debug -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build -quiet
+
+echo "== Build for tvOS Simulator"
+xcodebuild -project Akroasi.xcodeproj -scheme Akroasi \
+  -destination 'generic/platform=tvOS Simulator' -configuration Debug -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build -quiet
 
 echo "== Build for macOS"
 xcodebuild -project Akroasi.xcodeproj -scheme Akroasi \

@@ -7,6 +7,10 @@ import PodcastCore
 public final class LibraryStore {
     public let context: ModelContext
 
+    /// Called after any change the library manifest carries (follows, Up Next, resume points, played state).
+    /// `ManifestStore` uses it to schedule a debounced write.
+    public var onChange: (() -> Void)?
+
     public init(context: ModelContext) { self.context = context }
 
     // MARK: Shows
@@ -44,6 +48,7 @@ public final class LibraryStore {
             return s
         }()
         apply(feed, to: show, validators: validators)
+        onChange?()
         return show
     }
 
@@ -106,6 +111,7 @@ public final class LibraryStore {
     public func unsubscribe(_ show: Show) {
         context.delete(show)
         try? context.save()
+        onChange?()
     }
 
     // MARK: Episodes
@@ -141,6 +147,7 @@ public final class LibraryStore {
         episode.position = max(0, seconds)
         episode.lastPlayedAt = Date()
         if episode.duration > 0, seconds >= episode.duration - 30 { episode.isPlayed = true }
+        onChange?()
     }
 
     public func setPlayed(_ episode: Episode, _ played: Bool) {
@@ -148,6 +155,7 @@ public final class LibraryStore {
         episode.position = played ? episode.duration : 0
         if played { dequeue(episode) }
         try? context.save()
+        onChange?()
     }
 
     // MARK: Up Next queue
@@ -180,6 +188,7 @@ public final class LibraryStore {
     private func renumber(_ q: [Episode]) {
         for (i, e) in q.enumerated() { e.queueIndex = i }
         try? context.save()
+        onChange?()
     }
 
     // MARK: Clips

@@ -58,7 +58,9 @@ public final class PlaybackEngine {
     public var isMuted: Bool { get { player.isMuted } set { player.isMuted = newValue } }
     private let store: LibraryStore
     private let feeds: FeedService
+    #if !os(tvOS)
     private let downloads: DownloadManager
+    #endif
     private var timeObserver: Any?
     private var boundaryObserver: Any?
     private var endObserver: NSObjectProtocol?
@@ -67,10 +69,22 @@ public final class PlaybackEngine {
     private var sleepTask: Task<Void, Never>?
     private var artwork: MPMediaItemArtwork?
 
+    #if os(tvOS)
+    public init(store: LibraryStore, feeds: FeedService) {
+        self.store = store
+        self.feeds = feeds
+        setUp()
+    }
+    #else
     public init(store: LibraryStore, feeds: FeedService, downloads: DownloadManager) {
         self.store = store
         self.feeds = feeds
         self.downloads = downloads
+        setUp()
+    }
+    #endif
+
+    private func setUp() {
         player.automaticallyWaitsToMinimizeStalling = true
         configureSession()
         configureRemoteCommands()
@@ -108,7 +122,11 @@ public final class PlaybackEngine {
         transcript = nil
         duration = episode.duration
         position = episode.position
+        #if os(tvOS)
+        let url = episode.enclosureURL // streamed: tvOS has no downloads
+        #else
         let url = downloads.localURL(for: episode) ?? episode.enclosureURL
+        #endif
         guard let url else { lastError = String(localized: "This episode has no audio file.", bundle: .module); return }
         let asset = AVURLAsset(url: url, options: [AVURLAssetHTTPUserAgentKey: PrivacyHTTPClient.genericAgent])
         let item = AVPlayerItem(asset: asset)
@@ -281,7 +299,7 @@ public final class PlaybackEngine {
     // MARK: Audio session
 
     private func configureSession() {
-        #if os(iOS)
+        #if os(iOS) || os(tvOS)
         let s = AVAudioSession.sharedInstance()
         try? s.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
@@ -305,7 +323,9 @@ public final class PlaybackEngine {
 
     /// Activation can block while the system sets up the route, so it never runs on the main thread.
     private func activateSession() {
-        #if os(iOS)
+        #if os(tvOS)
+        DispatchQueue.global(qos: .userInitiated).async { try? AVAudioSession.sharedInstance().setActive(true) }
+        #elseif os(iOS)
         if #available(iOS 27.0, *) {
             AVAudioSession.sharedInstance().activate(options: []) { _, _ in }
         } else {

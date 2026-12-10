@@ -69,6 +69,7 @@ struct PrivacyView: View {
             Request(name: "Podcast search — Apple's podcast directory", detail: "On by default. Sent only what you type and the store regions searched (and your region, for popular shows). No account, identifier or history.", on: appleDirectory),
             Request(name: "Podcast search — Podcast Index", detail: "The open Podcasting 2.0 directory, on by default. Sent only what you type, and whether the Value filter is on. No account, identifier or history.", on: model.podcastIndexCredentials != nil),
             Request(name: "iCloud sync", detail: "Your private CloudKit database, under your Apple Account.", on: iCloud),
+            Request(name: "iCloud key-value sync", detail: "Your subscriptions, queue and resume points, stored in your private iCloud; nothing goes to us. Off when iCloud is off.", on: model.manifests.isMirroring),
             Request(name: "Self-hosted sync", detail: "Only to the gPodder-compatible server you enter.", on: gpodder),
             Request(name: "Value 4 Value", detail: "None from this app. Boosts open your own wallet app; the boost history stays on this device.", on: false)
         ]

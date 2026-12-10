@@ -1,3 +1,4 @@
+#if !os(tvOS) // Apple TV streams only: no downloads, and no space to keep them.
 import Foundation
 import Observation
 import PodcastCore
@@ -120,3 +121,4 @@ extension DownloadManager: URLSessionDownloadDelegate {
         }
     }
 }
+#endif

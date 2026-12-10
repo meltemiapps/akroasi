@@ -47,8 +47,15 @@ final class AppModel {
     let store: LibraryStore
     let http: PrivacyHTTPClient
     let feeds: FeedService
+    #if !os(tvOS)
     let downloads: DownloadManager
+    #endif
     let player: PlaybackEngine
+    /// The library manifest in UserDefaults and, when the device is signed in to iCloud, iCloud key-value storage.
+    /// Every device publishes its library to it; on Apple TV it is the source of record.
+    let manifests: ManifestStore
+    /// True while Apple TV is following the shows from the manifest.
+    var isRebuilding = false
 
     var isRefreshing = false
     var lastMessage: String?
@@ -86,8 +93,19 @@ final class AppModel {
         let mode = PrivacyHTTPClient.UserAgent(rawValue: defaults.string(forKey: SettingsKey.userAgentMode) ?? "") ?? .generic
         http = PrivacyHTTPClient(userAgent: mode, customUserAgent: defaults.string(forKey: SettingsKey.customUserAgent) ?? "")
         feeds = FeedService(http: http)
+        #if os(tvOS)
+        player = PlaybackEngine(store: store, feeds: feeds)
+        #else
         downloads = DownloadManager()
         player = PlaybackEngine(store: store, feeds: feeds, downloads: downloads)
+        #endif
+        #if DEBUG
+        // The sample library is for screenshots: it never reads or writes the real manifest.
+        manifests = SampleLibrary.isActive ? ManifestStore(defaults: UserDefaults(suiteName: "AkroasiSampleManifest") ?? .standard, cloud: nil)
+                                           : ManifestStore(cloud: Self.manifestCloud)
+        #else
+        manifests = ManifestStore(cloud: Self.manifestCloud)
+        #endif
         applyPlaybackSettings()
         // UI test runs pass `-AkroasiMuted YES` so playback is silent.
         player.isMuted = defaults.bool(forKey: "AkroasiMuted")
@@ -101,6 +119,7 @@ final class AppModel {
         if SampleLibrary.isActive { Task { await SampleLibrary.seed(self) } }
         #endif
 
+        #if !os(tvOS)
         downloads.onFinished = { [weak self] key, fileName in
             guard let self, let ep = self.store.episode(key: key) else { return }
             ep.localFileName = fileName
@@ -108,7 +127,72 @@ final class AppModel {
             try? self.store.context.save()
             self.libraryVersion += 1
         }
+        #endif
+
+        // Library changes publish to the manifest (debounced). Not during an Apple TV rebuild: until it finishes,
+        // the half-built library (no Up Next yet) must not overwrite the manifest it is being built from.
+        let store = self.store
+        manifests.source = { store.manifest() }
+        store.onChange = { [weak self] in
+            guard let self, !self.isRebuilding else { return }
+            self.manifests.scheduleWrite()
+        }
+        #if os(tvOS)
+        manifests.onExternalChange = { [weak self] m in
+            Task { await self?.applyManifest(m) }
+        }
+        #else
+        // Publish the existing library once at launch, so a library from before the manifest existed reaches it.
+        manifests.scheduleWrite()
+        #endif
     }
+
+    // MARK: Library manifest
+
+    /// Where the manifest is mirrored. On iPhone, iPad and Mac only when the listener has turned on iCloud sync
+    /// (off by default, as the privacy screen promises); Apple TV has no library of its own to keep, so there it
+    /// follows the Apple TV's iCloud sign-in. Either way nothing is sent when the device is not signed in to iCloud.
+    static var manifestCloud: NSUbiquitousKeyValueStore? {
+        #if os(tvOS)
+        ManifestStore.availableCloudStore()
+        #else
+        UserDefaults.standard.bool(forKey: SettingsKey.iCloudSync) ? ManifestStore.availableCloudStore() : nil
+        #endif
+    }
+
+    #if os(tvOS)
+    @ObservationIgnored private var pendingManifest: LibraryManifest?
+
+    /// At launch: if this Apple TV has no library yet but the manifest lists shows, follow them, then restore
+    /// Up Next and resume points. Otherwise just bring the library in line with the manifest.
+    func rebuildFromManifestIfNeeded() async {
+        await applyManifest(manifests.manifest)
+    }
+
+    /// Follows shows the manifest lists that this Apple TV does not have (four feeds at a time, through the
+    /// privacy client), then applies speeds, trims, resume points and Up Next. Safe to call repeatedly.
+    func applyManifest(_ m: LibraryManifest) async {
+        guard !m.isEmpty else { return }
+        // A change that lands mid-rebuild is applied straight after it.
+        guard !isRebuilding else { pendingManifest = m; return }
+        isRebuilding = true
+        defer {
+            isRebuilding = false
+            libraryVersion += 1
+            manifests.scheduleWrite() // the rebuilt library, merged with the manifest, once
+            if let next = pendingManifest { pendingManifest = nil; Task { await applyManifest(next) } }
+        }
+        let feeds = self.feeds
+        let result = await LibraryRebuild(store: store) { url in
+            guard case let .updated(feed, validators, _) = try await feeds.fetchFeed(url) else { throw URLError(.cannotParseResponse) }
+            return (feed, validators)
+        }.run(m)
+        // Shows that failed stay in the manifest and are tried again at the next launch or change.
+        if !result.failed.isEmpty {
+            lastMessage = String(localized: "\(result.failed.count) couldn't be reached", comment: "OPML import result: shows that failed; plural by count")
+        }
+    }
+    #endif
 
     func applyPlaybackSettings() {
         let d = UserDefaults.standard
@@ -174,12 +258,14 @@ final class AppModel {
     }
 
     private func autoDownloadNewEpisodes() {
+        #if !os(tvOS)
         for show in store.allShows() where show.autoDownload {
             for ep in (show.episodes ?? []).sorted(by: { ($0.publishedAt ?? .distantPast) > ($1.publishedAt ?? .distantPast) }).prefix(2)
             where !ep.isPlayed && ep.downloadState == .none {
                 downloads.download(ep)
             }
         }
+        #endif
     }
 
     // MARK: Directory search
@@ -285,7 +371,9 @@ final class AppModel {
 
     func markPlayed(_ episode: Episode, _ played: Bool) {
         store.setPlayed(episode, played)
+        #if !os(tvOS)
         if played, UserDefaults.standard.bool(forKey: SettingsKey.removeAfterPlayed) { downloads.remove(episode) }
+        #endif
         libraryVersion += 1
     }
 

@@ -5,6 +5,7 @@ options:
   deploymentTarget:
     iOS: "26.0"
     macOS: "26.0"
+    tvOS: "26.0"
   createIntermediateGroups: true
   # English (British spelling) is the base language. The other localisations are listed under CFBundleLocalizations.
   developmentLanguage: en
@@ -17,9 +18,16 @@ packages:
 targets:
   Akroasi:
     type: application
-    supportedDestinations: [iOS, macOS]
+    # One app, one bundle ID (universal purchase). Apple TV gets its own minimal shell (App/Sources/TV) instead of
+    # the iPhone, iPad and Mac views.
+    supportedDestinations: [iOS, macOS, tvOS]
     sources:
       - path: App/Sources
+        excludes: [Views/**, TV/**]
+      - path: App/Sources/Views
+        destinationFilters: [iOS, macOS]
+      - path: App/Sources/TV
+        destinationFilters: [tvOS]
       - path: App/Resources
         buildPhase: resources
     dependencies:

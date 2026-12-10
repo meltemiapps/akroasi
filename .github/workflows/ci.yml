@@ -26,7 +26,7 @@ jobs:
         run: swift test --package-path Packages/PodcastKit
 
   macos:
-    name: macOS (package tests, iOS and macOS builds)
+    name: macOS (package tests, iOS, tvOS and macOS builds)
     # Standard GitHub-hosted runner (the Xcode 27 image), free for public repositories.
     # Do not change to a -large/-xlarge runner (billed).
     runs-on: xcode-27
@@ -50,6 +50,11 @@ jobs:
         run: |
           xcodebuild build -project Akroasi.xcodeproj -scheme Akroasi \
             -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+      - name: Build for tvOS (simulator)
+        run: |
+          xcodebuild build -project Akroasi.xcodeproj -scheme Akroasi \
+            -destination 'generic/platform=tvOS Simulator' \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
       - name: Build for macOS
         # Ad-hoc ("Sign to Run Locally") signing: no team or certificate. iCloud and push entitlements

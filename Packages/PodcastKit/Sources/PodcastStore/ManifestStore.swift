@@ -86,6 +86,15 @@ public final class ManifestStore {
         save(merged)
     }
 
+    /// Records an unfollow straight away, so the next write (which merges with the stored manifest) cannot bring the
+    /// show back, and other devices drop it.
+    public func recordRemoval(feedURL: String) {
+        var m = manifest
+        m.recordRemoval(feedURL: feedURL)
+        m.updatedAt = Date()
+        save(m)
+    }
+
     /// Replaces the stored manifest (used after a rebuild or merge has been applied).
     public func save(_ m: LibraryManifest) {
         // Kept exactly as stored (whole-second dates), so equal manifests compare equal across launches.

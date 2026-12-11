@@ -4,7 +4,7 @@ PRODUCT_BUNDLE_IDENTIFIER = com.meltemiapps.akroasi
 // Signing team: set DEVELOPMENT_TEAM in Config/Local.xcconfig (git-ignored, included at the end).
 DEVELOPMENT_TEAM =
 
-MARKETING_VERSION = 1.0.0
+MARKETING_VERSION = 1.1.0
 CURRENT_PROJECT_VERSION = 1
 SWIFT_VERSION = 5.0
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
@@ -20,8 +20,8 @@ CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = App/Support/App-iOS.entitlements
 CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = App/Support/App-macOS.entitlements
 CODE_SIGN_ENTITLEMENTS[sdk=appletv*] = App/Support/App-tvOS.entitlements
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
-// tvOS needs a layered "App Icon & Top Shelf Image" brand asset, which does not exist yet (Milestone 3).
-ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletv*] =
+// tvOS uses the layered brand asset (app icon stacks and Top Shelf images).
+ASSETCATALOG_COMPILER_APPICON_NAME[sdk=appletv*] = App Icon & Top Shelf Image
 INFOPLIST_KEY_CFBundleDisplayName = $(APP_DISPLAY_NAME)
 
 // Formerly XcodeGen presets / target settings; kept here so nothing overrides this file.

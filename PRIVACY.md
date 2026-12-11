@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 7 December 2026
+Last updated: 10 December 2026
 
 This app is built so that we learn nothing about you. There is no account to create, and no server of ours to send anything to.
 
@@ -23,11 +23,16 @@ Your subscriptions, listening history, playback positions, Up Next queue, clips,
 | Podcast search — Apple's podcast directory (on by default; can be turned off in Settings) | Apple (itunes.apple.com, and rss.marketingtools.apple.com for the popular list) | Only what you type in Search and the store regions searched (yours, plus Greece and the US); your region code for the popular list |
 | Podcast search — Podcast Index (on by default) | The Podcast Index (api.podcastindex.org), or a proxy you choose, with the app's key or your own | Only what you type in Search, and whether the Value filter is on |
 | iCloud sync (off by default) | Your private iCloud database | When you turn it on |
+| Library summary for Apple TV (iCloud key-value storage) | Your private iCloud | On iPhone, iPad and Mac only when iCloud sync is on; on Apple TV whenever it is signed in to iCloud. Holds the shows you follow and unfollow, Up Next, and where you stopped or finished each episode |
 | Self-hosted sync (off by default) | The gPodder-compatible server you enter | When you turn it on |
 
 Searches send only the typed text: no account, identifier or search history. Requests carry no cookies, no account and no device identifier. The User-Agent is generic by default and can be changed in Settings.
 
 Publishers and hosts receive your IP address when your device fetches their files, as with any web request. What they do with it is governed by their own policies.
+
+## Apple TV
+
+Apple TV keeps no permanent library of its own: tvOS may clear an app's storage at any time. The Apple TV app rebuilds your library from the summary above by fetching each show's feed from its publisher, and streams episodes without downloading them. If iCloud sync is off on your other devices, Apple TV starts with an empty library and you can follow shows on it directly.
 
 ## Value 4 Value
 

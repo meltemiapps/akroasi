@@ -117,7 +117,7 @@ struct LibraryManifestTests {
         // Written back as the current version.
         let again = try LibraryManifest.decode(m.encoded())
         #expect(again == m)
-        #expect(String(decoding: try m.encoded(), as: UTF8.self).contains(#""v":2"#))
+        #expect(String(decoding: try m.encoded(), as: UTF8.self).contains("\"v\":\(LibraryManifest.currentSchemaVersion)"))
     }
 
     @Test func versionMissingIsTreatedAsVersion1AndUnknownKeysAreIgnored() throws {

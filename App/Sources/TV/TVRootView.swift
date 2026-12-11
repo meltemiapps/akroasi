@@ -17,9 +17,26 @@ struct TVRootView: View {
             Tab("Library", systemImage: "books.vertical") { NavigationStack { TVLibraryView() } }
             Tab("Search", systemImage: "magnifyingglass") { NavigationStack { TVSearchView() } }
         }
+        .background { TVWallpaper() }
         .alert("Notice", isPresented: Binding(get: { model.lastMessage != nil }, set: { if !$0 { model.lastMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(model.lastMessage ?? "") }
+    }
+}
+
+/// The Akroasi water wallpaper behind every Apple TV screen, dimmed so text and focus effects stay readable
+/// (more so with Reduce Transparency or Increase Contrast).
+struct TVWallpaper: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    var body: some View {
+        Image("TVWallpaper")
+            .resizable()
+            .scaledToFill()
+            .overlay(Color.black.opacity(reduceTransparency || contrast == .increased ? 0.65 : 0.42))
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 

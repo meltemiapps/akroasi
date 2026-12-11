@@ -10,6 +10,8 @@ public final class LibraryStore {
     /// Called after any change the library manifest carries (follows, Up Next, resume points, played state).
     /// `ManifestStore` uses it to schedule a debounced write.
     public var onChange: (() -> Void)?
+    /// Called with a show's feed URL just before it is unfollowed, so the unfollow reaches the listener's other devices.
+    public var onUnsubscribe: ((String) -> Void)?
 
     public init(context: ModelContext) { self.context = context }
 
@@ -109,6 +111,7 @@ public final class LibraryStore {
     }
 
     public func unsubscribe(_ show: Show) {
+        onUnsubscribe?(show.feedURLString)
         context.delete(show)
         try? context.save()
         onChange?()
@@ -153,6 +156,7 @@ public final class LibraryStore {
     public func setPlayed(_ episode: Episode, _ played: Bool) {
         episode.isPlayed = played
         episode.position = played ? episode.duration : 0
+        episode.lastPlayedAt = Date() // when it was marked, so the newer state wins on other devices
         if played { dequeue(episode) }
         try? context.save()
         onChange?()

@@ -137,11 +137,19 @@ final class AppModel {
             guard let self, !self.isRebuilding else { return }
             self.manifests.scheduleWrite()
         }
+        store.onUnsubscribe = { [weak self] feedURL in self?.manifests.recordRemoval(feedURL: feedURL) }
         #if os(tvOS)
         manifests.onExternalChange = { [weak self] m in
             Task { await self?.applyManifest(m) }
         }
         #else
+        // From Apple TV (or another device): resume points, finished episodes and unfollows. Shows and Up Next
+        // already sync here through iCloud sync, so they are not rebuilt from the manifest.
+        manifests.onExternalChange = { [weak self] m in
+            guard let self else { return }
+            self.store.applyManifestState(m, includeQueue: false)
+            self.libraryVersion += 1
+        }
         // Publish the existing library once at launch, so a library from before the manifest existed reaches it.
         manifests.scheduleWrite()
         #endif

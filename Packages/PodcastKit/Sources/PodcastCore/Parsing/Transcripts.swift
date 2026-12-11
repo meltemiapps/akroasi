@@ -27,11 +27,24 @@ public struct TranscriptCue: Sendable, Equatable, Codable, Hashable, Identifiabl
     }
 }
 
-public struct Transcript: Sendable, Equatable {
+public struct Transcript: Sendable, Equatable, Codable {
     public var cues: [TranscriptCue]
     /// True when the source had timing (SRT, VTT, JSON). HTML and plain text are shown unsynced.
     public var isTimed: Bool
-    public init(cues: [TranscriptCue], isTimed: Bool) { self.cues = cues; self.isTimed = isTimed }
+    /// Made on this device by speech recognition (live captions), not published with the episode.
+    public var isGenerated: Bool
+    public init(cues: [TranscriptCue], isTimed: Bool, isGenerated: Bool = false) {
+        self.cues = cues; self.isTimed = isTimed; self.isGenerated = isGenerated
+    }
+
+    enum CodingKeys: String, CodingKey { case cues, isTimed, isGenerated }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        cues = try c.decode([TranscriptCue].self, forKey: .cues)
+        isTimed = try c.decodeIfPresent(Bool.self, forKey: .isTimed) ?? true
+        isGenerated = try c.decodeIfPresent(Bool.self, forKey: .isGenerated) ?? false
+    }
 
     /// Index of the cue to highlight at `time`: the latest cue that has started. O(log n).
     public func cueIndex(at time: TimeInterval) -> Int? {

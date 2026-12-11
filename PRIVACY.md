@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 10 December 2026
+Last updated: 11 December 2026
 
 This app is built so that we learn nothing about you. There is no account to create, and no server of ours to send anything to.
 
@@ -10,7 +10,7 @@ Nothing. The app contains no analytics, telemetry, crash reporting, advertising 
 
 ## What stays on your device
 
-Your subscriptions, listening history, playback positions, Up Next queue, clips, stations, boost history, downloads and settings are stored on your device. Passwords for optional sync servers and directory API secrets are stored in the device Keychain.
+Your subscriptions, listening history, playback positions, Up Next queue, clips, stations, boost history, downloads, captions made on the device and settings are stored on your device. Passwords for optional sync servers and directory API secrets are stored in the device Keychain.
 
 ## Network requests the app makes
 
@@ -24,11 +24,16 @@ Your subscriptions, listening history, playback positions, Up Next queue, clips,
 | Podcast search — Podcast Index (on by default) | The Podcast Index (api.podcastindex.org), or a proxy you choose, with the app's key or your own | Only what you type in Search, and whether the Value filter is on |
 | iCloud sync (off by default) | Your private iCloud database | When you turn it on |
 | Library summary for Apple TV (iCloud key-value storage) | Your private iCloud | On iPhone, iPad and Mac only when iCloud sync is on; on Apple TV whenever it is signed in to iCloud. Holds the shows you follow and unfollow, Up Next, and where you stopped or finished each episode |
+| Speech model for captions (iPhone, iPad and Mac) | Apple, through the system's own speech-model download | Only the first time you create or show captions in a language. Says which language model to fetch; no audio or text is sent |
 | Self-hosted sync (off by default) | The gPodder-compatible server you enter | When you turn it on |
 
 Searches send only the typed text: no account, identifier or search history. Requests carry no cookies, no account and no device identifier. The User-Agent is generic by default and can be changed in Settings.
 
 Publishers and hosts receive your IP address when your device fetches their files, as with any web request. What they do with it is governed by their own policies.
+
+## Captions
+
+For episodes without a publisher transcript, the app can make captions on your iPhone, iPad or Mac with Apple's on-device speech recognition. The audio is analysed on the device and never sent anywhere. Captions of a downloaded episode are kept on that device only (they are not synced); live captions while streaming are discarded unless you keep them. Making captions automatically for new downloads is off by default.
 
 ## Apple TV
 

@@ -3216,6 +3216,46 @@
         }
       }
     },
+    "Couldn't create captions.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η δημιουργία υποτίτλων."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han podido crear los subtítulos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron crear los subtítulos."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron crear los subtítulos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de créer les sous-titres."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile creare i sottotitoli."
+          }
+        }
+      }
+    },
     "Couldn't follow this podcast.": {
       "localizations": {
         "el": {
@@ -3452,6 +3492,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossibile accedere. Controlla indirizzo, nome utente e password per app."
+          }
+        }
+      }
+    },
+    "Create captions": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργία υποτίτλων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear subtítulos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear subtítulos"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear subtítulos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer des sous-titres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea sottotitoli"
+          }
+        }
+      }
+    },
+    "Create captions automatically": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτόματη δημιουργία υποτίτλων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear subtítulos automáticamente"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear subtítulos automáticamente"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear subtítulos automáticamente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer des sous-titres automatiquement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea sottotitoli automaticamente"
+          }
+        }
+      }
+    },
+    "Creating captions…": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργία υποτίτλων…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creando subtítulos…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creando subtítulos…"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creando subtítulos…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Création des sous-titres…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creazione dei sottotitoli…"
           }
         }
       }
@@ -4019,6 +4179,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gli episodi scaricati si ascoltano anche senza connessione."
+          }
+        }
+      }
+    },
+    "Downloaded from Apple by the system the first time you make captions in a language. The audio is analysed on this device and never sent anywhere.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το κατεβάζει το σύστημα από την Apple την πρώτη φορά που δημιουργείτε υπότιτλους σε μια γλώσσα. Ο ήχος αναλύεται σε αυτή τη συσκευή και δεν αποστέλλεται πουθενά."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sistema lo descarga de Apple la primera vez que creas subtítulos en un idioma. El audio se analiza en este dispositivo y nunca se envía a ningún sitio."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sistema lo descarga de Apple la primera vez que creas subtítulos en un idioma. El audio se analiza en este dispositivo y nunca se envía a ningún lado."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El sistema lo descarga de Apple la primera vez que creas subtítulos en un idioma. El audio se analiza en este dispositivo y nunca se envía a ningún lado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le système le télécharge auprès d’Apple la première fois que vous créez des sous-titres dans une langue. L’audio est analysé sur cet appareil et n’est jamais envoyé nulle part."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il sistema lo scarica da Apple la prima volta che crei sottotitoli in una lingua. L’audio viene analizzato su questo dispositivo e non viene mai inviato altrove."
           }
         }
       }
@@ -4910,6 +5110,46 @@
         }
       }
     },
+    "For downloaded episodes without a transcript, made on this device; the audio never leaves it. The first time, your device downloads the speech model for the language from Apple. Some languages aren't available.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για επεισόδια που έχετε κατεβάσει και δεν διαθέτουν απομαγνητοφώνηση. Δημιουργούνται σε αυτή τη συσκευή· ο ήχος δεν φεύγει ποτέ από αυτήν. Την πρώτη φορά, η συσκευή κατεβάζει από την Apple το μοντέλο ομιλίας για τη γλώσσα. Ορισμένες γλώσσες δεν είναι διαθέσιμες."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para los episodios descargados sin transcripción, creados en este dispositivo; el audio nunca sale de él. La primera vez, el dispositivo descarga de Apple el modelo de voz del idioma. Algunos idiomas no están disponibles."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para los episodios descargados sin transcripción, creados en este dispositivo; el audio nunca sale de él. La primera vez, el dispositivo descarga de Apple el modelo de voz del idioma. Algunos idiomas no están disponibles."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para los episodios descargados sin transcripción, creados en este dispositivo; el audio nunca sale de él. La primera vez, el dispositivo descarga de Apple el modelo de voz del idioma. Algunos idiomas no están disponibles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les épisodes téléchargés sans transcription, créés sur cet appareil ; l’audio ne le quitte jamais. La première fois, l’appareil télécharge auprès d’Apple le modèle vocal de la langue. Certaines langues ne sont pas disponibles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per gli episodi scaricati senza trascrizione, creati su questo dispositivo; l’audio non lo lascia mai. La prima volta il dispositivo scarica da Apple il modello vocale della lingua. Alcune lingue non sono disponibili."
+          }
+        }
+      }
+    },
     "From the publisher or their host, when you stream or download.": {
       "localizations": {
         "el": {
@@ -5026,6 +5266,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dall'editore, solo quando apri un episodio."
+          }
+        }
+      }
+    },
+    "Generated on this device": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δημιουργήθηκε σε αυτή τη συσκευή"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generado en este dispositivo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generado en este dispositivo"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generado en este dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Généré sur cet appareil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generato su questo dispositivo"
           }
         }
       }
@@ -5554,6 +5834,46 @@
         }
       }
     },
+    "Keep": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διατήρηση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva"
+          }
+        }
+      }
+    },
     "Language": {
       "localizations": {
         "el": {
@@ -6072,6 +6392,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Live"
+          }
+        }
+      }
+    },
+    "Live captions": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ζωντανοί υπότιτλοι"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtítulos en directo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtítulos en vivo"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtítulos en vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous-titres en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sottotitoli in tempo reale"
           }
         }
       }
@@ -11142,6 +11502,46 @@
         }
       }
     },
+    "Saves these captions for this episode": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αποθηκεύει αυτούς τους υπότιτλους για το επεισόδιο"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda estos subtítulos para este episodio"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda estos subtítulos para este episodio"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda estos subtítulos para este episodio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistre ces sous-titres pour cet épisode"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva questi sottotitoli per l’episodio"
+          }
+        }
+      }
+    },
     "Search": {
       "localizations": {
         "el": {
@@ -11979,6 +12379,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impostazioni del programma"
+          }
+        }
+      }
+    },
+    "Show live captions": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εμφάνιση ζωντανών υποτίτλων"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar subtítulos en directo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar subtítulos en vivo"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar subtítulos en vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les sous-titres en direct"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra sottotitoli in tempo reale"
           }
         }
       }
@@ -13144,6 +13584,46 @@
         }
       }
     },
+    "Speech model for captions": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μοντέλο ομιλίας για υπότιτλους"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de voz para subtítulos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de voz para subtítulos"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelo de voz para subtítulos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modèle vocal pour les sous-titres"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modello vocale per i sottotitoli"
+          }
+        }
+      }
+    },
     "Speed": {
       "localizations": {
         "el": {
@@ -13310,6 +13790,46 @@
         }
       }
     },
+    "Starting live captions…": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Έναρξη ζωντανών υποτίτλων…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando subtítulos en directo…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando subtítulos en vivo…"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciando subtítulos en vivo…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrage des sous-titres en direct…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvio dei sottotitoli in tempo reale…"
+          }
+        }
+      }
+    },
     "Starts at": {
       "localizations": {
         "el": {
@@ -13467,6 +13987,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stazioni"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διακοπή"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompi"
           }
         }
       }
@@ -14153,6 +14713,46 @@
         }
       }
     },
+    "This episode doesn't publish a transcript, and captions in %@ aren't available on this device.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το επεισόδιο δεν διαθέτει απομαγνητοφώνηση, και οι υπότιτλοι στη γλώσσα «%@» δεν είναι διαθέσιμοι σε αυτή τη συσκευή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción y los subtítulos en %@ no están disponibles en este dispositivo."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción y los subtítulos en %@ no están disponibles en este dispositivo."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción y los subtítulos en %@ no están disponibles en este dispositivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet épisode ne propose pas de transcription, et les sous-titres en %@ ne sont pas disponibles sur cet appareil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo episodio non ha una trascrizione e i sottotitoli in %@ non sono disponibili su questo dispositivo."
+          }
+        }
+      }
+    },
     "This episode doesn't publish a transcript.": {
       "localizations": {
         "el": {
@@ -14189,6 +14789,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questo episodio non ha una trascrizione."
+          }
+        }
+      }
+    },
+    "This episode doesn't publish a transcript. Akroasi can create captions on this device; the audio never leaves it.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το επεισόδιο δεν διαθέτει απομαγνητοφώνηση. Η Akroasi μπορεί να δημιουργήσει υπότιτλους σε αυτή τη συσκευή· ο ήχος δεν φεύγει ποτέ από αυτήν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción. Akroasi puede crear subtítulos en este dispositivo; el audio nunca sale de él."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción. Akroasi puede crear subtítulos en este dispositivo; el audio nunca sale de él."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción. Akroasi puede crear subtítulos en este dispositivo; el audio nunca sale de él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet épisode ne propose pas de transcription. Akroasi peut créer des sous-titres sur cet appareil ; l’audio ne le quitte jamais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo episodio non ha una trascrizione. Akroasi può creare i sottotitoli su questo dispositivo; l’audio non lo lascia mai."
+          }
+        }
+      }
+    },
+    "This episode doesn't publish a transcript. Akroasi can show live captions as it plays, made on this device; the audio never leaves it.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτό το επεισόδιο δεν διαθέτει απομαγνητοφώνηση. Η Akroasi μπορεί να εμφανίζει ζωντανούς υπότιτλους καθώς παίζει, που δημιουργούνται σε αυτή τη συσκευή· ο ήχος δεν φεύγει ποτέ από αυτήν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción. Akroasi puede mostrar subtítulos en directo mientras se reproduce, creados en este dispositivo; el audio nunca sale de él."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción. Akroasi puede mostrar subtítulos en vivo mientras se reproduce, creados en este dispositivo; el audio nunca sale de él."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este episodio no tiene transcripción. Akroasi puede mostrar subtítulos en vivo mientras se reproduce, creados en este dispositivo; el audio nunca sale de él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet épisode ne propose pas de transcription. Akroasi peut afficher des sous-titres en direct pendant la lecture, créés sur cet appareil ; l’audio ne le quitte jamais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo episodio non ha una trascrizione. Akroasi può mostrare sottotitoli in tempo reale durante la riproduzione, creati su questo dispositivo; l’audio non lo lascia mai."
           }
         }
       }
@@ -14389,6 +15069,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Trascrizione"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δοκιμάστε ξανά"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprova"
           }
         }
       }
@@ -15311,6 +16031,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Versione"
+          }
+        }
+      }
+    },
+    "Waiting to create captions…": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναμονή για δημιουργία υποτίτλων…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando para crear subtítulos…"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando para crear subtítulos…"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando para crear subtítulos…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de création des sous-titres…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa di creare i sottotitoli…"
           }
         }
       }

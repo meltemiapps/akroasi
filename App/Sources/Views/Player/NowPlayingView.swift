@@ -278,6 +278,7 @@ struct TranscriptPanel: View {
                         Text("Not synced").font(.caption).foregroundStyle(.secondary)
                     }
                 }
+                if t.isGenerated { GeneratedCaptionsBar() }
                 let matches = Set(t.search(query))
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -317,9 +318,82 @@ struct TranscriptPanel: View {
             }
         } else if player.episode?.transcripts.isEmpty == false {
             ProgressView("Loading transcript…").frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if let ep = player.episode {
+            CaptionsOffer(episode: ep)
         } else {
             ContentUnavailableView("No transcript", systemImage: "text.quote", description: Text("This episode doesn't publish a transcript."))
         }
+    }
+}
+
+/// Above captions made on this device: says so, and while live captions run, offers to keep or stop them.
+private struct GeneratedCaptionsBar: View {
+    @Environment(AppModel.self) private var model
+    @Environment(PlaybackEngine.self) private var player
+
+    var body: some View {
+        let live = model.captions.liveEpisodeKey == player.episode?.key && model.captions.isLive
+        HStack(spacing: 10) {
+            Label(live ? "Live captions" : "Generated on this device", systemImage: live ? "captions.bubble" : "iphone")
+                .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Spacer()
+            if live {
+                Button("Keep") { model.captions.stopLive(keep: true) }
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHint("Saves these captions for this episode")
+                Button("Stop") { model.captions.stopLive(keep: false) }
+                    .font(.caption)
+            }
+        }
+        .buttonStyle(.borderless)
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// No publisher transcript: offers captions made on this device, or says the language has no speech model.
+private struct CaptionsOffer: View {
+    let episode: Episode
+    @Environment(AppModel.self) private var model
+    @State private var availability: CaptionService.Availability = .checking
+
+    var body: some View {
+        let captions = model.captions
+        let downloaded = episode.downloadState == .downloaded
+        ContentUnavailableView {
+            Label("No transcript", systemImage: "text.quote")
+        } description: {
+            switch availability {
+            case .checking:
+                Text("This episode doesn't publish a transcript.")
+            case .available:
+                Text(downloaded
+                     ? "This episode doesn't publish a transcript. Akroasi can create captions on this device; the audio never leaves it."
+                     : "This episode doesn't publish a transcript. Akroasi can show live captions as it plays, made on this device; the audio never leaves it.")
+            case let .unsupported(language):
+                Text("This episode doesn't publish a transcript, and captions in \(language) aren't available on this device.")
+            }
+        } actions: {
+            if availability == .available {
+                if downloaded {
+                    switch captions.jobs[episode.key] {
+                    case .queued?:
+                        ProgressView("Waiting to create captions…")
+                    case let .running(fraction)?:
+                        ProgressView(value: fraction) { Text("Creating captions…") }.frame(maxWidth: 260)
+                    case .failed?:
+                        Button("Try again") { captions.createCaptions(for: episode) }.prominentButton()
+                        Text("Couldn't create captions.").font(.caption).foregroundStyle(.secondary)
+                    case nil:
+                        Button("Create captions") { captions.createCaptions(for: episode) }.prominentButton()
+                    }
+                } else if captions.liveStarting {
+                    ProgressView("Starting live captions…")
+                } else {
+                    Button("Show live captions") { Task { await captions.startLive() } }.prominentButton()
+                }
+            }
+        }
+        .task(id: episode.key) { availability = await captions.availability(for: episode) }
     }
 }
 

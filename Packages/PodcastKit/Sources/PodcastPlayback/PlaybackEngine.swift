@@ -60,6 +60,12 @@ public final class PlaybackEngine {
     public var remaining: TimeInterval { max(0, duration - position) }
 
     private let player = AVPlayer()
+    /// The item playing, for live captions (which tap its audio).
+    public var currentItem: AVPlayerItem? { player.currentItem }
+    /// Captions made on this device, shown when the publisher has no transcript.
+    public let generatedTranscripts = GeneratedTranscriptStore.standard()
+    /// Whether the transcript showing came from the publisher (so captions are not offered).
+    public var hasPublisherTranscript: Bool { transcript.map { !$0.isGenerated } ?? false }
     /// Silences output without changing anything else (used by UI tests so test runs make no sound).
     public var isMuted: Bool { get { player.isMuted } set { player.isMuted = newValue } }
     private let store: LibraryStore
@@ -168,7 +174,16 @@ public final class PlaybackEngine {
         let links = episode.transcripts
         if !links.isEmpty, let t = try? await feeds.fetchTranscript(from: links, preferredLanguage: Locale.current.language.languageCode?.identifier) {
             if self.episode?.key == episode.key { transcript = t }
+        } else if self.episode?.key == episode.key, transcript == nil, let saved = generatedTranscripts.transcript(forEpisodeKey: episode.key) {
+            transcript = saved
         }
+    }
+
+    /// Shows captions made on this device (live, or saved) for the episode playing. Never replaces a publisher
+    /// transcript; nil clears live captions.
+    public func showGeneratedTranscript(_ t: Transcript?, for episodeKey: String) {
+        guard episode?.key == episodeKey, !hasPublisherTranscript else { return }
+        transcript = t
     }
 
     // MARK: Transport

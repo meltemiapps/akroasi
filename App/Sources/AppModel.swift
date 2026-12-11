@@ -27,6 +27,8 @@ enum SettingsKey {
     static let v4vWalletURI = "v4v.walletURI"
     static let v4vBoostHistory = "v4v.boostHistory"
     static let appleDirectory = "directory.apple"
+    /// Create captions automatically for downloaded episodes without a transcript (off by default).
+    static let autoCaptions = "captions.auto"
 }
 
 /// One boost the listener handed to their wallet. Kept only on this device.
@@ -61,6 +63,10 @@ final class AppModel {
     #if os(iOS)
     /// The widgets' and the Watch's view of the library (App Group container).
     let snapshots: SnapshotPublisher
+    #endif
+    #if os(iOS) || os(macOS)
+    /// On-device captions for episodes without a publisher transcript.
+    @ObservationIgnored private(set) lazy var captions = CaptionService(model: self)
     #endif
     /// True while Apple TV is following the shows from the manifest.
     var isRebuilding = false
@@ -137,6 +143,7 @@ final class AppModel {
             ep.downloadState = fileName == nil ? .failed : .downloaded
             try? self.store.context.save()
             self.libraryVersion += 1
+            if fileName != nil { self.captions.downloadFinished(ep) }
         }
         #endif
 
@@ -152,8 +159,16 @@ final class AppModel {
             guard !self.isRebuilding else { return }
             self.manifests.scheduleWrite()
         }
+        #if os(iOS) || os(macOS)
+        player.onStateChange = { [weak self] in
+            guard let self else { return }
+            #if os(iOS)
+            self.snapshots.schedule()
+            #endif
+            self.captions.episodeChanged(to: self.player.episode?.key)
+        }
+        #endif
         #if os(iOS)
-        player.onStateChange = { [weak self] in self?.snapshots.schedule() }
         snapshots.schedule()
         #endif
         store.onUnsubscribe = { [weak self] feedURL in self?.manifests.recordRemoval(feedURL: feedURL) }

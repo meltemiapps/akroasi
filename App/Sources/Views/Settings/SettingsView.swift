@@ -366,6 +366,7 @@ struct StorageSettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(DownloadManager.self) private var downloads
     @AppStorage(SettingsKey.removeAfterPlayed) private var removeAfterPlayed = true
+    @AppStorage(SettingsKey.autoCaptions) private var autoCaptions = false
     @State private var confirm = false
 
     var body: some View {
@@ -373,6 +374,13 @@ struct StorageSettingsView: View {
             LabeledContent("Used", value: ByteCountFormatter.string(fromByteCount: downloads.usedBytes(), countStyle: .file))
             Toggle("Remove downloads after played", isOn: $removeAfterPlayed)
             Button("Remove all downloads", role: .destructive) { confirm = true }
+            #if os(iOS) || os(macOS)
+            Section {
+                Toggle("Create captions automatically", isOn: $autoCaptions)
+            } footer: {
+                Text("For downloaded episodes without a transcript, made on this device; the audio never leaves it. The first time, your device downloads the speech model for the language from Apple. Some languages aren't available.")
+            }
+            #endif
         }
         .formStyle(.grouped)
         .skinBackdrop()

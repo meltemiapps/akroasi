@@ -61,7 +61,7 @@ struct PrivacyView: View {
     }
 
     private var requests: [Request] {
-        [
+        var list = [
             Request(name: "RSS feeds", detail: "Direct to each publisher you follow. Conditional requests, no cookies.", on: true),
             Request(name: "Episode audio", detail: "From the publisher or their host, when you stream or download.", on: true),
             Request(name: "Chapters & transcripts", detail: "From the publisher, only when you open an episode.", on: true),
@@ -73,6 +73,11 @@ struct PrivacyView: View {
             Request(name: "Self-hosted sync", detail: "Only to the gPodder-compatible server you enter.", on: gpodder),
             Request(name: "Value 4 Value", detail: "None from this app. Boosts open your own wallet app; the boost history stays on this device.", on: false)
         ]
+        #if os(iOS) || os(macOS)
+        // Captions are made on iPhone, iPad and Mac only.
+        list.insert(Request(name: "Speech model for captions", detail: "Downloaded from Apple by the system the first time you make captions in a language. The audio is analysed on this device and never sent anywhere.", on: true), at: list.count - 2)
+        #endif
+        return list
     }
 }
 

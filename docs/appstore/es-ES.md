@@ -56,4 +56,17 @@ reproductor,episodios,capítulos,transcripción,clips,emisoras,descargas,tempori
 
 ## What's new
 
-Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.
+For 1.1.0 (797/4000):
+
+Novedades de la versión 1.1
+
+• Apple TV: Akroasi ya está en el Apple TV, con tu biblioteca al día a través de tu iCloud.
+• Apple Watch: controla la reproducción del iPhone desde la muñeca, con capítulos, volumen con la Digital Crown y complicaciones.
+• Favoritos: marca programas y emisoras con una estrella para tenerlos arriba en tu biblioteca.
+• Widgets: En reproducción y Favoritos en la pantalla de inicio y la pantalla bloqueada, y controles de reproducción en el centro de control.
+• Siri y Atajos: reanuda, reproduce el último episodio de un programa o una emisora, y salta, con la voz.
+• Subtítulos: para los episodios sin transcripción, Akroasi puede crear subtítulos en tu iPhone, iPad o Mac. El audio nunca sale de tu dispositivo.
+
+Sigue sin cuentas, sin rastreo y sin recopilar datos.
+
+1.0.0 had none: App Store Connect takes no release notes for an app's first version.

@@ -59,4 +59,17 @@ Words from the name and subtitle (akroasi, podcast, player, podcasting, aperto, 
 
 ## What's new
 
-Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.
+For 1.1.0 (807/4000):
+
+Novità della versione 1.1
+
+• Apple TV: Akroasi arriva su Apple TV, con la tua libreria sempre allineata tramite il tuo iCloud.
+• Apple Watch: controlla la riproduzione sull’iPhone dal polso, con capitoli, volume dalla Digital Crown e complicazioni.
+• Preferiti: aggiungi una stella a programmi e stazioni per tenerli in cima alla libreria.
+• Widget: In riproduzione e Preferiti nella schermata Home e nella schermata di blocco, e controlli di riproduzione in Centro di Controllo.
+• Siri e Comandi Rapidi: riprendi, riproduci l’ultimo episodio di un programma o una stazione e salta, con la voce.
+• Sottotitoli: per gli episodi senza trascrizione, Akroasi può creare sottotitoli su iPhone, iPad o Mac. L’audio non lascia mai il dispositivo.
+
+Sempre senza account, senza tracciamento e senza raccolta di dati.
+
+1.0.0 had none: App Store Connect takes no release notes for an app's first version.

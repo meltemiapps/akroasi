@@ -44,4 +44,17 @@ episodes,audio,chapters,transcript,lightning,value4value,boost,rss,opml,offline,
 
 ## What's new
 
-Not used for 1.0.0: App Store Connect takes no release notes for an app's first version.
+For 1.1.0 (705/4000):
+
+What's New in 1.1
+
+• Apple TV: Akroasi is now on Apple TV, with your library kept in step through your iCloud.
+• Apple Watch: control playback on your iPhone from your wrist, with chapters, Digital Crown volume and complications.
+• Favourites: star shows and stations to keep them at the top of your library.
+• Widgets: Now Playing and Favourites on the Home Screen and Lock Screen, and play controls in Control Centre.
+• Siri and Shortcuts: resume, play a show's latest episode or a station, and skip, by voice.
+• Captions: for episodes without a transcript, Akroasi can make captions on your iPhone, iPad or Mac. The audio never leaves your device.
+
+Still no account, no tracking and no data collection.
+
+1.0.0 had none: App Store Connect takes no release notes for an app's first version.

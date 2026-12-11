@@ -1210,6 +1210,86 @@
         }
       }
     },
+    "A remote for your iPhone, with chapters, Digital Crown volume and complications.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τηλεχειριστήριο για το iPhone σας, με κεφάλαια, ένταση από τη Digital Crown και επιπλοκές."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mando para tu iPhone, con capítulos, volumen con la Digital Crown y complicaciones."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un control remoto para tu iPhone, con capítulos, volumen con la Digital Crown y complicaciones."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un control remoto para tu iPhone, con capítulos, volumen con la Digital Crown y complicaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une télécommande pour votre iPhone, avec chapitres, volume par la Digital Crown et complications."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un telecomando per l’iPhone, con capitoli, volume dalla Digital Crown e complicazioni."
+          }
+        }
+      }
+    },
+    "A small summary for the widgets and the Watch (what's playing, Up Next, favourites, stations) and artwork thumbnails, kept in a folder on this iPhone or iPad that only Akroasi and its widgets can read.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μια μικρή σύνοψη για τα widgets και το Watch (τι παίζει, «Επόμενα», αγαπημένα, σταθμοί) και μικρογραφίες εξωφύλλων, σε έναν φάκελο αυτού του iPhone ή iPad που μόνο η Akroasi και τα widgets της μπορούν να διαβάσουν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pequeño resumen para los widgets y el Watch (lo que suena, A continuación, favoritos, emisoras) y miniaturas de las ilustraciones, en una carpeta de este iPhone o iPad que solo pueden leer Akroasi y sus widgets."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pequeño resumen para los widgets y el Watch (lo que se reproduce, A continuación, favoritos, estaciones) y miniaturas de las ilustraciones, en una carpeta de este iPhone o iPad que solo pueden leer Akroasi y sus widgets."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un pequeño resumen para los widgets y el Watch (lo que se reproduce, A continuación, favoritos, estaciones) y miniaturas de las ilustraciones, en una carpeta de este iPhone o iPad que solo pueden leer Akroasi y sus widgets."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un petit résumé pour les widgets et la Watch (lecture en cours, À suivre, favoris, stations) et des vignettes des illustrations, dans un dossier de cet iPhone ou iPad que seuls Akroasi et ses widgets peuvent lire."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un piccolo riepilogo per i widget e il Watch (cosa è in riproduzione, In coda, preferiti, stazioni) e miniature delle copertine, in una cartella di questo iPhone o iPad che solo Akroasi e i suoi widget possono leggere."
+          }
+        }
+      }
+    },
     "A station plays the newest episodes from the shows you pick.": {
       "localizations": {
         "el": {
@@ -2053,6 +2133,86 @@
         }
       }
     },
+    "Apple TV": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV"
+          }
+        }
+      }
+    },
+    "Apple Watch": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Watch"
+          }
+        }
+      }
+    },
     "Artwork": {
       "localizations": {
         "el": {
@@ -2089,6 +2249,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copertine"
+          }
+        }
+      }
+    },
+    "Between your own devices": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ανάμεσα στις δικές σας συσκευές"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre tus propios dispositivos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre tus propios dispositivos"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre tus propios dispositivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entre vos propres appareils"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tra i tuoi dispositivi"
           }
         }
       }
@@ -2534,6 +2734,46 @@
         }
       }
     },
+    "Captions on this device": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Υπότιτλοι σε αυτή τη συσκευή"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtítulos en este dispositivo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtítulos en este dispositivo"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subtítulos en este dispositivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous-titres sur cet appareil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sottotitoli su questo dispositivo"
+          }
+        }
+      }
+    },
     "Carries on with the episode you were listening to.": {
       "localizations": {
         "el": {
@@ -2695,6 +2935,46 @@
       }
     },
     "Chapters & transcripts": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κεφάλαια και απομαγνητοφωνήσεις"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capítulos y transcripciones"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capítulos y transcripciones"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capítulos y transcripciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapitres et transcriptions"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capitoli e trascrizioni"
+          }
+        }
+      }
+    },
+    "Chapters and transcripts": {
       "localizations": {
         "el": {
           "stringUnit": {
@@ -3612,6 +3892,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Creazione dei sottotitoli…"
+          }
+        }
+      }
+    },
+    "Credits, soundbites and boosts through your own wallet.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συντελεστές, soundbites και Boost μέσω του δικού σας πορτοφολιού."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos, soundbites y Boosts con tu propia cartera."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos, soundbites y Boosts con tu propia billetera."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créditos, soundbites y Boosts con tu propia billetera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crédits, extraits sonores et Boosts via votre propre portefeuille."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crediti, soundbite e Boost tramite il tuo portafoglio."
           }
         }
       }
@@ -4870,6 +5190,46 @@
         }
       }
     },
+    "Features": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δυνατότητες"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciones"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciones"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fonctionnalités"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funzioni"
+          }
+        }
+      }
+    },
     "Find a podcast": {
       "localizations": {
         "el": {
@@ -5146,6 +5506,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Per gli episodi scaricati senza trascrizione, creati su questo dispositivo; l’audio non lo lascia mai. La prima volta il dispositivo scarica da Apple il modello vocale della lingua. Alcune lingue non sono disponibili."
+          }
+        }
+      }
+    },
+    "For episodes without a transcript: made on your iPhone, iPad or Mac, and the audio never leaves it.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Για επεισόδια χωρίς απομαγνητοφώνηση: δημιουργούνται στο iPhone, το iPad ή το Mac σας και ο ήχος δεν φεύγει ποτέ από αυτό."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para episodios sin transcripción: se crean en tu iPhone, iPad o Mac, y el audio nunca sale de él."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para episodios sin transcripción: se crean en tu iPhone, iPad o Mac, y el audio nunca sale de él."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para episodios sin transcripción: se crean en tu iPhone, iPad o Mac, y el audio nunca sale de él."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour les épisodes sans transcription : créés sur votre iPhone, iPad ou Mac, et l’audio ne le quitte jamais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per gli episodi senza trascrizione: creati su iPhone, iPad o Mac, e l’audio non lascia mai il dispositivo."
           }
         }
       }
@@ -5513,6 +5913,46 @@
         }
       }
     },
+    "Import and export OPML, or add any show by its RSS link.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εισαγωγή και εξαγωγή OPML ή προσθήκη οποιουδήποτε podcast από τον σύνδεσμο RSS του."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa y exporta OPML, o añade cualquier programa por su enlace RSS."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa y exporta OPML, o agrega cualquier programa por su enlace RSS."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa y exporta OPML, o agrega cualquier programa por su enlace RSS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importez et exportez en OPML, ou ajoutez n’importe quelle émission par son lien RSS."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa ed esporta OPML, o aggiungi qualsiasi programma dal suo link RSS."
+          }
+        }
+      }
+    },
     "Import from another app": {
       "localizations": {
         "el": {
@@ -5834,6 +6274,46 @@
         }
       }
     },
+    "Jump between chapters; transcripts follow the audio and can be searched.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Μετάβαση ανάμεσα σε κεφάλαια· οι απομαγνητοφωνήσεις ακολουθούν τον ήχο και υποστηρίζουν αναζήτηση."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta entre capítulos; las transcripciones siguen el audio y se pueden buscar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta entre capítulos; las transcripciones siguen el audio y se pueden buscar."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salta entre capítulos; las transcripciones siguen el audio y se pueden buscar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passez d’un chapitre à l’autre ; les transcriptions suivent l’audio et sont consultables."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passa da un capitolo all’altro; le trascrizioni seguono l’audio e si possono cercare."
+          }
+        }
+      }
+    },
     "Keep": {
       "localizations": {
         "el": {
@@ -5870,6 +6350,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conserva"
+          }
+        }
+      }
+    },
+    "Keep the moments you want to remember.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κρατήστε τις στιγμές που θέλετε να θυμάστε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda los momentos que quieras recordar."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda los momentos que quieras recordar."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda los momentos que quieras recordar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez les moments dont vous voulez vous souvenir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva i momenti che vuoi ricordare."
           }
         }
       }
@@ -6311,6 +6831,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ascolta ora"
+          }
+        }
+      }
+    },
+    "Listen offline; downloads can go once played.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ακρόαση χωρίς σύνδεση· οι λήψεις μπορούν να διαγράφονται μόλις ακουστούν."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escucha sin conexión; las descargas pueden borrarse una vez escuchadas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escucha sin conexión; las descargas pueden borrarse una vez escuchadas."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escucha sin conexión; las descargas pueden borrarse una vez escuchadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoutez hors ligne ; les téléchargements peuvent être supprimés une fois écoutés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascolta offline; i download possono sparire una volta ascoltati."
           }
         }
       }
@@ -6876,6 +7436,46 @@
         }
       }
     },
+    "Neither of these uses the internet.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κανένα από τα δύο δεν χρησιμοποιεί το διαδίκτυο."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno de los dos usa internet."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno de los dos usa internet."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno de los dos usa internet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun des deux n’utilise Internet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuno dei due usa internet."
+          }
+        }
+      }
+    },
     "New Station": {
       "localizations": {
         "el": {
@@ -6996,6 +7596,46 @@
         }
       }
     },
+    "New in 1.1": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Νέα στην έκδοση 1.1"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades de la 1.1"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades de la 1.1"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades de la 1.1"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés de la 1.1"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novità della 1.1"
+          }
+        }
+      }
+    },
     "New station": {
       "localizations": {
         "el": {
@@ -7072,6 +7712,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "Capitolo successivo"
+          }
+        }
+      }
+    },
+    "No account, no tracking": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίς λογαριασμό, χωρίς παρακολούθηση"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cuenta ni rastreo"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cuenta ni rastreo"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cuenta ni rastreo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ni compte, ni pistage"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun account, nessun tracciamento"
+          }
+        }
+      }
+    },
+    "No analytics and no servers of ours. Every network request is listed in the app.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Χωρίς αναλυτικά στοιχεία και χωρίς δικούς μας διακομιστές. Κάθε αίτημα δικτύου αναφέρεται στην εφαρμογή."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin analíticas ni servidores propios. Todas las solicitudes de red aparecen en la app."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin analíticas ni servidores propios. Todas las solicitudes de red aparecen en la app."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin analíticas ni servidores propios. Todas las solicitudes de red aparecen en la app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune analyse et aucun serveur à nous. Chaque requête réseau est listée dans l’app."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna analisi e nessun server nostro. Ogni richiesta di rete è elencata nell’app."
           }
         }
       }
@@ -8000,6 +8720,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "In riproduzione"
+          }
+        }
+      }
+    },
+    "Now Playing and Favourites on the Home Screen and Lock Screen, and play controls in Control Centre.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Παίζει τώρα» και Αγαπημένα στην οθόνη Αφετηρίας και στην οθόνη κλειδώματος, και χειριστήρια αναπαραγωγής στο Κέντρο ελέγχου."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reproducción y Favoritos en la pantalla de inicio y la pantalla bloqueada, y controles de reproducción en el centro de control."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reproducción y Favoritos en la pantalla de inicio y la pantalla bloqueada, y controles de reproducción en el centro de control."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reproducción y Favoritos en la pantalla de inicio y la pantalla bloqueada, y controles de reproducción en el centro de control."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l’écoute et Favoris sur l’écran d’accueil et l’écran verrouillé, et commandes de lecture dans le centre de contrôle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In riproduzione e Preferiti nella schermata Home e nella schermata di blocco, e controlli di riproduzione in Centro di Controllo."
           }
         }
       }
@@ -9217,6 +9977,46 @@
         }
       }
     },
+    "Per-show speed and intro and outro skipping.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ταχύτητα ανά podcast και παράλειψη εισαγωγής και κλεισίματος."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad por programa y salto de intros y cierres."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad por programa y salto de intros y cierres."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad por programa y salto de intros y cierres."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse par émission et saut des génériques de début et de fin."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità per programma e salto di intro e chiusure."
+          }
+        }
+      }
+    },
     "Per-show speed and intro/outro skipping are in each show's settings.": {
       "localizations": {
         "el": {
@@ -10338,6 +11138,46 @@
         }
       }
     },
+    "Podcasting 2.0 and Value 4 Value": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasting 2.0 και Value 4 Value"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasting 2.0 y Value 4 Value"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasting 2.0 y Value 4 Value"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasting 2.0 y Value 4 Value"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasting 2.0 et Value 4 Value"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podcasting 2.0 e Value 4 Value"
+          }
+        }
+      }
+    },
     "Podcasts": {
       "comment": "Library section",
       "localizations": {
@@ -10535,6 +11375,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Informativa sulla privacy"
+          }
+        }
+      }
+    },
+    "Private and open": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ιδιωτικό και ανοιχτό"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privada y abierta"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privada y abierta"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privada y abierta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privée et ouverte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privata e aperta"
           }
         }
       }
@@ -11458,6 +12338,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Riprendi Akroasi"
+          }
+        }
+      }
+    },
+    "Resume, play a show's latest episode or a station, and skip, by voice or in Shortcuts.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Συνέχιση, αναπαραγωγή του πιο πρόσφατου επεισοδίου ενός podcast ή ενός σταθμού και μεταπήδηση, με τη φωνή ή στις Συντομεύσεις."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanuda, reproduce el último episodio de un programa o una emisora, y salta, con la voz o en Atajos."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanuda, reproduce el último episodio de un programa o una estación, y salta, con la voz o en Atajos."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanuda, reproduce el último episodio de un programa o una estación, y salta, con la voz o en Atajos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprenez, lancez le dernier épisode d’une émission ou une station, et sautez, à la voix ou dans Raccourcis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riprendi, riproduci l’ultimo episodio di un programma o una stazione e salta, con la voce o in Comandi Rapidi."
           }
         }
       }
@@ -12469,7 +13389,7 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Σημειώσεις επεισοδίου"
+            "value": "Σημειώσεις"
           }
         },
         "es": {
@@ -12780,6 +13700,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Accesso effettuato. Sincronizzazione in corso."
+          }
+        }
+      }
+    },
+    "Siri and Shortcuts": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri και Συντομεύσεις"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri y Atajos"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri y Atajos"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri y Atajos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri et Raccourcis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siri e Comandi Rapidi"
           }
         }
       }
@@ -13664,6 +14624,46 @@
         }
       }
     },
+    "Speed, skips and sleep timer": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ταχύτητα, μεταπηδήσεις και χρονοδιακόπτης ύπνου"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad, saltos y temporizador"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad, saltos y temporizador"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad, saltos y temporizador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse, sauts et minuteur de veille"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocità, salti e timer di spegnimento"
+          }
+        }
+      }
+    },
     "Splits are set by the publisher in the feed. %@ · %@.": {
       "localizations": {
         "el": {
@@ -13706,6 +14706,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le quote sono stabilite dall'editore nel feed. %@ · %@."
+          }
+        }
+      }
+    },
+    "Star shows and stations to keep them at the top of your library.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Σημειώστε με αστέρι podcast και σταθμούς για να μένουν στην κορυφή της βιβλιοθήκης σας."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca programas y emisoras con una estrella para tenerlos arriba en tu biblioteca."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca programas y estaciones con una estrella para tenerlos arriba en tu biblioteca."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca programas y estaciones con una estrella para tenerlos arriba en tu biblioteca."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marquez d’une étoile émissions et stations pour les garder en haut de votre bibliothèque."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una stella a programmi e stazioni per tenerli in cima alla libreria."
           }
         }
       }
@@ -14509,6 +15549,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Questo link non porta a un podcast. Controllalo e riprova."
+          }
+        }
+      }
+    },
+    "That summary goes to your paired Apple Watch, and the Watch's commands come back, directly between the two devices through their pairing. No server is involved.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η σύνοψη αυτή πηγαίνει στο συζευγμένο Apple Watch σας και οι εντολές του Watch επιστρέφουν απευθείας μεταξύ των δύο συσκευών, μέσω της σύζευξής τους. Δεν μεσολαβεί κανένας διακομιστής."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese resumen va a tu Apple Watch enlazado, y las órdenes del Watch vuelven directamente entre los dos dispositivos a través de su enlace. No interviene ningún servidor."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese resumen va a tu Apple Watch enlazado, y las órdenes del Watch regresan directamente entre los dos dispositivos a través de su enlace. No interviene ningún servidor."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese resumen va a tu Apple Watch enlazado, y las órdenes del Watch regresan directamente entre los dos dispositivos a través de su enlace. No interviene ningún servidor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce résumé est envoyé à votre Apple Watch jumelée, et les commandes de la Watch reviennent, directement entre les deux appareils via leur jumelage. Aucun serveur n’intervient."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel riepilogo va all’Apple Watch abbinato e i comandi del Watch tornano indietro, direttamente tra i due dispositivi tramite il loro abbinamento. Nessun server è coinvolto."
           }
         }
       }
@@ -15474,6 +16554,46 @@
         }
       }
     },
+    "Up Next and stations": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Επόμενα» και σταθμοί"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A continuación y emisoras"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A continuación y estaciones"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A continuación y estaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À suivre et stations"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In coda e stazioni"
+          }
+        }
+      }
+    },
     "Up Next is empty.": {
       "localizations": {
         "el": {
@@ -16235,6 +17355,86 @@
         }
       }
     },
+    "Widgets (App Group)": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets (App Group)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets (App Group)"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets (App Group)"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets (App Group)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets (App Group)"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget (App Group)"
+          }
+        }
+      }
+    },
+    "Widgets and controls": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets και χειριστήρια"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets y controles"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets y controles"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets y controles"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets et commandes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget e controlli"
+          }
+        }
+      }
+    },
     "You're offline": {
       "localizations": {
         "el": {
@@ -16436,6 +17636,46 @@
         }
       }
     },
+    "Your library on the big screen, kept in step through your iCloud.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η βιβλιοθήκη σας στη μεγάλη οθόνη, ενημερωμένη μέσω του iCloud σας."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu biblioteca en la pantalla grande, al día a través de tu iCloud."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu biblioteca en la pantalla grande, al día a través de tu iCloud."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu biblioteca en la pantalla grande, al día a través de tu iCloud."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre bibliothèque sur grand écran, tenue à jour via votre iCloud."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua libreria sul grande schermo, sempre allineata tramite il tuo iCloud."
+          }
+        }
+      }
+    },
     "Your private CloudKit database, under your Apple Account.": {
       "localizations": {
         "el": {
@@ -16472,6 +17712,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Il tuo database CloudKit privato, associato al tuo Apple Account."
+          }
+        }
+      }
+    },
+    "Your queue, and playlists built from the shows you choose.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η σειρά αναπαραγωγής σας και λίστες από τα podcast που επιλέγετε."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cola y listas creadas con los programas que elijas."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cola y listas creadas con los programas que elijas."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu cola y listas creadas con los programas que elijas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre file d’attente et des listes créées à partir des émissions de votre choix."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua coda e playlist create con i programmi che scegli."
           }
         }
       }

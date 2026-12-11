@@ -35,6 +35,19 @@ struct PrivacyView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+            #if os(iOS)
+            Section {
+                ForEach(local) { r in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(r.name).font(.body.weight(.semibold))
+                        Text(r.detail).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            } header: { Text("Between your own devices") } footer: {
+                Text("Neither of these uses the internet.")
+            }
+            #endif
             Section {
                 Picker("User-Agent", selection: $uaMode) {
                     ForEach(PrivacyHTTPClient.UserAgent.allCases, id: \.rawValue) { Text($0.localizedLabel).tag($0.rawValue) }
@@ -58,6 +71,14 @@ struct PrivacyView: View {
         .navigationTitle("Open Source & Privacy")
         .onChange(of: uaMode) { model.applyPrivacySettings() }
         .onChange(of: customUA) { model.applyPrivacySettings() }
+    }
+
+    /// Not network requests: what the widgets and the Watch get, and how.
+    private var local: [Request] {
+        [
+            Request(name: "Widgets (App Group)", detail: "A small summary for the widgets and the Watch (what's playing, Up Next, favourites, stations) and artwork thumbnails, kept in a folder on this iPhone or iPad that only Akroasi and its widgets can read.", on: true),
+            Request(name: "Apple Watch", detail: "That summary goes to your paired Apple Watch, and the Watch's commands come back, directly between the two devices through their pairing. No server is involved.", on: true)
+        ]
     }
 
     private var requests: [Request] {

@@ -81,6 +81,8 @@ struct SettingsView: View {
             }
 
             Section("About") {
+                NavigationLink { FeaturesView() } label: { SettingsLabel("Features", icon: "sparkles", color: Color(hex: 0x3BA9AD)) }
+                    .accessibilityIdentifier("settings-features")
                 NavigationLink { PrivacyView() } label: { SettingsLabel("Open Source & Privacy", icon: "hand.raised", color: Color(hex: 0x0CA678)) }
                     .accessibilityIdentifier("settings-privacy")
                 NavigationLink { LegalDocumentView(title: "Terms of Service", resource: "TERMS") } label: { SettingsLabel("Terms of Service", icon: "doc.text", color: Color(hex: 0x5C7CFA)) }

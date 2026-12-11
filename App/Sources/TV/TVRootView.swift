@@ -30,7 +30,10 @@ struct TVRootView: View {
         #if DEBUG
         // Screenshots and simulator checks: `-AkroasiShowNowPlaying YES` opens Now Playing on the restored episode.
         .task {
-            if UserDefaults.standard.bool(forKey: "AkroasiShowNowPlaying"), model.player.episode != nil { model.showNowPlaying = true }
+            guard UserDefaults.standard.bool(forKey: "AkroasiShowNowPlaying") else { return }
+            // The sample library restores the player shortly after launch.
+            for _ in 0..<40 where model.player.episode == nil { try? await Task.sleep(for: .milliseconds(250)) }
+            if model.player.episode != nil { model.showNowPlaying = true }
         }
         #endif
         .alert("Notice", isPresented: Binding(get: { model.lastMessage != nil }, set: { if !$0 { model.lastMessage = nil } })) {

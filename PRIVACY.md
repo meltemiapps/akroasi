@@ -31,13 +31,17 @@ Searches send only the typed text: no account, identifier or search history. Req
 
 Publishers and hosts receive your IP address when your device fetches their files, as with any web request. What they do with it is governed by their own policies.
 
+## Widgets and Apple Watch
+
+On iPhone and iPad, the app keeps a small summary for its widgets and the Apple Watch: what is playing, the start of Up Next, favourites, stations and recently played episodes, with small artwork thumbnails. It is stored in a folder on the device (an App Group) that only the app and its widgets can read. The same summary is sent to your paired Apple Watch, and the Watch's commands (play, pause, skip, play a show or station) come back, directly between the two devices through their pairing (WatchConnectivity). Neither uses the internet or any server.
+
 ## Captions
 
 For episodes without a publisher transcript, the app can make captions on your iPhone, iPad or Mac with Apple's on-device speech recognition. The audio is analysed on the device and never sent anywhere. Captions of a downloaded episode are kept on that device only (they are not synced); live captions while streaming are discarded unless you keep them. Making captions automatically for new downloads is off by default.
 
 ## Apple TV
 
-Apple TV keeps no permanent library of its own: tvOS may clear an app's storage at any time. The Apple TV app rebuilds your library from the summary above by fetching each show's feed from its publisher, and streams episodes without downloading them. If iCloud sync is off on your other devices, Apple TV starts with an empty library and you can follow shows on it directly.
+Apple TV keeps no permanent library of its own: tvOS may clear an app's storage at any time. The Apple TV app rebuilds your library from the iCloud library summary listed above by fetching each show's feed from its publisher, and streams episodes without downloading them. If iCloud sync is off on your other devices, Apple TV starts with an empty library and you can follow shows on it directly.
 
 ## Value 4 Value
 

@@ -43,23 +43,43 @@ private struct PodcastsByCategory: View {
     var body: some View {
         let _ = model.libraryVersion
         let groups = model.store.showsByCategory()
+        let favourites = model.store.favouriteShows()
+        let favouriteStations = model.store.allStations().filter(\.isFavourite)
         if groups.isEmpty { SearchPrompt().padding(.top, 40) }
+        if !favourites.isEmpty || !favouriteStations.isEmpty {
+            SectionHeader("Favourites")
+                .accessibilityIdentifier("favourites-section")
+            showGrid(favourites)
+            ForEach(favouriteStations) { station in
+                NavigationLink(value: Route.station(station.persistentModelID)) {
+                    RowContainer {
+                        Label(station.name, systemImage: "dot.radiowaves.left.and.right").font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        }
         ForEach(groups) { group in
             SectionHeader(verbatim: group.category, trailing: String(localized: "\(group.shows.count) shows", comment: "Number of shows in a library category; plural by count"))
-            // Wider tiles at accessibility text sizes, so show titles have room to wrap whole words.
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 220 : 100), spacing: 12)], spacing: 14) {
-                ForEach(group.shows) { show in
-                    NavigationLink(value: Route.show(show.persistentModelID)) {
-                        VStack(alignment: .leading, spacing: 5) {
-                            GeometryReader { geo in ArtworkView(url: show.imageURL, title: show.title, size: geo.size.width, cornerRadius: 14) }
-                                .aspectRatio(1, contentMode: .fit)
-                            Text(show.title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
-                            (show.unplayedCount > 0 ? Text("\(show.unplayedCount) new", comment: "Unplayed episodes of a show; plural by count") : Text("Up to date")).font(.caption2).foregroundStyle(theme.secondaryText)
-                        }
+            showGrid(group.shows)
+        }
+    }
+
+    private func showGrid(_ shows: [Show]) -> some View {
+        // Wider tiles at accessibility text sizes, so show titles have room to wrap whole words.
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 220 : 100), spacing: 12)], spacing: 14) {
+            ForEach(shows) { show in
+                NavigationLink(value: Route.show(show.persistentModelID)) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        GeometryReader { geo in ArtworkView(url: show.imageURL, title: show.title, size: geo.size.width, cornerRadius: 14) }
+                            .aspectRatio(1, contentMode: .fit)
+                        Text(show.title).font(.footnote.weight(.semibold)).lineLimit(2).multilineTextAlignment(.leading)
+                        (show.unplayedCount > 0 ? Text("\(show.unplayedCount) new", comment: "Unplayed episodes of a show; plural by count") : Text("Up to date")).font(.caption2).foregroundStyle(theme.secondaryText)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("show-tile")
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("show-tile")
             }
         }
     }

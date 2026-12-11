@@ -51,6 +51,8 @@ public final class PlaybackEngine {
         didSet { MPRemoteCommandCenter.shared().skipForwardCommand.preferredIntervals = [NSNumber(value: skipForwardSeconds)] }
     }
     public var autoPlayNext = true
+    /// Called when the episode, play/pause state or speed changes (the app refreshes its widget snapshot).
+    public var onStateChange: (() -> Void)?
 
     public var currentChapterIndex: Int? { chapters.index(at: position) }
     public var currentChapter: Chapter? { currentChapterIndex.map { chapters[$0] } }
@@ -153,6 +155,7 @@ public final class PlaybackEngine {
         installOutroBoundary()
         updateNowPlaying()
         loadArtwork(episode.imageURL)
+        onStateChange?()
         Task { await loadExtras(for: episode) }
     }
 
@@ -176,6 +179,7 @@ public final class PlaybackEngine {
         player.playImmediately(atRate: rate)
         isPlaying = true
         updateNowPlaying()
+        onStateChange?()
     }
 
     public func pause() {
@@ -183,6 +187,7 @@ public final class PlaybackEngine {
         isPlaying = false
         saveProgress()
         updateNowPlaying()
+        onStateChange?()
     }
 
     public func togglePlayPause() { isPlaying ? pause() : resume() }
@@ -225,6 +230,7 @@ public final class PlaybackEngine {
     private func applyRate() {
         if isPlaying { player.rate = rate }
         updateNowPlaying()
+        onStateChange?()
     }
 
     // MARK: Sleep timer

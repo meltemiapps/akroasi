@@ -16,5 +16,11 @@
 	<!-- iCloud key-value storage: the library manifest (subscriptions, Up Next, resume points) for Apple TV and other devices. -->
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
 	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
+	<!-- App Group: the app writes a small snapshot (now playing, Up Next, favourites, recent) for its widgets and the
+	     Watch bridge. Local to this device; the library itself stays in the app's own container. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.meltemiapps.akroasi</string>
+	</array>
 </dict>
 </plist>

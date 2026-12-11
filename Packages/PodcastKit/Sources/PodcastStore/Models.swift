@@ -30,6 +30,8 @@ public final class Show {
     public var skipIntroSeconds: Double = 0
     public var skipOutroSeconds: Double = 0
     public var autoDownload: Bool = false
+    /// Starred: listed first in Library, CarPlay, the widgets and the Watch.
+    public var isFavourite: Bool = false
 
     // Podcasting 2.0 channel metadata stored as JSON
     public var fundingData: Data?
@@ -149,6 +151,8 @@ public final class Station {
     public var includePlayed: Bool = false
     public var newestFirst: Bool = true
     public var createdAt: Date = Date()
+    /// Starred: listed first in CarPlay, the widgets and the Watch.
+    public var isFavourite: Bool = false
 
     public init(name: String, showFeedURLs: [String] = []) {
         self.name = name; self.showFeedURLs = showFeedURLs

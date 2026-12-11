@@ -134,3 +134,19 @@ func minutesText(_ seconds: TimeInterval) -> String {
 func secondsText(_ seconds: TimeInterval) -> String {
     Duration.seconds(seconds.rounded()).formatted(.units(allowed: [.seconds], width: .narrow))
 }
+
+/// The star that makes a show or station a favourite (listed first in Library, CarPlay, the widgets and the Watch).
+struct FavouriteButton: View {
+    let isOn: Bool
+    let toggle: () -> Void
+
+    var body: some View {
+        Button(action: toggle) {
+            Image(systemName: isOn ? "star.fill" : "star")
+                .foregroundStyle(isOn ? Color.yellow : Color.primary)
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .accessibilityLabel(isOn ? Text("Remove from Favourites") : Text("Add to Favourites"))
+        .accessibilityIdentifier("favourite-toggle")
+    }
+}

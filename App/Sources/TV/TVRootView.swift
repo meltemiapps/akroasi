@@ -197,7 +197,16 @@ private struct TVLibraryView: View {
             if shows.isEmpty && !model.isRebuilding {
                 TVEmptyLibrary(openSearch: openSearch)
             } else {
-                TVShowGrid(shows: shows)
+                // Starred shows (from iPhone, iPad or Mac through the manifest) first.
+                let favourites = shows.filter(\.isFavourite)
+                VStack(alignment: .leading, spacing: 20) {
+                    if !favourites.isEmpty {
+                        Text("Favourites").font(.title3.weight(.semibold))
+                        TVShowGrid(shows: favourites)
+                        Text("Shows").font(.title3.weight(.semibold))
+                    }
+                    TVShowGrid(shows: shows)
+                }
             }
         }
         .scrollClipDisabled()

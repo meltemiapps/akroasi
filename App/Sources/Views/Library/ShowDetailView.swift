@@ -56,6 +56,12 @@ struct ShowDetailView: View {
         #endif
         .toolbar {
             ToolbarItem {
+                FavouriteButton(isOn: show.isFavourite) {
+                    model.store.setFavourite(show, !show.isFavourite)
+                    model.libraryVersion += 1
+                }
+            }
+            ToolbarItem {
                 Menu {
                     Button { showSettings = true } label: { Label("Show Settings", systemImage: "slider.horizontal.3") }
                     if let link = show.linkString.flatMap(URL.init(string:)) { Link(destination: link) { Label("Website", systemImage: "safari") } }

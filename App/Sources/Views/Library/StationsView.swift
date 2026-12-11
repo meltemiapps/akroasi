@@ -6,7 +6,9 @@ import PodcastStore
 struct StationsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.theme) private var theme
-    @Query(sort: \Station.createdAt) private var stations: [Station]
+    @Query(sort: \Station.createdAt) private var allStations: [Station]
+    /// Starred stations first.
+    private var stations: [Station] { allStations.filter(\.isFavourite) + allStations.filter { !$0.isFavourite } }
     @State private var creating = false
 
     var body: some View {
@@ -26,7 +28,12 @@ struct StationsView: View {
                     NavigationLink(value: Route.station(station.persistentModelID)) {
                         RowContainer {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(station.name).font(.headline)
+                                HStack(spacing: 6) {
+                                    Text(station.name).font(.headline)
+                                    if station.isFavourite {
+                                        Image(systemName: "star.fill").font(.caption).foregroundStyle(.yellow).accessibilityLabel("Favourite")
+                                    }
+                                }
                                 Text("\(station.showFeedURLs.count) shows", comment: "Number of shows in a station; plural by count").font(.caption).foregroundStyle(.secondary)
                             }
                         }
@@ -65,6 +72,12 @@ struct StationDetailView: View {
         .skinBackdrop()
         .navigationTitle(station.name)
         .toolbar {
+            ToolbarItem {
+                FavouriteButton(isOn: station.isFavourite) {
+                    model.store.setFavourite(station, !station.isFavourite)
+                    model.libraryVersion += 1
+                }
+            }
             ToolbarItem {
                 Button("Play All") {
                     eps.forEach { model.store.enqueue($0) }

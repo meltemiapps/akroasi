@@ -9,7 +9,7 @@ extension LibraryStore {
         let subscriptions = allShows().map {
             LibraryManifest.Subscription(feedURL: $0.feedURLString, podcastGUID: $0.podcastGUID, addedAt: $0.subscribedAt,
                                          playbackSpeed: $0.playbackSpeed, skipIntroSeconds: $0.skipIntroSeconds,
-                                         skipOutroSeconds: $0.skipOutroSeconds)
+                                         skipOutroSeconds: $0.skipOutroSeconds, isFavourite: $0.isFavourite)
         }
         let queue = queue().compactMap(Self.ref)
         let positions = episodes(.inProgress, limit: LibraryManifest.maxPositions * 2).compactMap { ep -> LibraryManifest.Position? in
@@ -46,6 +46,7 @@ extension LibraryStore {
             show.playbackSpeed = s.playbackSpeed
             show.skipIntroSeconds = s.skipIntroSeconds
             show.skipOutroSeconds = s.skipOutroSeconds
+            show.isFavourite = s.isFavourite
             if s.addedAt.timeIntervalSince1970 > 0, s.addedAt < show.subscribedAt { show.subscribedAt = s.addedAt }
         }
         for p in m.positions {

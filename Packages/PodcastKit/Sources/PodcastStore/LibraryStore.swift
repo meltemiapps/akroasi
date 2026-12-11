@@ -162,6 +162,59 @@ public final class LibraryStore {
         onChange?()
     }
 
+    // MARK: Favourites
+
+    /// Starred shows, by title.
+    public func favouriteShows() -> [Show] {
+        let d = FetchDescriptor<Show>(predicate: #Predicate { $0.isFavourite }, sortBy: [SortDescriptor(\.title)])
+        return (try? context.fetch(d)) ?? []
+    }
+
+    public func setFavourite(_ show: Show, _ on: Bool) {
+        show.isFavourite = on
+        try? context.save()
+        onChange?()
+    }
+
+    /// Stations, starred ones first, then oldest first.
+    public func allStations() -> [Station] {
+        let all = (try? context.fetch(FetchDescriptor<Station>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+        return all.filter(\.isFavourite) + all.filter { !$0.isFavourite }
+    }
+
+    public func station(id: UUID) -> Station? {
+        var d = FetchDescriptor<Station>(predicate: #Predicate { $0.id == id })
+        d.fetchLimit = 1
+        return try? context.fetch(d).first
+    }
+
+    public func setFavourite(_ station: Station, _ on: Bool) {
+        station.isFavourite = on
+        try? context.save()
+        onChange?()
+    }
+
+    /// The newest episode of a show the listener has not finished (in progress counts), else its newest episode.
+    public func latestEpisode(of show: Show) -> Episode? {
+        let eps = (show.episodes ?? []).sorted { ($0.publishedAt ?? .distantPast) > ($1.publishedAt ?? .distantPast) }
+        return eps.first { !$0.isPlayed } ?? eps.first
+    }
+
+    /// A station's episodes, as its detail screen lists them: newest first (or oldest, per the station), unplayed
+    /// only unless the station includes played ones.
+    public func episodes(of station: Station, limit: Int = 500) -> [Episode] {
+        let feeds = Set(station.showFeedURLs)
+        let eps = episodes(station.includePlayed ? .all : .unplayed, limit: limit).filter { feeds.contains($0.show?.feedURLString ?? "") }
+        return station.newestFirst ? eps : eps.reversed()
+    }
+
+    /// Recently played episodes, newest first (finished ones too).
+    public func recentlyPlayed(limit: Int = 5) -> [Episode] {
+        var d = FetchDescriptor<Episode>(predicate: #Predicate { $0.lastPlayedAt != nil }, sortBy: [SortDescriptor(\.lastPlayedAt, order: .reverse)])
+        d.fetchLimit = limit
+        return (try? context.fetch(d)) ?? []
+    }
+
     // MARK: Up Next queue
 
     public func queue() -> [Episode] {

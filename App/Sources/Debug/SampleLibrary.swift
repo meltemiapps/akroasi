@@ -54,6 +54,10 @@ enum SampleLibrary {
         for (show, n) in [("open-source-hour", 0), ("salt-and-thyme", 0), ("old-maps", 1)] {
             if let ep = episode(show, n) { store.enqueue(ep) }
         }
+        // Favourites, for Library, the widgets and the Watch.
+        for id in ["signal-garden", "island-stories", "quiet-orbit", "salt-and-thyme"] {
+            if let show = store.allShows().first(where: { $0.feedURLString.contains("/\(id).xml") }) { show.isFavourite = true }
+        }
         // One finished download for the Downloads list.
         if let ep = episode("night-ferry", 0), let silence { ep.localFileName = silence; ep.downloadState = .downloaded }
         try? store.context.save()

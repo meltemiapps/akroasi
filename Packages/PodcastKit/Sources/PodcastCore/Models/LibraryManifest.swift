@@ -57,14 +57,19 @@ public struct LibraryManifest: Codable, Equatable, Sendable {
         public var playbackSpeed: Double
         public var skipIntroSeconds: Double
         public var skipOutroSeconds: Double
+        /// Starred by the listener. Optional in the JSON (written only when true), so schema 3 still applies.
+        public var isFavourite: Bool
 
         public init(feedURL: String, podcastGUID: String? = nil, addedAt: Date, playbackSpeed: Double = 0,
-                    skipIntroSeconds: Double = 0, skipOutroSeconds: Double = 0) {
+                    skipIntroSeconds: Double = 0, skipOutroSeconds: Double = 0, isFavourite: Bool = false) {
             self.feedURL = feedURL; self.podcastGUID = podcastGUID; self.addedAt = addedAt
             self.playbackSpeed = playbackSpeed; self.skipIntroSeconds = skipIntroSeconds; self.skipOutroSeconds = skipOutroSeconds
+            self.isFavourite = isFavourite
         }
 
-        enum CodingKeys: String, CodingKey { case feedURL = "f", podcastGUID = "g", addedAt = "a", playbackSpeed = "s", skipIntroSeconds = "i", skipOutroSeconds = "o" }
+        enum CodingKeys: String, CodingKey {
+            case feedURL = "f", podcastGUID = "g", addedAt = "a", playbackSpeed = "s", skipIntroSeconds = "i", skipOutroSeconds = "o", isFavourite = "fav"
+        }
 
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -74,6 +79,7 @@ public struct LibraryManifest: Codable, Equatable, Sendable {
             playbackSpeed = try c.decodeIfPresent(Double.self, forKey: .playbackSpeed) ?? 0
             skipIntroSeconds = try c.decodeIfPresent(Double.self, forKey: .skipIntroSeconds) ?? 0
             skipOutroSeconds = try c.decodeIfPresent(Double.self, forKey: .skipOutroSeconds) ?? 0
+            isFavourite = try c.decodeIfPresent(Bool.self, forKey: .isFavourite) ?? false
         }
 
         // Defaults are left out, which keeps a typical subscription to its URL and date.
@@ -85,6 +91,7 @@ public struct LibraryManifest: Codable, Equatable, Sendable {
             if playbackSpeed != 0 { try c.encode(playbackSpeed, forKey: .playbackSpeed) }
             if skipIntroSeconds != 0 { try c.encode(skipIntroSeconds, forKey: .skipIntroSeconds) }
             if skipOutroSeconds != 0 { try c.encode(skipOutroSeconds, forKey: .skipOutroSeconds) }
+            if isFavourite { try c.encode(true, forKey: .isFavourite) }
         }
     }
 

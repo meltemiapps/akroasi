@@ -54,6 +54,10 @@ final class AppModel {
     /// The library manifest in UserDefaults and, when the device is signed in to iCloud, iCloud key-value storage.
     /// Every device publishes its library to it; on Apple TV it is the source of record.
     let manifests: ManifestStore
+    #if os(iOS)
+    /// The widgets' and the Watch's view of the library (App Group container).
+    let snapshots: SnapshotPublisher
+    #endif
     /// True while Apple TV is following the shows from the manifest.
     var isRebuilding = false
 
@@ -106,6 +110,9 @@ final class AppModel {
         #else
         manifests = ManifestStore(cloud: Self.manifestCloud)
         #endif
+        #if os(iOS)
+        snapshots = SnapshotPublisher(store: store, player: player, http: http)
+        #endif
         applyPlaybackSettings()
         // UI test runs pass `-AkroasiMuted YES` so playback is silent.
         player.isMuted = defaults.bool(forKey: "AkroasiMuted")
@@ -134,9 +141,17 @@ final class AppModel {
         let store = self.store
         manifests.source = { store.manifest() }
         store.onChange = { [weak self] in
-            guard let self, !self.isRebuilding else { return }
+            guard let self else { return }
+            #if os(iOS)
+            self.snapshots.schedule()
+            #endif
+            guard !self.isRebuilding else { return }
             self.manifests.scheduleWrite()
         }
+        #if os(iOS)
+        player.onStateChange = { [weak self] in self?.snapshots.schedule() }
+        snapshots.schedule()
+        #endif
         store.onUnsubscribe = { [weak self] feedURL in self?.manifests.recordRemoval(feedURL: feedURL) }
         #if os(tvOS)
         manifests.onExternalChange = { [weak self] m in

@@ -18,6 +18,15 @@ struct TVRootView: View {
             Tab("Search", systemImage: "magnifyingglass") { NavigationStack { TVSearchView() } }
         }
         .background { TVWallpaper() }
+        // The remote's Play/Pause button works on every screen, not only in Now Playing.
+        .onPlayPauseCommand { model.player.togglePlayPause() }
+        .fullScreenCover(isPresented: $model.showNowPlaying) { TVNowPlayingView() }
+        #if DEBUG
+        // Screenshots and simulator checks: `-AkroasiShowNowPlaying YES` opens Now Playing on the restored episode.
+        .task {
+            if UserDefaults.standard.bool(forKey: "AkroasiShowNowPlaying"), model.player.episode != nil { model.showNowPlaying = true }
+        }
+        #endif
         .alert("Notice", isPresented: Binding(get: { model.lastMessage != nil }, set: { if !$0 { model.lastMessage = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(model.lastMessage ?? "") }
@@ -54,10 +63,10 @@ private struct TVListenNowView: View {
         List {
             if let ep = player.episode {
                 Section {
-                    Button { player.togglePlayPause() } label: {
-                        Label(ep.title, systemImage: player.isPlaying ? "pause.fill" : "play.fill")
+                    Button { model.showNowPlaying = true } label: {
+                        Label(ep.title, systemImage: player.isPlaying ? "waveform" : "play.fill")
                     }
-                    .accessibilityLabel(player.isPlaying ? Text("Pause") : Text("Play"))
+                    .accessibilityLabel("Now Playing: \(ep.title)")
                 }
             }
             if model.isRebuilding { Section { ProgressView() } }
@@ -141,10 +150,11 @@ private struct TVEpisodeView: View {
         List {
             Section {
                 Button {
-                    if isCurrent { player.togglePlayPause() } else { model.play(episode) }
+                    if !isCurrent { model.play(episode) }
+                    model.showNowPlaying = true
                 } label: {
-                    Label(isCurrent && player.isPlaying ? "Pause" : "Play",
-                          systemImage: isCurrent && player.isPlaying ? "pause.fill" : "play.fill")
+                    Label(isCurrent ? "Show Now Playing" : "Play",
+                          systemImage: isCurrent ? "waveform" : "play.fill")
                 }
                 if isCurrent || episode.isInProgress {
                     ProgressView(value: isCurrent && player.duration > 0 ? player.position / player.duration : episode.progress)

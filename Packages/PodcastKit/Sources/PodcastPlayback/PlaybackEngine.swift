@@ -44,8 +44,12 @@ public final class PlaybackEngine {
 
     // Settings
     public var defaultRate: Float = 1
-    public var skipBackSeconds: Double = 15
-    public var skipForwardSeconds: Double = 30
+    public var skipBackSeconds: Double = 15 {
+        didSet { MPRemoteCommandCenter.shared().skipBackwardCommand.preferredIntervals = [NSNumber(value: skipBackSeconds)] }
+    }
+    public var skipForwardSeconds: Double = 30 {
+        didSet { MPRemoteCommandCenter.shared().skipForwardCommand.preferredIntervals = [NSNumber(value: skipForwardSeconds)] }
+    }
     public var autoPlayNext = true
 
     public var currentChapterIndex: Int? { chapters.index(at: position) }
@@ -66,6 +70,13 @@ public final class PlaybackEngine {
     private var endObserver: NSObjectProtocol?
     private var stopAt: TimeInterval?
     private var lastSaved: TimeInterval = 0
+    /// How often the resume point is saved while playing (also on pause, interruption and episode change).
+    /// Apple TV saves less often: each save reaches the iCloud key-value manifest, which is rate-limited.
+    #if os(tvOS)
+    private let saveInterval: TimeInterval = 15
+    #else
+    private let saveInterval: TimeInterval = 5
+    #endif
     private var sleepTask: Task<Void, Never>?
     private var artwork: MPMediaItemArtwork?
 
@@ -266,7 +277,7 @@ public final class PlaybackEngine {
             lastChapterIndex = chapterIndex
             updateNowPlaying()
         }
-        if abs(seconds - lastSaved) >= 5 { saveProgress() }
+        if abs(seconds - lastSaved) >= saveInterval { saveProgress() }
     }
 
     private func saveProgress() {

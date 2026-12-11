@@ -7320,6 +7320,47 @@
         }
       }
     },
+    "Now Playing": {
+      "comment": "Apple TV: label on the card for the episode playing now",
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Παίζει τώρα"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reproducción"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reproducción"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En reproducción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l’écoute"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In riproduzione"
+          }
+        }
+      }
+    },
     "Now Playing: %@": {
       "localizations": {
         "el": {
@@ -13147,6 +13188,47 @@
         }
       }
     },
+    "Turn on iCloud sync there (Settings › iCloud sync) and the shows you follow appear here. Or find a show and follow it on Apple TV.": {
+      "comment": "Apple TV empty library: explanation",
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενεργοποιήστε εκεί τον συγχρονισμό iCloud (Ρυθμίσεις › Συγχρονισμός iCloud) και τα podcast που ακολουθείτε θα εμφανιστούν εδώ. Ή βρείτε ένα podcast και ακολουθήστε το στο Apple TV."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa allí la sincronización con iCloud (Ajustes › Sincronización con iCloud) y los programas que sigues aparecerán aquí. O busca un programa y síguelo en el Apple TV."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa ahí la sincronización con iCloud (Configuración › Sincronización con iCloud) y los programas que sigues aparecerán aquí. O busca un programa y síguelo en el Apple TV."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa ahí la sincronización con iCloud (Configuración › Sincronización con iCloud) y los programas que sigues aparecerán aquí. O busca un programa y síguelo en el Apple TV."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez-y la synchronisation iCloud (Réglages › Synchronisation iCloud) et les émissions que vous suivez apparaîtront ici. Ou cherchez une émission et suivez-la sur l’Apple TV."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva lì la sincronizzazione iCloud (Impostazioni › Sincronizzazione iCloud) e i programmi che segui compariranno qui. Oppure cerca un programma e seguilo su Apple TV."
+          }
+        }
+      }
+    },
     "Turn on sync (optional)": {
       "localizations": {
         "el": {
@@ -14304,6 +14386,47 @@
           "stringUnit": {
             "state": "translated",
             "value": "La tua chiave"
+          }
+        }
+      }
+    },
+    "Your library comes from your iPhone, iPad or Mac": {
+      "comment": "Apple TV empty library: title",
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η βιβλιοθήκη σας έρχεται από το iPhone, το iPad ή το Mac σας"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu biblioteca llega desde tu iPhone, iPad o Mac"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu biblioteca llega desde tu iPhone, iPad o Mac"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu biblioteca llega desde tu iPhone, iPad o Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre bibliothèque vient de votre iPhone, iPad ou Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua libreria arriva da iPhone, iPad o Mac"
           }
         }
       }

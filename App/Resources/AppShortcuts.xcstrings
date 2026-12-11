@@ -1,0 +1,768 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Add ${show} to my favourites in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Πρόσθεσε το ${show} στα αγαπημένα μου στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Añade ${show} a mis favoritos en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Agrega ${show} a mis favoritos en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Agrega ${show} a mis favoritos en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Ajoute ${show} à mes favoris dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aggiungi ${show} ai miei preferiti su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Carry on listening in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Συνέχισε την ακρόαση στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sigue escuchando en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sigue escuchando en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sigue escuchando en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continue l’écoute dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continua ad ascoltare su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Continue my podcast in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Συνέχισε το podcast μου στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continúa mi pódcast en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continúa mi podcast en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continúa mi podcast en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continue mon podcast dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Continua il mio podcast su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Favourite ${show} in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Βάλε το ${show} στα αγαπημένα στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Marca ${show} como favorito en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Marca ${show} como favorito en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Marca ${show} como favorito en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Mets ${show} en favori dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Metti ${show} tra i preferiti su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play ${show} in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Παίξε ${show} στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lis ${show} dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci ${show} su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play Up Next in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Αναπαραγωγή Επόμενων στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce A continuación en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce A continuación en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce A continuación en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lis À suivre dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci In coda su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play my Up Next in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Παίξε τα Επόμενα στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon mi lista A continuación en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon mi lista A continuación en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon mi lista A continuación en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lis ma liste À suivre dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci la mia coda su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play station ${station} in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Αναπαραγωγή σταθμού ${station} στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce la emisora ${station} en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce la estación ${station} en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reproduce la estación ${station} en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lance la station ${station} dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Avvia la stazione ${station} su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play the ${station} station in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Παίξε τον σταθμό ${station} στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon la emisora ${station} en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon la estación ${station} en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon la estación ${station} en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lis la station ${station} dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci la stazione ${station} su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play the latest ${show} in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Παίξε το τελευταίο ${show} στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon lo último de ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon lo último de ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon lo último de ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lis le dernier ${show} dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci l'ultimo ${show} su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Play the new ${show} episode in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Παίξε το νέο επεισόδιο του ${show} στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon el nuevo episodio de ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon el nuevo episodio de ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Pon el nuevo episodio de ${show} en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lis le nouvel épisode de ${show} dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riproduci il nuovo episodio di ${show} su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Resume ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Συνέχισε το ${applicationName}",
+              "Συνέχεια στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reanuda ${applicationName}",
+              "Continúa en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reanuda ${applicationName}",
+              "Continúa en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reanuda ${applicationName}",
+              "Continúa en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Reprends ${applicationName}",
+              "Reprendre ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Riprendi ${applicationName}",
+              "Continua su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Skip back in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Πήγαινε πίσω στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Retrocede en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Regresa en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Regresa en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Recule dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Torna indietro su ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Skip forward in ${applicationName}": {
+      "comment": "Siri phrase. Keep ${applicationName} and any ${show} or ${station} placeholder.",
+      "extractionState": "manual",
+      "localizations": {
+        "el": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Πήγαινε μπροστά στο ${applicationName}"
+            ]
+          }
+        },
+        "es": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Avanza en ${applicationName}"
+            ]
+          }
+        },
+        "es-419": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adelanta en ${applicationName}"
+            ]
+          }
+        },
+        "es-MX": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Adelanta en ${applicationName}"
+            ]
+          }
+        },
+        "fr": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Avance dans ${applicationName}"
+            ]
+          }
+        },
+        "it": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Vai avanti su ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -8,7 +8,7 @@ struct PodcastApp: App {
     #if os(iOS)
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     #endif
-    @State private var model = AppModel()
+    @State private var model = AppModel.shared
     @AppStorage(SettingsKey.skin) private var skinRaw = Skin.aegean.rawValue
     @Environment(\.scenePhase) private var scenePhase
 

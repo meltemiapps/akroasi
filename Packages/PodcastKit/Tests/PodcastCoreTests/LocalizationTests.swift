@@ -17,7 +17,8 @@ import Testing
 
     static var catalogs: [URL] {
         let root = repoRoot
-        return ["App/Resources/Localizable.xcstrings", "App/Resources/InfoPlist.xcstrings",
+        return ["App/Resources/Localizable.xcstrings", "App/Resources/InfoPlist.xcstrings", "App/Resources/AppShortcuts.xcstrings",
+                "Widgets/Localizable.xcstrings",
                 "Packages/PodcastKit/Sources/PodcastStore/Resources/Localizable.xcstrings",
                 "Packages/PodcastKit/Sources/PodcastPlayback/Resources/Localizable.xcstrings"]
             .map { root.appendingPathComponent($0) }
@@ -60,6 +61,12 @@ import Testing
             let value = unit["value"] as? String ?? ""
             if state != "translated" { return ["\(path): state \(state ?? "none")"] }
             if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return ["\(path): empty"] }
+            return []
+        }
+        if let set = loc["stringSet"] as? [String: Any] { // Siri phrases: one or more per language
+            let values = set["values"] as? [String] ?? []
+            if set["state"] as? String != "translated" { return ["\(path): state \(set["state"] as? String ?? "none")"] }
+            if values.isEmpty || values.contains(where: { $0.trimmingCharacters(in: .whitespaces).isEmpty }) { return ["\(path): empty phrase"] }
             return []
         }
         if let variations = loc["variations"] as? [String: Any], let plural = variations["plural"] as? [String: Any] {

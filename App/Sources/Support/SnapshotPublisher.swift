@@ -12,7 +12,7 @@ import PodcastPlayback
 /// Artwork comes through the privacy client, once per image: a thumbnail already on disk is never fetched again.
 @MainActor
 final class SnapshotPublisher {
-    static let thumbnailSize = 300
+    nonisolated static let thumbnailSize = 300
 
     private let store: LibraryStore
     private let player: PlaybackEngine

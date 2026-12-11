@@ -43,6 +43,10 @@ struct BoostRecord: Codable, Identifiable, Hashable {
 @MainActor
 @Observable
 final class AppModel {
+    /// The one model. Shared so App Intents (which may launch the app in the background) reach the same library
+    /// and player as the interface.
+    static let shared = AppModel()
+
     let container: ModelContainer
     let store: LibraryStore
     let http: PrivacyHTTPClient
@@ -278,6 +282,9 @@ final class AppModel {
         }
         autoDownloadNewEpisodes()
         await syncWithGPodderIfEnabled()
+        #if !os(tvOS)
+        AkroasiShortcuts.updateAppShortcutParameters() // Siri learns the shows and stations by name
+        #endif
     }
 
     private func autoDownloadNewEpisodes() {

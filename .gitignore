@@ -16,3 +16,4 @@ scripts/.build-agent.unused
 # Screen recordings (made for App Review, never committed)
 *.mp4
 *.mov
+Widgets/Info.plist

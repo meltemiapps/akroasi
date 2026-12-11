@@ -64,6 +64,10 @@ final class AppModel {
     /// The widgets' and the Watch's view of the library (App Group container).
     let snapshots: SnapshotPublisher
     #endif
+    #if os(iOS)
+    /// The Apple Watch remote (WatchConnectivity).
+    @ObservationIgnored private(set) lazy var watch = WatchBridge(model: self)
+    #endif
     #if os(iOS) || os(macOS)
     /// On-device captions for episodes without a publisher transcript.
     @ObservationIgnored private(set) lazy var captions = CaptionService(model: self)
@@ -169,6 +173,8 @@ final class AppModel {
         }
         #endif
         #if os(iOS)
+        snapshots.onPublish = { [weak self] in self?.watch.send($0) }
+        watch.activate()
         snapshots.schedule()
         #endif
         store.onUnsubscribe = { [weak self] feedURL in self?.manifests.recordRemoval(feedURL: feedURL) }

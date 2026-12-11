@@ -169,7 +169,7 @@ public final class PlaybackEngine {
     private func loadExtras(for episode: Episode) async {
         if episode.chapters.isEmpty, let url = episode.chaptersURL, let fetched = try? await feeds.fetchChapters(url) {
             episode.chaptersCache = JSONBox.encode(fetched)
-            if self.episode?.key == episode.key { chapters = fetched; updateNowPlaying() }
+            if self.episode?.key == episode.key { chapters = fetched; updateNowPlaying(); onStateChange?() }
         }
         let links = episode.transcripts
         if !links.isEmpty, let t = try? await feeds.fetchTranscript(from: links, preferredLanguage: Locale.current.language.languageCode?.identifier) {
@@ -212,6 +212,7 @@ public final class PlaybackEngine {
         position = clamped
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
         updateNowPlaying()
+        onStateChange?() // the widgets and Watch show the new position (debounced by the listener)
     }
 
     public func skipBack() { seek(to: position - skipBackSeconds) }

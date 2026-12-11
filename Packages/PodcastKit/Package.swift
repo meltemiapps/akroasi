@@ -23,7 +23,7 @@ let package = Package(
     name: "PodcastKit",
     // English (British spelling) is the base; the app and these modules also ship el, es, es-MX, es-419, it and fr.
     defaultLocalization: "en",
-    platforms: [.iOS("26.0"), .macOS("26.0"), .tvOS("26.0")],
+    platforms: [.iOS("26.0"), .macOS("26.0"), .tvOS("26.0"), .watchOS("26.0")],
     products: [
         .library(name: "PodcastCore", targets: ["PodcastCore"])
     ] + appleOnlyProducts,

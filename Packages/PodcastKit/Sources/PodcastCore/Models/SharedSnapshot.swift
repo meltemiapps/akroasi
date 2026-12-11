@@ -4,13 +4,15 @@ import Foundation
 /// the widgets, and sent to the Apple Watch. The SwiftData store never moves into the group: this file is all the
 /// widgets and the Watch read, so they never touch the library itself.
 ///
-/// It holds what is playing, the first five of Up Next, up to twelve favourites and the five most recently played
-/// episodes. Artwork is referenced by file name: 300 px JPEG thumbnails beside the snapshot (`SharedSnapshotStore`).
+/// It holds what is playing (with its chapters), the first five of Up Next, up to twelve favourites, the five most
+/// recently played episodes and up to twelve stations. Artwork is referenced by file name: 300 px JPEG thumbnails beside the snapshot (`SharedSnapshotStore`).
 public struct SharedSnapshot: Codable, Equatable, Sendable {
     public static let appGroup = "group.com.meltemiapps.akroasi"
     public static let maxUpNext = 5
     public static let maxFavourites = 12
     public static let maxRecent = 5
+    public static let maxStations = 12
+    public static let maxChapters = 60
     /// Titles are cut to this many characters, which keeps the snapshot small whatever the feeds contain.
     public static let maxTitleLength = 160
 
@@ -19,14 +21,30 @@ public struct SharedSnapshot: Codable, Equatable, Sendable {
     public var upNext: [EpisodeItem]
     public var favourites: [Favourite]
     public var recent: [EpisodeItem]
+    /// Every station, starred first (for the Watch).
+    public var stations: [Favourite]
 
     public init(updatedAt: Date = Date(), nowPlaying: NowPlaying? = nil, upNext: [EpisodeItem] = [],
-                favourites: [Favourite] = [], recent: [EpisodeItem] = []) {
+                favourites: [Favourite] = [], recent: [EpisodeItem] = [], stations: [Favourite] = []) {
         self.updatedAt = Date(timeIntervalSince1970: updatedAt.timeIntervalSince1970.rounded(.down)) // whole seconds, as stored
         self.nowPlaying = nowPlaying
         self.upNext = Array(upNext.prefix(Self.maxUpNext))
         self.favourites = Array(favourites.prefix(Self.maxFavourites))
         self.recent = Array(recent.prefix(Self.maxRecent))
+        self.stations = Array(stations.prefix(Self.maxStations))
+    }
+
+    enum CodingKeys: String, CodingKey { case updatedAt, nowPlaying, upNext, favourites, recent, stations }
+
+    /// Fields added after 1.1's first widgets decode as empty when absent.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        updatedAt = try c.decode(Date.self, forKey: .updatedAt)
+        nowPlaying = try c.decodeIfPresent(NowPlaying.self, forKey: .nowPlaying)
+        upNext = try c.decodeIfPresent([EpisodeItem].self, forKey: .upNext) ?? []
+        favourites = try c.decodeIfPresent([Favourite].self, forKey: .favourites) ?? []
+        recent = try c.decodeIfPresent([EpisodeItem].self, forKey: .recent) ?? []
+        stations = try c.decodeIfPresent([Favourite].self, forKey: .stations) ?? []
     }
 
     public static let empty = SharedSnapshot(updatedAt: Date(timeIntervalSince1970: 0))
@@ -55,15 +73,53 @@ public struct SharedSnapshot: Codable, Equatable, Sendable {
         public var remaining: Double { max(0, duration - position) }
     }
 
-    /// The episode in the player, and whether it is playing.
+    /// The episode in the player, whether it is playing, its chapters and the listener's skip intervals.
     public struct NowPlaying: Codable, Equatable, Sendable {
         public var episode: EpisodeItem
         public var isPlaying: Bool
         public var rate: Double
+        public var chapters: [ChapterMark]
+        public var skipBack: Double
+        public var skipForward: Double
 
-        public init(episode: EpisodeItem, isPlaying: Bool, rate: Double = 1) {
+        public init(episode: EpisodeItem, isPlaying: Bool, rate: Double = 1, chapters: [ChapterMark] = [],
+                    skipBack: Double = 15, skipForward: Double = 30) {
             self.episode = episode; self.isPlaying = isPlaying; self.rate = rate
+            self.chapters = Array(chapters.prefix(SharedSnapshot.maxChapters))
+            self.skipBack = skipBack; self.skipForward = skipForward
         }
+
+        enum CodingKeys: String, CodingKey { case episode, isPlaying, rate, chapters, skipBack, skipForward }
+
+        public init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            episode = try c.decode(EpisodeItem.self, forKey: .episode)
+            isPlaying = try c.decode(Bool.self, forKey: .isPlaying)
+            rate = try c.decodeIfPresent(Double.self, forKey: .rate) ?? 1
+            chapters = try c.decodeIfPresent([ChapterMark].self, forKey: .chapters) ?? []
+            skipBack = try c.decodeIfPresent(Double.self, forKey: .skipBack) ?? 15
+            skipForward = try c.decodeIfPresent(Double.self, forKey: .skipForward) ?? 30
+        }
+
+        /// Where playback is at `date`: the snapshot's position, run on at the playback rate while playing.
+        public func position(at date: Date, since updatedAt: Date) -> Double {
+            guard isPlaying else { return episode.position }
+            let p = episode.position + max(0, date.timeIntervalSince(updatedAt)) * rate
+            return episode.duration > 0 ? min(p, episode.duration) : p
+        }
+
+        /// The chapter playing at `position`: the last one that has started.
+        public func chapterIndex(at position: Double) -> Int? {
+            chapters.lastIndex { $0.start <= position + 0.5 }
+        }
+    }
+
+    /// A chapter in the table of contents: its title and where it starts.
+    public struct ChapterMark: Codable, Equatable, Hashable, Sendable, Identifiable {
+        public var id: Double { start }
+        public var title: String
+        public var start: Double
+        public init(title: String, start: Double) { self.title = SharedSnapshot.trim(title); self.start = start }
     }
 
     /// A favourite show (id: its feed URL) or station (id: its UUID).
@@ -86,7 +142,7 @@ public struct SharedSnapshot: Codable, Equatable, Sendable {
         var files = Set<String>()
         if let a = nowPlaying?.episode.artwork { files.insert(a) }
         for i in upNext + recent { if let a = i.artwork { files.insert(a) } }
-        for f in favourites { if let a = f.artwork { files.insert(a) } }
+        for f in favourites + stations { if let a = f.artwork { files.insert(a) } }
         return files
     }
 

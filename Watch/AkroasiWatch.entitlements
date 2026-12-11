@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The Watch app writes the snapshot and thumbnails the iPhone sends; its complications read them. Watch only. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.meltemiapps.akroasi</string>
+	</array>
+</dict>
+</plist>

@@ -6,6 +6,7 @@ options:
     iOS: "26.0"
     macOS: "26.0"
     tvOS: "26.0"
+    watchOS: "26.0"
   createIntermediateGroups: true
   # English (British spelling) is the base language. The other localisations are listed under CFBundleLocalizations.
   developmentLanguage: en
@@ -41,6 +42,9 @@ targets:
       - package: PodcastKit
         product: PodcastPlayback
       - target: AkroasiWidgets
+        destinationFilters: [iOS]
+      # The Apple Watch app (a remote for the iPhone), embedded in the iPhone app: same purchase.
+      - target: AkroasiWatch
         destinationFilters: [iOS]
     info:
       path: App/Support/Info.plist
@@ -122,6 +126,82 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) AKROASI_WIDGET
+  AkroasiWatch:
+    # Apple Watch app: a remote for the iPhone over WatchConnectivity. Shows the snapshot the iPhone sends (Now
+    # Playing with chapters and Digital Crown volume, Up Next, Favourites, Stations) and sends commands back.
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+        excludes: [Info.plist]
+    dependencies:
+      - package: PodcastKit
+        product: PodcastCore
+      - target: AkroasiWatchWidgets
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Akroasi
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, el, es, es-MX, es-419, it, fr]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKCompanionAppBundleIdentifier: com.meltemiapps.akroasi
+        WKRunsIndependentlyOfCompanionApp: false
+        WKApplication: true
+        CFBundleURLTypes:
+          - CFBundleURLName: complications
+            CFBundleURLSchemes: [akroasi-watch]
+    settings:
+      base:
+        PRODUCT_NAME: AkroasiWatch
+        PRODUCT_BUNDLE_IDENTIFIER: com.meltemiapps.akroasi.watchkitapp
+        CODE_SIGN_ENTITLEMENTS: Watch/AkroasiWatch.entitlements
+        SDKROOT: watchos
+        SUPPORTED_PLATFORMS: watchos watchsimulator
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
+    scheme: {}
+  AkroasiWatchWidgets:
+    # Watch face complications: now playing or resume, and a favourite. Read the snapshot the Watch app keeps.
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: WatchWidgets
+        excludes: [Info.plist]
+      - path: Widgets/SnapshotProvider.swift
+    dependencies:
+      - package: PodcastKit
+        product: PodcastCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: AppIntents.framework
+    info:
+      path: WatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Akroasi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: AkroasiWatchWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.meltemiapps.akroasi.watchkitapp.widgets
+        CODE_SIGN_ENTITLEMENTS: WatchWidgets/AkroasiWatchWidgets.entitlements
+        SDKROOT: watchos
+        SUPPORTED_PLATFORMS: watchos watchsimulator
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
   AkroasiUITests:
     # UI flow checks for iPhone and iPad (XCTest only). Screenshots go to $AKROASI_SCREENS.
     type: bundle.ui-testing

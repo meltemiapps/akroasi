@@ -33,7 +33,9 @@ final class SnapshotPublisher {
     func current() -> (snapshot: SharedSnapshot, artwork: [String: URL]) {
         let state = player.episode.map {
             LibraryStore.PlayerState(episodeKey: $0.key, position: player.position, duration: player.duration,
-                                     isPlaying: player.isPlaying, rate: Double(player.rate))
+                                     isPlaying: player.isPlaying, rate: Double(player.rate),
+                                     chapters: player.chapters.tableOfContents.map { .init(title: $0.title, start: $0.start) },
+                                     skipBack: player.skipBackSeconds, skipForward: player.skipForwardSeconds)
         }
         return store.sharedSnapshot(player: state)
     }
@@ -62,6 +64,11 @@ final class SnapshotPublisher {
         files.pruneArtwork(keeping: snapshot.artworkFiles)
         WidgetCenter.shared.reloadAllTimelines()
         onPublish?(snapshot)
+    }
+
+    /// Sends the current snapshot to the Watch even if the widgets already have it (a Watch just paired or woke).
+    func publishToWatch() async {
+        onPublish?(current().snapshot)
     }
 
     /// A square-bounded JPEG no larger than `thumbnailSize` pixels, or nil if the data is not an image.

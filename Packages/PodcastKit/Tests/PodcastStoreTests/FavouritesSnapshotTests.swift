@@ -67,6 +67,7 @@ struct FavouritesSnapshotTests {
         let station = Station(name: "Mornings", showFeedURLs: [url("gamma").absoluteString])
         s.context.insert(station)
         s.setFavourite(station, true)
+        s.context.insert(Station(name: "Evenings", showFeedURLs: [url("alpha").absoluteString]))
 
         let playing = try #require(s.episode(key: "\(url("beta").absoluteString)|beta-0"))
         s.savePosition(playing, 120)
@@ -75,7 +76,8 @@ struct FavouritesSnapshotTests {
         for i in 0..<3 { s.enqueue(try #require(s.episode(key: "\(url("alpha").absoluteString)|alpha-\(i)"))) }
         s.enqueue(playing)
 
-        let (snap, art) = s.sharedSnapshot(player: .init(episodeKey: playing.key, position: 130, duration: 3600, isPlaying: true, rate: 1.2))
+        let (snap, art) = s.sharedSnapshot(player: .init(episodeKey: playing.key, position: 130, duration: 3600, isPlaying: true, rate: 1.2,
+                                                          chapters: [.init(title: "Intro", start: 0)], skipBack: 10, skipForward: 45))
         #expect(snap.nowPlaying?.episode.id == playing.key)
         #expect(snap.nowPlaying?.episode.position == 130)
         #expect(snap.nowPlaying?.isPlaying == true)
@@ -84,6 +86,10 @@ struct FavouritesSnapshotTests {
         #expect(snap.favourites.map(\.kind) == [.show, .station])
         #expect(snap.favourites[1].artwork == SharedSnapshot.artworkFileName(for: URL(string: "https://example.org/gamma.jpg")!))
         #expect(snap.recent.map(\.title) == ["gamma 1"])
+        // The Watch: every station, starred first; the chapters and the listener's skip intervals.
+        #expect(snap.stations.map(\.title) == ["Mornings", "Evenings"])
+        #expect(snap.nowPlaying?.chapters.map(\.title) == ["Intro"])
+        #expect(snap.nowPlaying?.skipForward == 45)
         // Every artwork file the snapshot names has a source, and nothing else.
         #expect(Set(art.keys) == snap.artworkFiles)
     }

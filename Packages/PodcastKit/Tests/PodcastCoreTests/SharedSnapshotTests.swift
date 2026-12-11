@@ -67,4 +67,40 @@ struct SharedSnapshotTests {
         for name in s.artworkFiles { #expect(store.hasArtwork(name)) }
         #expect(!store.hasArtwork("art-stale1.jpg"))
     }
+
+    @Test func snapshotsWrittenBeforeTheWatchFieldsStillDecode() throws {
+        let json = #"{"favourites":[],"nowPlaying":{"episode":{"duration":100,"feedURL":"f","id":"k","position":10,"showTitle":"S","title":"T"},"isPlaying":true,"rate":1},"recent":[],"upNext":[],"updatedAt":1000}"#
+        let s = try SharedSnapshot.decode(Data(json.utf8))
+        #expect(s.stations.isEmpty)
+        #expect(s.nowPlaying?.chapters.isEmpty == true)
+        #expect(s.nowPlaying?.skipForward == 30)
+    }
+
+    @Test func watchPositionRunsOnWhilePlayingAndFindsTheChapter() throws {
+        let ep = SharedSnapshot.EpisodeItem(id: "k", title: "T", showTitle: "S", feedURL: "f", position: 100, duration: 300)
+        let chapters = [SharedSnapshot.ChapterMark(title: "Intro", start: 0), .init(title: "News", start: 120), .init(title: "End", start: 250)]
+        let np = SharedSnapshot.NowPlaying(episode: ep, isPlaying: true, rate: 1.5, chapters: chapters)
+        let t0 = Date(timeIntervalSince1970: 1000)
+        #expect(np.position(at: t0.addingTimeInterval(20), since: t0) == 130)
+        #expect(np.position(at: t0.addingTimeInterval(1000), since: t0) == 300) // not past the end
+        #expect(np.chapterIndex(at: 130) == 1)
+        #expect(np.chapterIndex(at: 10) == 0)
+        var paused = np; paused.isPlaying = false
+        #expect(paused.position(at: t0.addingTimeInterval(20), since: t0) == 100)
+        let many = SharedSnapshot.NowPlaying(episode: ep, isPlaying: false,
+                                             chapters: (0..<100).map { .init(title: "c\($0)", start: Double($0)) })
+        #expect(many.chapters.count == SharedSnapshot.maxChapters)
+        let back = try SharedSnapshot.decode(SharedSnapshot(nowPlaying: np, stations: [.init(kind: .station, id: "s", title: "Morning", artwork: "art-1.jpg")]).encoded())
+        #expect(back.nowPlaying == np)
+        #expect(back.artworkFiles.contains("art-1.jpg"))
+    }
+
+    @Test func watchCommandsSurviveTheMessageDictionary() {
+        let all: [WatchCommand] = [.togglePlayPause, .resume, .skipBack, .skipForward, .playEpisode(key: "f|g"),
+                                   .playLatest(feedURL: "https://x/feed"), .playStation(id: UUID().uuidString), .seek(to: 61.5),
+                                   .sendArtwork(names: ["art-1.jpg"])]
+        for c in all { #expect(WatchCommand(message: c.message) == c) }
+        #expect(WatchCommand(message: ["command": Data("nonsense".utf8)]) == nil)
+        #expect(WatchCommand(message: [:]) == nil)
+    }
 }

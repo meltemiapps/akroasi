@@ -18,7 +18,7 @@ import Testing
     static var catalogs: [URL] {
         let root = repoRoot
         return ["App/Resources/Localizable.xcstrings", "App/Resources/InfoPlist.xcstrings", "App/Resources/AppShortcuts.xcstrings",
-                "Widgets/Localizable.xcstrings",
+                "Widgets/Localizable.xcstrings", "Watch/Localizable.xcstrings", "WatchWidgets/Localizable.xcstrings",
                 "Packages/PodcastKit/Sources/PodcastStore/Resources/Localizable.xcstrings",
                 "Packages/PodcastKit/Sources/PodcastPlayback/Resources/Localizable.xcstrings"]
             .map { root.appendingPathComponent($0) }

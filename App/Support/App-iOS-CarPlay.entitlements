@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- App-iOS.entitlements plus CarPlay. Keep the two files the same apart from the CarPlay key. -->
+<dict>
+	<!-- Optional iCloud sync (user's private CloudKit database). Off in the app until the user turns it on. -->
+	<key>com.apple.developer.icloud-container-identifiers</key>
+	<array>
+		<string>iCloud.$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	</array>
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudKit</string>
+	</array>
+	<key>aps-environment</key>
+	<string>production</string>
+	<!-- iCloud key-value storage: the library manifest (subscriptions, Up Next, resume points) for Apple TV and other devices. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
+	<!-- App Group: the app writes a small snapshot (now playing, Up Next, favourites, recent) for its widgets and the
+	     Watch bridge. Local to this device; the library itself stays in the app's own container. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.meltemiapps.akroasi</string>
+	</array>
+	<!-- CarPlay audio app. Apple grants this entitlement on request; until then it is used only by the debug
+	     simulator build (CarPlay window in the Simulator) and by builds with CARPLAY_ENABLED = YES. -->
+	<key>com.apple.developer.carplay-audio</key>
+	<true/>
+</dict>
+</plist>

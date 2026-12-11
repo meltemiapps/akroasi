@@ -16,7 +16,12 @@ SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx appletvos appletvsimulator
 SUPPORTS_MACCATALYST = NO
 CODE_SIGN_STYLE = Automatic
 ENABLE_HARDENED_RUNTIME[sdk=macosx*] = YES
-CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = App/Support/App-iOS.entitlements
+// CarPlay is compiled in, but its entitlement (com.apple.developer.carplay-audio, granted by Apple on request) is
+// only signed in when CARPLAY_ENABLED = YES. Set it to YES here once Apple has granted it.
+CARPLAY_ENABLED = NO
+CARPLAY_ENTITLEMENTS_YES = App/Support/App-iOS-CarPlay.entitlements
+CARPLAY_ENTITLEMENTS_NO = App/Support/App-iOS.entitlements
+CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = $(CARPLAY_ENTITLEMENTS_$(CARPLAY_ENABLED))
 CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = App/Support/App-macOS.entitlements
 CODE_SIGN_ENTITLEMENTS[sdk=appletv*] = App/Support/App-tvOS.entitlements
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon

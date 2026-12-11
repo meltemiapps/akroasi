@@ -13230,6 +13230,46 @@
         }
       }
     },
+    "Star shows in Akroasi to see them here.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Προσθέστε αστέρι σε podcast στο Akroasi για να εμφανίζονται εδώ."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca programas con una estrella en Akroasi para verlos aquí."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca programas con una estrella en Akroasi para verlos aquí."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca programas con una estrella en Akroasi para verlos aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoutez une étoile à des émissions dans Akroasi pour les voir ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una stella ai programmi in Akroasi per vederli qui."
+          }
+        }
+      }
+    },
     "Start %@": {
       "localizations": {
         "el": {

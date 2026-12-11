@@ -7,3 +7,7 @@ GCC_OPTIMIZATION_LEVEL = 0
 GCC_PREPROCESSOR_DEFINITIONS = $(inherited) DEBUG=1
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG $(inherited)
 SWIFT_OPTIMIZATION_LEVEL = -Onone
+
+// Debug builds for the Simulator carry the CarPlay entitlement, so the CarPlay window (I/O › External Displays ›
+// CarPlay) can be tested before Apple grants it. Never in Release.
+CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*] = App/Support/App-iOS-CarPlay.entitlements

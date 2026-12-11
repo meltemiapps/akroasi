@@ -40,6 +40,12 @@ actor ArtworkCache {
         return img
     }
 
+    /// Artwork already on disk, without any network request (CarPlay: never a fresh fetch per row).
+    nonisolated func cachedImage(for url: URL) -> PlatformImage? {
+        let file = directory.appendingPathComponent(Self.fileName(url))
+        return (try? Data(contentsOf: file)).flatMap { PlatformImage(data: $0) }
+    }
+
     private static func fileName(_ url: URL) -> String {
         let h = url.absoluteString.unicodeScalars.reduce(into: UInt64(1469598103934665603)) { $0 = ($0 ^ UInt64($1.value)) &* 1099511628211 }
         return String(format: "%016llx", h)

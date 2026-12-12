@@ -52,9 +52,34 @@ struct WatchRootView: View {
             }
             .navigationTitle("Akroasi")
             .navigationDestination(isPresented: $model.showNowPlaying) { NowPlayingScreen() }
+            #if DEBUG
+            .navigationDestination(isPresented: $debugFavourites) { FavouritesScreen() }
+            .navigationDestination(isPresented: $debugUpNext) { UpNextScreen() }
+            .task { await openDebugScreen() }
+            #endif
         }
         .tint(.akroasiTeal)
     }
+
+    #if DEBUG
+    @State private var debugFavourites = false
+    @State private var debugUpNext = false
+
+    /// Debug builds only, for App Store screenshots: `-AkroasiWatchScreen nowplaying|favourites|upnext`
+    /// opens that screen once the iPhone's snapshot has arrived.
+    private func openDebugScreen() async {
+        guard let screen = UserDefaults.standard.string(forKey: "AkroasiWatchScreen") else { return }
+        for _ in 0..<40 where model.nowPlaying == nil && model.snapshot.favourites.isEmpty {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        switch screen {
+        case "nowplaying": model.showNowPlaying = true
+        case "favourites": debugFavourites = true
+        case "upnext": debugUpNext = true
+        default: break
+        }
+    }
+    #endif
 }
 
 private struct NowPlayingRow: View {

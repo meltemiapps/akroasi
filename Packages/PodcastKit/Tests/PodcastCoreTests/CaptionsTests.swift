@@ -63,4 +63,23 @@ struct CaptionsTests {
         let t = try JSONDecoder().decode(Transcript.self, from: Data(json.utf8))
         #expect(t.isGenerated == false)
     }
+
+    @Test func greekTitlesOverrideAFeedThatSaysEnglish() {
+        let text = "Ιστορία μιας πόλης Τι δικαιώματα είχες αν ήσουν γυναίκα στην Αρχαία Αθήνα;"
+        #expect(Captions.language(feed: "en", app: "en", text: text) == "el")
+        #expect(Captions.language(feed: "el-GR", app: "en", text: text) == "el-GR") // declared correctly: kept
+    }
+
+    @Test func latinTextKeepsTheDeclaredLanguage() {
+        #expect(Captions.language(feed: "en-us", app: "el", text: "The Joe Rogan Experience #2592 - Taylor McMahon") == "en-US")
+        #expect(Captions.language(feed: "es", app: "en", text: "Hoy en la radio") == "es")
+    }
+
+    @Test func scriptDetection() {
+        #expect(Captions.scriptLanguage(of: "Καλημέρα κόσμε, τι κάνεις;") == "el")
+        #expect(Captions.scriptLanguage(of: "안녕하세요 여러분 반갑습니다") == "ko")
+        #expect(Captions.scriptLanguage(of: "Привет как дела у всех") == nil) // Cyrillic: many languages
+        #expect(Captions.scriptLanguage(of: "Πόλη") == nil)                 // too few letters to be sure
+        #expect(Captions.scriptLanguage(of: "Planet Money: Η οικονομία σήμερα and more English words here") == nil) // mixed
+    }
 }

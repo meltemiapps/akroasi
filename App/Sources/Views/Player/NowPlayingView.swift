@@ -393,7 +393,8 @@ private struct CaptionsOffer: View {
                 }
             }
         }
-        .task(id: episode.key) { availability = await captions.availability(for: episode) }
+        // Re-checked when a language's model fails to install, so the offer turns into the "not available" message.
+        .task(id: "\(episode.key)|\(captions.failedLanguages.count)") { availability = await captions.availability(for: episode) }
     }
 }
 

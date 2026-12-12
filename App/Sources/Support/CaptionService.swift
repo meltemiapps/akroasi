@@ -39,6 +39,9 @@ final class CaptionService {
     private(set) var jobs: [String: Job] = [:]
     /// The episode with live captions running, if any.
     private(set) var liveEpisodeKey: String?
+    /// Languages (BCP 47 tags) whose speech model could not be installed on this device this session: the offer
+    /// is withdrawn and the panel says captions in that language aren't available.
+    private(set) var failedLanguages: Set<String> = []
     private(set) var liveStarting = false
 
     @ObservationIgnored private let model: AppModel
@@ -52,6 +55,7 @@ final class CaptionService {
     @ObservationIgnored private var liveAnalyzer: SpeechAnalyzer?
     @ObservationIgnored private var liveFinal: [Captions.Segment] = []
     @ObservationIgnored private var liveVolatile: Captions.Segment?
+    @ObservationIgnored private var liveRestarts: [Date] = []
 
     init(model: AppModel) {
         self.model = model
@@ -66,17 +70,25 @@ final class CaptionService {
     }
 
     private func language(for episode: Episode) -> String? {
-        Captions.language(feed: episode.show?.language, app: Bundle.main.preferredLocalizations.first)
+        // Titles first: they are short and nearly always in the show's language. Descriptions add letters when a
+        // title is brief, but can carry English boilerplate, so only their start is used.
+        let text = [episode.show?.title ?? "", episode.title, String(episode.summary.prefix(300))].joined(separator: " ")
+        return Captions.language(feed: episode.show?.language, app: Bundle.main.preferredLocalizations.first, text: text)
     }
 
     /// The speech model locale for an episode's language, or nil where SpeechTranscriber has none.
     func supportedLocale(for episode: Episode) async -> Locale? {
-        guard SpeechTranscriber.isAvailable, let tag = language(for: episode) else { return nil }
+        guard SpeechTranscriber.isAvailable, let tag = language(for: episode), !failedLanguages.contains(tag) else { return nil }
         if let cached = locales[tag] { return cached }
         let supported = await SpeechTranscriber.supportedLocales
         let ids = Dictionary(supported.map { ($0.identifier(.bcp47), $0) }, uniquingKeysWith: { a, _ in a })
         var locale = Captions.localeCandidates(for: tag, deviceRegion: Locale.current.region?.identifier).lazy.compactMap { ids[$0] }.first
         if locale == nil { locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: tag)) }
+        // Listed is not the same as installable: ask the asset inventory too, so the offer only appears where the
+        // model is installed or can be downloaded.
+        if let l = locale, await AssetInventory.status(forModules: [SpeechTranscriber(locale: l, preset: .transcription)]) == .unsupported {
+            locale = nil
+        }
         locales[tag] = locale
         return locale
     }
@@ -136,7 +148,7 @@ final class CaptionService {
         #endif
         do {
             let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [], attributeOptions: [.audioTimeRange])
-            try await ensureModel([transcriber], locale: locale)
+            do { try await ensureModel([transcriber], locale: locale) } catch { markFailed(episode); throw error }
             let file = try AVAudioFile(forReading: url)
             let duration = max(1, Double(file.length) / file.processingFormat.sampleRate)
             let analyzer = SpeechAnalyzer(modules: [transcriber])
@@ -170,54 +182,115 @@ final class CaptionService {
     /// Starts live captions for the episode playing.
     func startLive() async {
         guard !isLive, !liveStarting, let episode = player.episode, let item = player.currentItem,
-              let locale = await supportedLocale(for: episode) else { return }
+              let locale = await supportedLocale(for: episode) else { debugLog("start skipped"); return }
+        debugLog("start \(locale.identifier) for \(language(for: episode) ?? "-")")
         liveStarting = true
         defer { liveStarting = false }
         let key = episode.key
         do {
             let transcriber = SpeechTranscriber(locale: locale, preset: .timeIndexedProgressiveTranscription)
             try await ensureModel([transcriber], locale: locale)
+            debugLog("model ready")
             guard player.episode?.key == key else { return }
             let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber])
             let analyzer = SpeechAnalyzer(modules: [transcriber])
             try await analyzer.prepareToAnalyze(in: format)
             let tap = PlayerAudioTap()
             try await tap.attach(to: item)
+            debugLog("tap attached, analyser format \(String(describing: format))")
             let (inputs, continuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
             liveEpisodeKey = key
             self.tap = tap
             liveAnalyzer = analyzer
             liveFinal = []
             liveVolatile = nil
-            // Convert the player's audio to the analyser's format off the main thread. A jump in time (a seek)
-            // ends this run; it restarts from the new position, keeping what was already captioned.
+            // A seek ends this run (closing the tap ends the stream); it restarts from the new position, keeping
+            // what was already captioned.
+            player.onSeek = { [weak self] to in
+                guard let self, self.liveEpisodeKey == key else { return }
+                self.debugLog("seek to \(to): restarting")
+                self.liveRestarts = []
+                self.tap?.detach()
+            }
+            let startPosition = player.position
+            // Convert the player's audio to the analyser's format off the main thread, and stamp each buffer with
+            // its place in the episode. The tap's own time stamp is used only when it is a valid, finite time: on
+            // a streamed item it often is not, and SpeechAnalyzer traps on an invalid time (the 1.1 TestFlight
+            // crash). Otherwise the time is counted from where captions started, buffer by buffer.
             let feed = Task.detached {
                 var converter: AVAudioConverter?
-                var expected: Double?
+                var expected: Double?        // where the next tap buffer should start, to spot a jump (a seek)
+                var origin: Double?          // the episode time of the first sample fed to the analyser
+                var outFrames: Int64 = 0     // samples fed to the analyser so far, at its sample rate
+                var fed = 0
                 for await chunk in tap.chunks {
-                    let start = chunk.time.seconds
-                    if let e = expected, abs(start - e) > 2 { break }
-                    expected = start + Double(chunk.buffer.frameLength) / chunk.buffer.format.sampleRate
-                    guard let out = Self.convert(chunk.buffer, to: format, using: &converter) else { continue }
-                    continuation.yield(AnalyzerInput(buffer: out, bufferStartTime: chunk.time))
+                    let length = Double(chunk.buffer.frameLength) / chunk.buffer.format.sampleRate
+                    guard length.isFinite, length > 0 else { continue }
+                    if let t = Self.validSeconds(chunk.time) {
+                        if let e = expected, abs(t - e) > 2 { captionsDebugLog("feed: time jump \(e) -> \(t)"); break }
+                        if origin == nil { origin = t }
+                        expected = t + length
+                    } else {
+                        expected = (expected ?? startPosition) + length
+                    }
+                    if origin == nil { origin = startPosition }
+                    guard let out = Self.convert(chunk.buffer, to: format, using: &converter), let origin else { continue }
+                    // Stamp by the samples actually fed, not by the tap buffer's time: resampling changes each
+                    // buffer's length slightly, and SpeechAnalyzer rejects a buffer that overlaps the one before
+                    // ("Audio input timestamp overlaps or precedes prior audio input"), which ended every run.
+                    // In whole samples at the analyser's rate, so each buffer starts exactly where the last one ended:
+                    // a time rounded to microseconds can land a hair before the previous buffer's end, which the
+                    // analyser also rejects as an overlap.
+                    let rate = out.format.sampleRate
+                    guard rate > 0, rate <= Double(Int32.max), origin.isFinite else { continue }
+                    let originSamples = Int64((origin * rate).rounded())
+                    let stamp = CMTime(value: originSamples + outFrames, timescale: CMTimeScale(rate))
+                    guard stamp.isValid, stamp.isNumeric else { continue }
+                    outFrames += Int64(out.frameLength)
+                    continuation.yield(AnalyzerInput(buffer: out, bufferStartTime: stamp))
+                    fed += 1
+                    #if DEBUG
+                    if fed == 1 || fed % 200 == 0 { captionsDebugLog("fed \(fed) at \(stamp.seconds) tap time valid: \(Self.validSeconds(chunk.time) != nil)") }
+                    #endif
                 }
+                captionsDebugLog("feed ended after \(fed) buffers")
                 continuation.finish()
+                // An analyser started on an input sequence keeps waiting after the sequence ends; finishing it
+                // ends the results, so the run ends and (after a seek) restarts from the new position.
+                if !Task.isCancelled { try? await analyzer.finalizeAndFinishThroughEndOfInput() }
             }
             let results = Task { @MainActor [weak self] in
                 do {
                     for try await r in transcriber.results { self?.liveResult(r, key: key) }
-                } catch {}
+                    self?.debugLog("results ended normally")
+                } catch {
+                    self?.debugLog("results error: \(error)")
+                }
                 self?.liveRunEnded(key: key)
             }
             liveTasks = [feed, results]
             try await analyzer.start(inputSequence: inputs)
         } catch {
+            debugLog("start failed: \(error)")
+            markFailed(episode)
             stopLive(keep: false)
         }
     }
 
+    /// The model for this episode's language could not be set up: withdraw the offer for that language.
+    private func markFailed(_ episode: Episode) {
+        guard let tag = language(for: episode) else { return }
+        locales[tag] = .some(nil)
+        failedLanguages.insert(tag)
+    }
+
+    private func debugLog(_ message: @autoclosure () -> String) {
+        captionsDebugLog(message())
+    }
+
     private func liveResult(_ r: SpeechTranscriber.Result, key: String) {
         guard liveEpisodeKey == key else { return }
+        debugLog("result \(r.isFinal ? "final" : "volatile") \(r.range.start.seconds): \(String(r.text.characters).prefix(60))")
         let seg = Captions.Segment(start: r.range.start.seconds, end: r.range.end.seconds, text: String(r.text.characters))
         if r.isFinal {
             // A segment replaces anything it overlaps (after a seek back, the same words come again).
@@ -237,7 +310,18 @@ final class CaptionService {
 
     /// A run ended (seek, or the stream closed): restart if the same episode is still playing.
     private func liveRunEnded(key: String) {
+        debugLog("run ended")
         guard liveEpisodeKey == key else { return }
+        // A seek ends a run on purpose. Runs ending over and over on their own mean something is wrong: stop,
+        // keeping what was captioned, rather than restart in a loop.
+        let now = Date()
+        liveRestarts = liveRestarts.filter { now.timeIntervalSince($0) < 15 } + [now]
+        if liveRestarts.count > 4 {
+            debugLog("too many restarts: stopping")
+            liveRestarts = []
+            stopLive(keep: !liveFinal.isEmpty)
+            return
+        }
         tap?.detach()
         tap = nil
         liveEpisodeKey = nil
@@ -251,6 +335,7 @@ final class CaptionService {
 
     /// Stops live captions. With `keep`, saves them as this episode's captions; otherwise they are discarded.
     func stopLive(keep: Bool) {
+        debugLog("stopLive keep=\(keep)")
         guard let key = liveEpisodeKey ?? (liveStarting ? player.episode?.key : nil) else { return }
         liveEpisodeKey = nil
         if keep, !liveFinal.isEmpty {
@@ -259,6 +344,7 @@ final class CaptionService {
         } else {
             player.showGeneratedTranscript(nil, for: key)
         }
+        player.onSeek = nil
         liveTasks.forEach { $0.cancel() }
         liveTasks = []
         tap?.detach()
@@ -271,7 +357,15 @@ final class CaptionService {
 
     /// Called when the player moves to another episode: live captions of the old one are discarded.
     func episodeChanged(to key: String?) {
+        debugLog("episodeChanged to \(key ?? "nil")")
         if let live = liveEpisodeKey, live != key { stopLive(keep: false) }
+    }
+
+    /// The time in seconds, or nil unless it is a valid, numeric, finite, non-negative time.
+    nonisolated static func validSeconds(_ time: CMTime) -> Double? {
+        guard time.isValid, time.isNumeric, !time.isIndefinite else { return nil }
+        let s = time.seconds
+        return s.isFinite && s >= 0 ? s : nil
     }
 
     nonisolated private static func convert(_ buffer: AVAudioPCMBuffer, to format: AVAudioFormat?, using converter: inout AVAudioConverter?) -> AVAudioPCMBuffer? {
@@ -291,5 +385,19 @@ final class CaptionService {
         }
         return error == nil && out.frameLength > 0 ? out : nil
     }
+}
+
+/// Debug builds only: prints and appends to captions-debug.log in the app's temporary folder.
+func captionsDebugLog(_ message: String) {
+    #if DEBUG
+    let line = "\(Date().timeIntervalSince1970) [Captions] \(message)\n"
+    print(line, terminator: "")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("captions-debug.log")
+    if let h = try? FileHandle(forWritingTo: url) {
+        h.seekToEndOfFile(); h.write(Data(line.utf8)); try? h.close()
+    } else {
+        try? Data(line.utf8).write(to: url)
+    }
+    #endif
 }
 #endif

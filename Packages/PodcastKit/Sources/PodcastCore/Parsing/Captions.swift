@@ -44,12 +44,45 @@ public enum Captions {
 
     /// The language to caption in: the feed's `<language>` (such as "en-us" or "el"), else the app's language.
     /// Returns a BCP 47 identifier ("en-US", "el"), or nil when neither is usable.
-    public static func language(feed: String?, app: String?) -> String? {
-        for raw in [feed, app] {
-            guard let raw, let normalised = normalise(raw) else { continue }
-            return normalised
+    ///
+    /// `text` (show and episode titles, descriptions) corrects a feed that declares the wrong language: many Greek
+    /// shows publish `<language>en</language>`. When most of the letters in the text are in a script that belongs to
+    /// one language (Greek, Hebrew, Korean, Japanese kana, Thai…) and the declared language does not use that script,
+    /// the script's language wins.
+    public static func language(feed: String?, app: String?, text: String? = nil) -> String? {
+        let declared = [feed, app].lazy.compactMap { $0.flatMap(normalise) }.first
+        if let text, let fromScript = scriptLanguage(of: text) {
+            let declaredBase = declared.map { String($0.split(separator: "-")[0]) }
+            if declaredBase != fromScript { return fromScript }
         }
-        return nil
+        return declared
+    }
+
+    /// The language whose script makes up most of the letters in `text`, for scripts used by one language only.
+    /// Nil for Latin, Cyrillic or Arabic script (shared by many languages), mixed text, or too few letters.
+    public static func scriptLanguage(of text: String) -> String? {
+        var counts: [String: Int] = [:]
+        var letters = 0
+        for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+            letters += 1
+            let v = scalar.value
+            let lang: String?
+            switch v {
+            case 0x0370...0x03FF, 0x1F00...0x1FFF: lang = "el"   // Greek and extended Greek
+            case 0x0590...0x05FF: lang = "he"                    // Hebrew
+            case 0x0E00...0x0E7F: lang = "th"                    // Thai
+            case 0xAC00...0xD7AF, 0x1100...0x11FF, 0x3130...0x318F: lang = "ko" // Hangul
+            case 0x3040...0x30FF: lang = "ja"                    // Hiragana and katakana
+            case 0x0530...0x058F: lang = "hy"                    // Armenian
+            case 0x10A0...0x10FF: lang = "ka"                    // Georgian
+            default: lang = nil
+            }
+            if let lang { counts[lang, default: 0] += 1 }
+        }
+        guard letters >= 8, let (lang, n) = counts.max(by: { $0.value < $1.value }), Double(n) / Double(letters) >= 0.6 else {
+            return nil
+        }
+        return lang
     }
 
     /// Speech-model locales to try, best first. A bare language ("es") would otherwise map to whichever region the

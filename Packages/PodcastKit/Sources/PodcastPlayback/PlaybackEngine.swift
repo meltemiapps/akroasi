@@ -53,6 +53,8 @@ public final class PlaybackEngine {
     public var autoPlayNext = true
     /// Called when the episode, play/pause state or speed changes (the app refreshes its widget snapshot).
     public var onStateChange: (() -> Void)?
+    /// Called after every seek with the new position (live captions restart from there).
+    public var onSeek: ((TimeInterval) -> Void)?
 
     public var currentChapterIndex: Int? { chapters.index(at: position) }
     public var currentChapter: Chapter? { currentChapterIndex.map { chapters[$0] } }
@@ -213,6 +215,7 @@ public final class PlaybackEngine {
         player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
         updateNowPlaying()
         onStateChange?() // the widgets and Watch show the new position (debounced by the listener)
+        onSeek?(clamped)
     }
 
     public func skipBack() { seek(to: position - skipBackSeconds) }

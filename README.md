@@ -3,7 +3,7 @@
 An open-source, privacy-first podcast player for iPhone, iPad and Mac. No accounts, no tracking, no servers of ours. Built only on Apple's frameworks.
 
 - **Platforms:** iOS 26, iPadOS 26, macOS 26 (Liquid Glass)
-- **Licence:** [MIT](LICENSE)
+- **Licence:** [GNU GPL 3.0 or later](LICENSE)
 - **Privacy:** [PRIVACY.md](PRIVACY.md) · **Terms:** [TERMS.md](TERMS.md)
 
 ## What it does
@@ -50,3 +50,20 @@ See [docs/TESTFLIGHT.md](docs/TESTFLIGHT.md).
 ## Contributing
 
 Pull requests are welcome. Two rules are not negotiable: no third-party SDKs, and no network request that isn't listed on the app's Open Source & Privacy screen.
+
+## Licence
+
+Copyright (C) 2026 Meltemi Apps Ltd.
+
+Akroasi is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for
+the full text. In short: you may study, change and share the code, but anything you distribute that is based on it
+must also be released under the GPL with its source code.
+
+The GPL covers the source code. The "Akroasi" name, the app icon and the App Store screenshots and artwork are
+Meltemi Apps Ltd brand assets and are not covered by it: if you publish your own build, please give it a different
+name and icon.
+
+Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). By contributing you also allow Meltemi Apps Ltd to
+distribute your contribution in the official Akroasi apps on the App Store.

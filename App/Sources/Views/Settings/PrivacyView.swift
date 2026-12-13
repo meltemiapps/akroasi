@@ -47,7 +47,7 @@ struct PrivacyView: View {
                 Text("Requests carry no cookies, no device identifiers and no account. The User-Agent never includes your device model or app build.")
             }
             Section("Open source") {
-                LabeledContent("Licence", value: "MIT")
+                LabeledContent("Licence", value: "GPL-3.0")
                 Link("Source code", destination: AppInfo.repositoryURL)
                 Text("Built only on Apple's frameworks: SwiftUI, SwiftData, AVFoundation, MediaPlayer. No third-party code.")
                     .font(.footnote).foregroundStyle(.secondary)

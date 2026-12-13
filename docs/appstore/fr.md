@@ -32,7 +32,7 @@ Akroasi prend en charge les fonctionnalités de Podcasting 2.0 : chapitres, tra
 
 La synchronisation est facultative et désactivée par défaut. Si vous le souhaitez, utilisez votre base de données iCloud privée ou un serveur compatible gPodder que vous hébergez vous-même.
 
-Akroasi est open source sous licence MIT. Son design Liquid Glass se décline en deux apparences : Égée et Clair.
+Akroasi est open source sous licence GNU GPL 3.0. Son design Liquid Glass se décline en deux apparences : Égée et Clair.
 
 Fonctionnalités principales :
 • Recherche par émission, animateur ou invité, sans compte

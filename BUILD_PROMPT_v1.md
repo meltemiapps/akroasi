@@ -26,7 +26,7 @@ Rules for the whole build:
 ## 0. Fixed decisions
 
 - **Name and brand.** Akroasi (Ακρόαση, "listening"). Bundle ID `com.meltemiapps.akroasi`. Display name and bundle ID live only in `Config/Base.xcconfig`. The iCloud container is `iCloud.com.meltemiapps.akroasi`.
-- **Licence.** MIT (GPL-3.0 conflicts with App Store terms). Copyright Meltemi Apps.
+- **Licence.** GNU GPL 3.0 or later (changed from MIT in December 2026). Copyright Meltemi Apps Ltd, which also distributes the official App Store builds; contributors grant it that right in CONTRIBUTING.md.
 - **Platforms.** iOS/iPadOS 26 and macOS 26, one multiplatform target, SwiftUI + SwiftData, XcodeGen (`project.yml`). The generated `Akroasi.xcodeproj` is not committed. Package and app are in Swift 5 language mode for now; moving to Swift 6 strict concurrency is a later task.
 - **Look.** Liquid Glass only on the control layer: tab bar and `tabViewBottomAccessory` mini-player, transport controls in a `GlassEffectContainer`, toolbar pills, sheets. Never on list rows. Never set `UIDesignRequiresCompatibility`. Two skins: Standard and Simple (Tessera's slate-teal look), in `App/Sources/Design/Theme.swift`.
 - **Privacy.** App Store label "Data Not Collected". `ITSAppUsesNonExemptEncryption = NO` (HTTPS and Keychain only). Sync is off by default (iCloud or the user's own gPodder server).

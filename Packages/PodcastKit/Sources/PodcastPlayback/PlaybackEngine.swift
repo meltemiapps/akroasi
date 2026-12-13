@@ -305,10 +305,12 @@ public final class PlaybackEngine {
         if abs(seconds - lastSaved) >= saveInterval { saveProgress() }
     }
 
-    private func saveProgress() {
+    /// Writes the current position to the store and saves it to disk, so a pause or a quit right after is never lost.
+    public func saveProgress() {
         guard let episode else { return }
         store.savePosition(episode, position)
         lastSaved = position
+        store.commit()
     }
 
     private func installOutroBoundary() {

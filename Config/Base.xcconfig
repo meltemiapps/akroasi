@@ -4,7 +4,7 @@ PRODUCT_BUNDLE_IDENTIFIER = com.meltemiapps.akroasi
 // Signing team: set DEVELOPMENT_TEAM in Config/Local.xcconfig (git-ignored, included at the end).
 DEVELOPMENT_TEAM =
 
-MARKETING_VERSION = 1.1.0
+MARKETING_VERSION = 1.1.1
 CURRENT_PROJECT_VERSION = 1
 SWIFT_VERSION = 5.0
 IPHONEOS_DEPLOYMENT_TARGET = 26.0
@@ -16,9 +16,9 @@ SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx appletvos appletvsimulator
 SUPPORTS_MACCATALYST = NO
 CODE_SIGN_STYLE = Automatic
 ENABLE_HARDENED_RUNTIME[sdk=macosx*] = YES
-// CarPlay is compiled in, but its entitlement (com.apple.developer.carplay-audio, granted by Apple on request) is
-// only signed in when CARPLAY_ENABLED = YES. Set it to YES here once Apple has granted it.
-CARPLAY_ENABLED = NO
+// CarPlay: its entitlement (com.apple.developer.carplay-audio) is signed in only when CARPLAY_ENABLED = YES.
+// Apple granted it for com.meltemiapps.akroasi in December 2026 (1.1.1).
+CARPLAY_ENABLED = YES
 CARPLAY_ENTITLEMENTS_YES = App/Support/App-iOS-CarPlay.entitlements
 CARPLAY_ENTITLEMENTS_NO = App/Support/App-iOS.entitlements
 CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = $(CARPLAY_ENTITLEMENTS_$(CARPLAY_ENABLED))

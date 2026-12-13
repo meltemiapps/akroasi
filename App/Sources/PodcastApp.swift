@@ -46,9 +46,14 @@ struct PodcastApp: App {
                 }
             #endif
         }
-        // Leaving the foreground: write any pending manifest change now rather than after the debounce.
+        // Leaving the foreground: write any pending manifest change now rather than after the debounce,
+        // and save the playback position to disk, since the app may be quit straight after.
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { model.manifests.flush() }
+            if phase != .active {
+                model.manifests.flush()
+                model.player.saveProgress()
+                model.store.commit()
+            }
         }
         #if os(macOS)
         .defaultSize(width: 1200, height: 800) // room for the sidebar, the list and the window-wide player bar

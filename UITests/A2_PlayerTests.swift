@@ -162,6 +162,38 @@ final class A2_PlayerTests: AkroasiUITestCase {
         check(after >= before + 10, "Audio kept playing in the background (\(before) → \(after) s)")
         shot("14-back-from-background")
     }
+
+    /// 1.1.1: the position is saved the moment you pause, so quitting straight after keeps it.
+    func test03_positionSurvivesQuitRightAfterPause() {
+        launch()
+        if !waitFor(miniPlayer, 5) { startNewestEpisode() }
+        check(waitFor(miniPlayer, 20), "Mini player appears")
+        sleep(2)
+        let title = miniPlayerTitle()
+        openNowPlaying()
+        if button("Play").exists { button("Play").tap() }
+        sleep(10)
+        button("Pause").tap()
+        let paused = positionSeconds() ?? 0
+        app.terminate() // within a second of pausing, no chance to background first
+        print("AKROASI-INFO paused at \(paused) s in \(title)")
+        check(paused >= 5, "Played for a while before pausing (\(paused) s)")
+
+        launch()
+        check(waitFor(miniPlayer, 15), "Mini player is back after relaunch")
+        sleep(1)
+        check(miniPlayerTitle() == title, "Same episode after relaunch (\(miniPlayerTitle()))")
+        openNowPlaying()
+        let restored = positionSeconds() ?? -100
+        print("AKROASI-INFO restored at \(restored) s")
+        check(abs(restored - paused) <= 2, "Same position after relaunch (\(paused) → \(restored) s)")
+        shot("15-position-after-relaunch")
+    }
+
+    private func miniPlayerTitle() -> String {
+        let mini = app.buttons["mini-player"].firstMatch
+        return mini.exists ? mini.label.replacingOccurrences(of: "Now Playing: ", with: "") : ""
+    }
 }
 
 extension XCUIElement {

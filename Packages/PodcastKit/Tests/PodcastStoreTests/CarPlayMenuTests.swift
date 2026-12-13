@@ -75,6 +75,33 @@ struct CarPlayMenuTests {
         #expect(rows[0].action == .playEpisode(key: a0.key))
     }
 
+    /// Greek and very long titles reach CarPlay whole: CarPlay truncates them itself, so the rows must not.
+    @Test func greekAndLongTitlesPassThroughWhole() throws {
+        let s = makeStore()
+        let greekShow = "Ιστορία μιας πόλης"
+        let longTitle = "Τι δικαιώματα είχες αν ήσουν γυναίκα στην Αρχαία Αθήνα; Μια πολύ μεγάλη συζήτηση για το δίκαιο, την οικογένεια και την πόλη"
+        var f = Self.feed(greekShow, episodes: 2)
+        f.episodes[0].title = longTitle
+        s.subscribe(feedURL: url("greek"), feed: f)
+        s.subscribe(feedURL: url("long"), feed: Self.feed(String(repeating: "A very long show name ", count: 6)))
+        let show = try #require(s.show(feedURL: url("greek")))
+        s.setFavourite(show, true)
+        let first = try #require(s.episode(key: "\(url("greek").absoluteString)|\(greekShow)-0"))
+        s.enqueue(first)
+
+        let library = CarPlayMenu.rows(.library, store: s, limit: 12)
+        #expect(library.first?.title == greekShow) // favourite first
+        #expect(library.last?.title.count == 132)
+
+        let favourites = CarPlayMenu.rows(.favourites, store: s, limit: 12)
+        #expect(favourites.first?.detail == longTitle)
+
+        let upNext = CarPlayMenu.rows(.upNext, store: s, limit: 12, playingKey: first.key)
+        #expect(upNext.first?.title == longTitle)
+        #expect(upNext.first?.detail == "\(greekShow) · 30:00")
+        #expect(upNext.first?.isPlaying == true)
+    }
+
     @Test func downloadedOpensFromLibraryWhenItHasNoTab() throws {
         let s = makeStore()
         s.subscribe(feedURL: url("alpha"), feed: Self.feed("alpha", episodes: 2))

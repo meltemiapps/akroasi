@@ -59,6 +59,24 @@ Words from the name and subtitle (akroasi, podcast, player, podcasting, aperto, 
 
 ## What's new
 
+For 1.1.1, iPhone, iPad and Mac (320/4000):
+
+Novità della versione 1.1.1
+
+• CarPlay: In coda, i tuoi programmi, i download e le stazioni sullo schermo dell’auto, con i capitoli in «In riproduzione».
+• Ora il punto in cui sei arrivato in un episodio viene salvato nel momento in cui metti in pausa.
+
+Sempre senza account, senza tracciamento e senza raccolta di dati.
+
+For 1.1.1, Apple TV (295/4000):
+
+Novità della versione 1.1.1
+
+• Apple TV: Akroasi arriva su Apple TV, con la tua libreria sempre allineata tramite il tuo iCloud.
+• Ora il punto in cui sei arrivato in un episodio viene salvato nel momento in cui metti in pausa.
+
+Sempre senza account, senza tracciamento e senza raccolta di dati.
+
 For 1.1.0 (807/4000):
 
 Novità della versione 1.1

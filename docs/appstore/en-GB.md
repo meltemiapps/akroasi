@@ -44,6 +44,24 @@ episodes,audio,chapters,transcript,lightning,value4value,boost,rss,opml,offline,
 
 ## What's new
 
+For 1.1.1, iPhone, iPad and Mac (244/4000):
+
+What's New in 1.1.1
+
+• CarPlay: Up Next, your shows, downloads and stations on your car's screen, with chapters in Now Playing.
+• Your place in an episode is now saved the moment you pause.
+
+Still no account, no tracking and no data collection.
+
+For 1.1.1, Apple TV (229/4000):
+
+What's New in 1.1.1
+
+• Apple TV: Akroasi is now on Apple TV, with your library kept in step through your iCloud.
+• Your place in an episode is now saved the moment you pause.
+
+Still no account, no tracking and no data collection.
+
 For 1.1.0 (705/4000):
 
 What's New in 1.1

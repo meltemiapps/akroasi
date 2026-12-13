@@ -45,6 +45,32 @@ struct LibraryStoreTests {
         #expect(a.position == 120)
     }
 
+    /// A paused episode's position is committed to disk at once, so it is there even if the app is quit straight after.
+    @Test func committedPositionSurvivesAFreshContextOnTheSameStore() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("akroasi-commit-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("Library.store")
+        let schema = Schema(PodcastSchema.models)
+        func container() throws -> ModelContainer {
+            try ModelContainer(for: schema, configurations: ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none))
+        }
+
+        let feedURL = URL(string: "https://example.org/disk.xml")!
+        let key = "\(feedURL.absoluteString)|a"
+        do {
+            let store = LibraryStore(context: ModelContext(try container()))
+            store.subscribe(feedURL: feedURL, feed: feed(episodes: [("a", "One")]))
+            store.savePosition(store.episode(key: key)!, 42.5)
+            store.commit()
+        }
+
+        let fresh = LibraryStore(context: ModelContext(try container()))
+        let episode = try #require(fresh.episode(key: key))
+        #expect(episode.position == 42.5)
+        #expect(episode.lastPlayedAt != nil)
+    }
+
     @Test func filtersAndPlayedThreshold() {
         let store = makeStore()
         let url = URL(string: "https://example.org/f.xml")!

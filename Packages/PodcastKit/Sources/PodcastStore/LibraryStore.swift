@@ -146,6 +146,9 @@ public final class LibraryStore {
         return (try? context.fetch(d)) ?? []
     }
 
+    /// Saves pending changes to disk now, rather than at SwiftData's next autosave.
+    public func commit() { try? context.save() }
+
     public func savePosition(_ episode: Episode, _ seconds: Double) {
         episode.position = max(0, seconds)
         episode.lastPlayedAt = Date()

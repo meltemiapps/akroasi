@@ -44,8 +44,8 @@ struct FeaturesView: View {
         Feature(icon: "mic", title: "Siri and Shortcuts", detail: "Resume, play a show's latest episode or a station, and skip, by voice or in Shortcuts."),
         Feature(icon: "captions.bubble", title: "Captions on this device", detail: "For episodes without a transcript: made on your iPhone, iPad or Mac, and the audio never leaves it."),
         Feature(icon: "applewatch", title: "Apple Watch", detail: "A remote for your iPhone, with chapters, Digital Crown volume and complications."),
-        Feature(icon: "appletv", title: "Apple TV", detail: "Your library on the big screen, kept in step through your iCloud.")
-        // CarPlay is added here once Apple grants the entitlement (CARPLAY_ENABLED).
+        Feature(icon: "appletv", title: "Apple TV", detail: "Your library on the big screen, kept in step through your iCloud."),
+        Feature(icon: "carplay", title: "CarPlay", detail: "Up Next, your shows, downloads and stations on the car's screen, with chapters in Now Playing.")
     ]
 
     private let listening: [Feature] = [

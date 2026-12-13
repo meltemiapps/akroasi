@@ -2774,6 +2774,46 @@
         }
       }
     },
+    "CarPlay": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarPlay"
+          }
+        }
+      }
+    },
     "Carries on with the episode you were listening to.": {
       "localizations": {
         "el": {
@@ -16630,6 +16670,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "In coda è vuota."
+          }
+        }
+      }
+    },
+    "Up Next, your shows, downloads and stations on the car's screen, with chapters in Now Playing.": {
+      "localizations": {
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επόμενα, οι εκπομπές σου, οι λήψεις και οι σταθμοί στην οθόνη του αυτοκινήτου, με κεφάλαια στο «Παίζει τώρα»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A continuación, tus programas, descargas y emisoras en la pantalla del coche, con capítulos en «En reproducción»."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A continuación, tus programas, descargas y estaciones en la pantalla del auto, con capítulos en “En reproducción”."
+          }
+        },
+        "es-MX": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A continuación, tus programas, descargas y estaciones en la pantalla del auto, con capítulos en “En reproducción”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À suivre, vos émissions, téléchargements et stations sur l’écran de la voiture, avec les chapitres dans « À l’écoute »."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In coda, i tuoi programmi, i download e le stazioni sullo schermo dell’auto, con i capitoli in «In riproduzione»."
           }
         }
       }

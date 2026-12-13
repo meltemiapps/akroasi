@@ -56,6 +56,24 @@ reproductor,episodios,capítulos,transcripción,clips,emisoras,descargas,tempori
 
 ## What's new
 
+For 1.1.1, iPhone, iPad and Mac (284/4000):
+
+Novedades de la versión 1.1.1
+
+• CarPlay: A continuación, tus programas, descargas y emisoras en la pantalla del coche, con capítulos en «En reproducción».
+• Ahora tu punto en un episodio se guarda en el momento en que lo pausas.
+
+Sigue sin cuentas, sin rastreo y sin recopilar datos.
+
+For 1.1.1, Apple TV (251/4000):
+
+Novedades de la versión 1.1.1
+
+• Apple TV: Akroasi ya está en el Apple TV, con tu biblioteca al día a través de tu iCloud.
+• Ahora tu punto en un episodio se guarda en el momento en que lo pausas.
+
+Sigue sin cuentas, sin rastreo y sin recopilar datos.
+
 For 1.1.0 (797/4000):
 
 Novedades de la versión 1.1

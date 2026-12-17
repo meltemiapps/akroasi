@@ -2,7 +2,7 @@
 
 # Conditions d’utilisation
 
-Dernière mise à jour : 3 décembre 2026
+Dernière mise à jour : 17 décembre 2026
 
 1. **L’app.** Il s’agit d’un lecteur de podcasts gratuit et open source, publié sous la licence GPLv3. Vous pouvez l’utiliser, le copier et le modifier conformément à cette licence.
 2. **Contenu.** Les podcasts sont publiés par des tiers. Nous ne les hébergeons pas, ne les contrôlons pas et ne les cautionnons pas, et nous ne sommes pas responsables de leur contenu, de leur disponibilité ni de leur exactitude. Les conditions propres à chaque éditeur s’appliquent à son contenu.

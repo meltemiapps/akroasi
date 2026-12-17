@@ -2,7 +2,7 @@
 
 # Termini di servizio
 
-Ultimo aggiornamento: 3 dicembre 2026
+Ultimo aggiornamento: 17 dicembre 2026
 
 1. **L'app.** Si tratta di un player di podcast gratuito e open source, pubblicato con licenza GPLv3. Puoi usarla, copiarla e modificarla secondo i termini di tale licenza.
 2. **Contenuti.** I podcast sono pubblicati da terzi. Non li ospitiamo, non li controlliamo e non li approviamo, e non siamo responsabili del loro contenuto, della loro disponibilità o della loro accuratezza. Ai contenuti di ciascun editore si applicano i termini dell'editore stesso.

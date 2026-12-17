@@ -1,6 +1,6 @@
 # Terms of Service
 
-Last updated: 3 December 2026
+Last updated: 17 December 2026
 
 1. **The app.** This is a free, open-source podcast player, published under the GNU General Public License, version 3 (GPLv3). You may use, copy and modify it under that licence.
 2. **Content.** Podcasts are published by third parties. We do not host, control or endorse them, and we are not responsible for their content, availability or accuracy. Each publisher's own terms apply to their content.

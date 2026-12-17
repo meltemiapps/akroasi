@@ -2,7 +2,7 @@
 
 # Términos del servicio
 
-Última actualización: 3 de diciembre de 2026
+Última actualización: 17 de diciembre de 2026
 
 1. **La app.** Es un reproductor de podcasts gratuito y de código abierto, publicado bajo la licencia GPLv3. Puedes usarlo, copiarlo y modificarlo conforme a esa licencia.
 2. **Contenido.** Los podcasts los publican terceros. No los alojamos, no los controlamos ni los respaldamos, y no somos responsables de su contenido, disponibilidad o exactitud. Al contenido de cada editor se le aplican sus propios términos.

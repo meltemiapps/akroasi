@@ -70,6 +70,34 @@ final class A5_SettingsTests: AkroasiUITestCase {
         }
     }
 
+    /// The licence the app states: GPLv3 in Open Source & Privacy, and the full text with the App Store
+    /// additional permission in Licence & credits; the terms carry their current date.
+    func test03_licenceIsGPLv3() {
+        launch()
+        let screens: [(link: String, title: String, expect: [String])] = [
+            ("Open Source & Privacy", "Open Source & Privacy", ["GPLv3"]),
+            ("Licence & credits", "Licence", ["GNU General Public License", "Additional permission under GNU GPL version 3 section 7", "Apple's App Store"]),
+            ("Terms of Service", "Terms of Service", ["Last updated: 17 December 2026", "GNU General Public License, version 3 (GPLv3)"]),
+        ]
+        for screen in screens {
+            if !app.navigationBars["Settings"].firstMatch.exists { openSettings() }
+            let cell = buttonContaining(screen.link)
+            scrollTo(cell)
+            cell.tap()
+            check(waitFor(app.navigationBars[screen.title].firstMatch, 5), "Settings › \(screen.link) opens")
+            for part in screen.expect {
+                // The list builds rows lazily: scroll until the row exists (Licence sits near the end of Privacy).
+                let element = textContaining(part)
+                var tries = 0
+                while !waitFor(element, 2) && tries < 8 { app.swipeUp(); tries += 1 }
+                check(element.exists, "\(screen.title) shows “\(part)”")
+            }
+            shot("22-licence-" + screen.title.lowercased().replacingOccurrences(of: " ", with: "-").replacingOccurrences(of: "&", with: "and"))
+            goBack()
+            _ = waitFor(app.navigationBars["Settings"].firstMatch, 5)
+        }
+    }
+
     /// The system file picker runs out of process and exposes no elements to XCUITest on iOS 27,
     /// so its controls are tapped by position (iPhone 18 Pro, 402 × 874 pt).
     func test02_opmlExportThenImport() {

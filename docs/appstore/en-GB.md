@@ -33,7 +33,7 @@ PRIVATE BY DESIGN
 • App Store privacy label: Data Not Collected
 
 OPEN
-• Open source under the MIT licence
+• Open source under the GNU GPLv3 licence
 • Import and export your subscriptions as OPML
 • Add any show by its RSS link
 

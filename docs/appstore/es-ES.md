@@ -32,7 +32,7 @@ Busca a la vez en el Podcast Index abierto y en el directorio de podcasts de App
 
 Akroasi es compatible con Podcasting 2.0: capítulos, transcripciones, personas, fragmentos destacados por el editor y Value 4 Value. Con un Boost apoyas directamente a los creadores a través de tu propio monedero Lightning; la app nunca guarda dinero ni ve los pagos.
 
-Sin analíticas, sin rastreo y sin cuentas. Si quieres, puedes sincronizar con iCloud o con tu propio servidor compatible con gPodder. Akroasi es de código abierto (licencia MIT).
+Sin analíticas, sin rastreo y sin cuentas. Si quieres, puedes sincronizar con iCloud o con tu propio servidor compatible con gPodder. Akroasi es de código abierto (licencia GPLv3).
 
 Funciones:
 • Búsqueda por programa, presentador o invitado

@@ -3,7 +3,7 @@
 An open-source, privacy-first podcast player for iPhone, iPad and Mac. No accounts, no tracking, no servers of ours. Built only on Apple's frameworks.
 
 - **Platforms:** iOS 26, iPadOS 26, macOS 26 (Liquid Glass)
-- **Licence:** [MIT](LICENSE)
+- **Licence:** [GNU GPL v3](LICENSE), with an [App Store additional permission](APPSTORE-EXCEPTION.md)
 - **Privacy:** [PRIVACY.md](PRIVACY.md) · **Terms:** [TERMS.md](TERMS.md)
 
 ## What it does

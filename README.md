@@ -2,7 +2,9 @@
 
 <a href="https://apps.apple.com/app/id6843207599"><img src="https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/en-us" alt="Download on the App Store" height="40"></a>
 
-Website: [meltemiapps.co.uk/akroasi](https://meltemiapps.co.uk/akroasi/)
+Website: [meltemiapps.co.uk/akroasi](https://meltemiapps.co.uk/akroasi/) · Listen in your browser: [akroasi.online](https://akroasi.online)
+
+On the App Store for iPhone, iPad, Mac, Apple TV and Apple Watch.
 
 An open-source, privacy-first podcast player for iPhone, iPad and Mac. No accounts, no tracking, no servers of ours. Built only on Apple's frameworks.
 
